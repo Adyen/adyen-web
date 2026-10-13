@@ -69,12 +69,6 @@ export const URL_MAP = {
     becsSuccess: '/iframe.html?globals=&args=&id=components-becs--success&viewMode=story',
     
     /**
-     * EMI
-     */
-    emi: '/iframe.html?args=&globals=&id=components-emi--card-emi&viewMode=story',
-    emiWithCustomButton: '/iframe.html?args=&globals=&id=components-emi--card-emi-with-custom-button&viewMode=story',
-
-    /**
      * Vouchers
      */
     boleto: '/iframe.html?globals=&id=components-vouchers-boleto--default&viewMode=story',
