@@ -77,7 +77,7 @@ describe('Storage implementation - storage full', () => {
     });
 
     test.each(['localStorage', 'sessionStorage'] as const)('Should fall back to memory when %s write throws QuotaExceededError', storageType => {
-        jest.spyOn(window[storageType].__proto__, 'setItem').mockImplementation(() => {
+        jest.spyOn(window.Storage.prototype, 'setItem').mockImplementation(() => {
             throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
         });
 
