@@ -16,6 +16,7 @@ import { CtPInfoModal } from '../../../internal/ClickToPay/components/CtPInfo/Ct
 import { LabelOnlyDisclaimerMessage } from '../../../internal/DisclaimerMessage/DisclaimerMessage';
 import { MASTERCARD_PRIVACY_NOTICE_URL, MASTERCARD_TERMS_URL } from './constants';
 import { getPhonePrefixForCountry, getSignupDetails, splitTelephoneNumber } from './utils';
+import type { TargetedMouseEvent } from 'preact';
 import type { ValidatorRules } from '../../../../utils/Validator/types';
 import type { ClickToPaySignupFormData, ClickToPaySignupProps } from './types';
 import styles from './ClickToPaySignup.module.scss';
@@ -86,7 +87,7 @@ export function ClickToPaySignup({
         onConsentChange(!checked);
     }, [checked, onConsentChange]);
 
-    const openInfoModal = useCallback((event: h.JSX.TargetedMouseEvent<HTMLButtonElement>) => {
+    const openInfoModal = useCallback((event: TargetedMouseEvent<HTMLButtonElement>) => {
         // The button sits inside the checkbox label, so the click must not also toggle the checkbox
         event.preventDefault();
         setIsInfoModalOpen(true);
@@ -119,7 +120,7 @@ export function ClickToPaySignup({
                 </Fragment>
             );
         } catch {
-            return message.replace(/%#/g, '');
+            return message.replaceAll('%#', '');
         }
     };
 
@@ -132,7 +133,7 @@ export function ClickToPaySignup({
                 </div>
 
                 {checked && (
-                    <div className={styles.fields} role="group" aria-label={i18n.get('ctp.signup.a11y.detailsGroup')}>
+                    <fieldset className={styles.fields} aria-label={i18n.get('ctp.signup.a11y.detailsGroup')}>
                         <div className={styles.nameRow}>
                             <Field label={i18n.get('firstName')} name="firstName" className={classNames(styles.field, styles.firstName)} i18n={i18n}>
                                 <InputText
@@ -177,7 +178,7 @@ export function ClickToPaySignup({
                                 phoneNumberRequired={false}
                             />
                         </div>
-                    </div>
+                    </fieldset>
                 )}
             </div>
 

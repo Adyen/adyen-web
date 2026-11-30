@@ -41,7 +41,8 @@ export function getSignupDetails({ firstName, lastName, shopperEmail, phonePrefi
     const trimmedFirstName = firstName?.trim();
     const trimmedLastName = lastName?.trim();
     const trimmedEmail = shopperEmail?.trim();
-    const telephoneNumber = phoneNumber ? `${phonePrefix ? removeWhitespace(phonePrefix) : ''}${phoneNumber}` : undefined;
+    const normalizedPrefix = phonePrefix ? removeWhitespace(phonePrefix) : '';
+    const telephoneNumber = phoneNumber ? `${normalizedPrefix}${phoneNumber}` : undefined;
 
     return {
         ...(trimmedFirstName && { firstName: trimmedFirstName }),
