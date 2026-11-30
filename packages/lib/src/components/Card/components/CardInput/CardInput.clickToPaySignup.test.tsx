@@ -1,4 +1,4 @@
-import { createRef, h } from 'preact';
+import { createRef, Fragment, h } from 'preact';
 import { act, render, screen, waitFor } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { mock } from 'jest-mock-extended';
@@ -79,6 +79,7 @@ const renderCardInput = ({ ctpState = CtpState.NotAvailable, ...props }: CardInp
                         loadingContext="test"
                         resources={core.modules.resources}
                         brandsIcons={[]}
+                        payButton={() => <Fragment />}
                         brandsConfiguration={{}}
                         configuration={{}}
                         type="scheme"
