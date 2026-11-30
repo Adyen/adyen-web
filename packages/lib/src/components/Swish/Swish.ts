@@ -2,6 +2,7 @@ import QRLoaderContainer from '../helpers/QRLoaderContainer/QRLoaderContainer';
 import { TxVariants } from '../tx-variants';
 import './Swish.scss';
 
+/** @group Payment methods @category Swish */
 class SwishElement extends QRLoaderContainer {
     public static readonly type = TxVariants.swish;
 

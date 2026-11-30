@@ -45,6 +45,8 @@ const getAccountIdentifier = (state: PayToData) => {
 };
 /**
  *
+ * @group Payment methods
+ * @category PayTo
  */
 export class PayToElement extends UIElement<PayToConfiguration> {
     public static readonly type = TxVariants.payto;

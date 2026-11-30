@@ -3,10 +3,12 @@ import actionTypes from '../core/ProcessResponse/PaymentAction/actionTypes';
 import { CardFocusData } from '../components/internal/SecuredFields/lib/types';
 import { BankDetailsSchema } from '../components/internal/OpenInvoice/types';
 
+/** @group Shared data */
 export type PaymentActionsType = keyof typeof actionTypes;
 
 /**
  * {@link https://docs.adyen.com/api-explorer/#/PaymentSetupAndVerificationService/v51/payments__resParam_action API Explorer /payments action}
+ * @group Shared data
  */
 export interface PaymentAction {
     /**
@@ -86,6 +88,7 @@ type Issuer = {
 
 /**
  * Raw payment method object returned in the /paymentMethods response.
+ * @group Shared data
  */
 export interface RawPaymentMethod {
     /**
@@ -132,6 +135,7 @@ export interface RawPaymentMethod {
 /**
  * List of the available payment methods
  * {@link https://docs.adyen.com/api-explorer/Checkout/70/post/paymentMethods API Explorer /paymentMethods}.
+ * @group Shared data
  */
 export interface PaymentMethodsResponse {
     /**
@@ -146,6 +150,7 @@ export interface PaymentMethodsResponse {
 
 /**
  * Raw stored payment method object returned in the /paymentMethods response.
+ * @group Shared data
  */
 export interface RawStoredPaymentMethod extends RawPaymentMethod {
     id: string;
@@ -165,6 +170,7 @@ export interface RawStoredPaymentMethod extends RawPaymentMethod {
 
 /**
  * The group where this payment method belongs to.
+ * @group Shared data
  */
 export interface PaymentMethodGroup {
     /**
@@ -183,11 +189,13 @@ export interface PaymentMethodGroup {
     type: string;
 }
 
+/** @group Shared data */
 export interface ProcessedPaymentStatusResponse {
     type: string;
     props?: Record<string, any>;
 }
 
+/** @group Shared data */
 export interface PaymentAmount {
     /**
      * The payment amount in minor units for the specified `currency`.
@@ -208,12 +216,15 @@ export interface PaymentAmount {
     currencyDisplay?: string;
 }
 
+/** @group Shared data */
 export type AddressField = (typeof ADDRESS_SCHEMA)[number];
 
+/** @group Shared data */
 export type AddressData = {
     [key in AddressField]?: string;
 };
 
+/** @group Shared data */
 export interface PersonalDetailsSchema {
     firstName?: string;
     lastName?: string;
@@ -222,6 +233,7 @@ export interface PersonalDetailsSchema {
     telephoneNumber?: string;
 }
 
+/** @group Shared data */
 export interface Order {
     /**
      * The encrypted order data.
@@ -239,6 +251,7 @@ export interface Order {
     remainingAmount?: PaymentAmount;
 }
 
+/** @group Shared data */
 export interface OrderUpdatedData {
     order: Order;
     /**
@@ -247,6 +260,7 @@ export interface OrderUpdatedData {
     sessionData?: string;
 }
 
+/** @group Shared data */
 export interface OrderStatus {
     expiresAt: string;
     paymentMethods: {
@@ -263,6 +277,7 @@ export interface OrderStatus {
 
 /**
  * {@link https://docs.adyen.com/api-explorer/#/PaymentSetupAndVerificationService/v52/post/payments__reqParam_browserInfo API Explorer /payments browserInfo}
+ * @group Shared data
  */
 export interface BrowserInfo {
     acceptHeader: string;
@@ -277,9 +292,11 @@ export interface BrowserInfo {
 
 /**
  * Visibility options for a fieldset
+ * @group Shared data
  */
 export type FieldsetVisibility = 'editable' | 'hidden' | 'readOnly';
 
+/** @group Shared data */
 export interface PaymentMethodData {
     paymentMethod: {
         [key: string]: any;
@@ -290,6 +307,7 @@ export interface PaymentMethodData {
 
 /**
  * Represents the payment data that will be submitted to the /payments endpoint
+ * @group Shared data
  */
 export interface PaymentData extends PaymentMethodData {
     riskData?: {
@@ -314,6 +332,7 @@ export interface PaymentData extends PaymentMethodData {
     beneficiaryId?: string;
 }
 
+/** @group Shared data */
 export type ResultCode =
     | 'AuthenticationFinished'
     | 'AuthenticationNotRequired'
@@ -329,6 +348,7 @@ export type ResultCode =
     | 'RedirectShopper'
     | 'Refused';
 
+/** @group Shared data */
 export type SessionsResponse = {
     sessionData: string;
     sessionResult: string;
@@ -336,12 +356,14 @@ export type SessionsResponse = {
     askDonation?: boolean;
 };
 
+/** @group Shared data */
 export interface PaymentMethodsRequestData {
     order?: Order;
     locale?: string;
     countryCode?: string;
 }
 
+/** @group Shared data */
 export interface CheckoutAdvancedFlowResponse {
     resultCode: ResultCode;
     action?: PaymentAction;
@@ -353,6 +375,7 @@ export interface CheckoutAdvancedFlowResponse {
     };
 }
 
+/** @group Shared data */
 export interface PaymentResponseData {
     resultCode: ResultCode;
     type?: string;
@@ -364,11 +387,13 @@ export interface PaymentResponseData {
     askDonation?: boolean;
 }
 
+/** @group Shared data */
 export type RawPaymentResponse = PaymentResponseData &
     CheckoutAdvancedFlowResponse & {
         [key: string]: any;
     };
 
+/** @group Shared data */
 export type RawPaymentStatusResponse = Pick<RawPaymentResponse, 'resultCode' | 'type'> & {
     payload?: string | null;
 };
@@ -382,6 +407,7 @@ export type RawPaymentStatusResponse = Pick<RawPaymentResponse, 'resultCode' | '
  *  - sdk
  *  - voucher
  *  - bankTransfer
+ * @group Shared data
  */
 export type ActionDescriptionType =
     | 'qr-code-loaded'
@@ -392,23 +418,27 @@ export type ActionDescriptionType =
     | 'voucher-presented'
     | 'sdk-loaded';
 
+/** @group Shared data */
 export interface ActionHandledReturnObject {
     componentType: string;
     actionDescription: ActionDescriptionType;
     originalAction?: PaymentAction;
 }
 
+/** @group Shared data */
 export type ComponentFocusObject = {
     fieldType: string;
     event: Event | CardFocusData;
 };
 
+/** @group Shared data */
 export type DecodeObject = {
     success: boolean;
     error?: string;
     data?: string;
 };
 
+/** @group Shared data */
 export type PaymentMethodBrand = {
     icon: string;
     name: string;

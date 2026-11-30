@@ -4,6 +4,7 @@ import { TxVariants } from '../tx-variants';
 import { GiftCardConfiguration } from '../Giftcard/types';
 import type { ICore } from '../../core/types';
 
+/** @group Payment methods @category MealVoucherFR */
 export class MealVoucherFRElement extends GiftcardElement {
     public static override readonly type: TxVariants = TxVariants.mealVoucher_FR;
     public static readonly txVariants = [

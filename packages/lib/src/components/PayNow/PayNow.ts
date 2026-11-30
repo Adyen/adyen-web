@@ -4,6 +4,7 @@ import { TxVariants } from '../tx-variants';
 import { PayNowIntroduction } from './components/PayNowIntroduction';
 import { PayNowInstructions } from './components/PayNowInstructions';
 
+/** @group Payment methods @category PayNow */
 class PayNowElement extends QRLoaderContainer {
     public static readonly type = TxVariants.paynow;
 

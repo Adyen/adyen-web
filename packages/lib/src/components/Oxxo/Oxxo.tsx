@@ -4,6 +4,7 @@ import OxxoVoucherResult from './components/OxxoVoucherResult';
 import { TxVariants } from '../tx-variants';
 import { VoucherConfiguration } from '../internal/Voucher/types';
 
+/** @group Payment methods @category Oxxo */
 export class OxxoElement extends UIElement<VoucherConfiguration> {
     public static readonly type = TxVariants.oxxo;
 

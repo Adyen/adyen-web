@@ -7,6 +7,7 @@ import { RedirectConfiguration } from './types';
 import collectBrowserInfo from '../../utils/browserInfo';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 
+/** @group Payment methods @category Redirect */
 class RedirectElement extends UIElement<RedirectConfiguration> {
     public static readonly type: TxVariants = TxVariants.redirect;
 

@@ -11,6 +11,7 @@ import { ActionHandledReturnObject } from '../../types/global-types';
 import { AnalyticsLogEvent, LogEventSubtype, LogEventType } from '../../core/Analytics/events/AnalyticsLogEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 
+/** @group ThreeDS2 */
 class ThreeDS2Challenge extends UIElement<ThreeDS2ChallengeConfiguration> {
     public static readonly type = TxVariants.threeDS2Challenge;
 

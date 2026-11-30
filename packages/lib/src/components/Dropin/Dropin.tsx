@@ -16,6 +16,7 @@ import { UIElementStatus } from '../types';
 
 const SUPPORTED_INSTANT_PAYMENTS = ['paywithgoogle', 'googlepay', 'applepay'];
 
+/** @group Dropin */
 class DropinElement extends UIElement<DropinConfiguration> implements IDropin {
     public static readonly type = TxVariants.dropin;
 

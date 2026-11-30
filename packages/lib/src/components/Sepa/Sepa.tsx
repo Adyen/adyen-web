@@ -6,6 +6,7 @@ import { TxVariants } from '../tx-variants';
 import FormInstruction from '../internal/FormInstruction';
 import type { ICore } from '../../core/types';
 
+/** @group Payment methods @category SepaDirectDebit */
 class SepaElement extends UIElement<SepaConfiguration> {
     public static readonly type = TxVariants.sepadirectdebit;
 

@@ -8,6 +8,7 @@ import { UIElementProps } from '../internal/UIElement/types';
 
 export type AddressConfiguration = AddressProps & UIElementProps;
 
+/** @group Address */
 export class AddressElement extends UIElement<AddressConfiguration> {
     public static readonly type = TxVariants.address;
 

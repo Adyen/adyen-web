@@ -7,6 +7,7 @@ import defaultProps from './defaultProps';
 
 import type { AchConfiguration } from './types';
 
+/** @group Payment methods @category Ach */
 export class AchElement extends UIElement<AchConfiguration> {
     public static readonly type = TxVariants.ach;
 
@@ -58,12 +59,7 @@ export class AchElement extends UIElement<AchConfiguration> {
 
     protected override componentToRender(): h.JSX.Element {
         return this.props.storedPaymentMethodId ? (
-            <RedirectButton
-                name={this.displayName}
-                payButton={this.payButton}
-                onSubmit={this.submit}
-                setComponentRef={this.setComponentRef}
-            />
+            <RedirectButton name={this.displayName} payButton={this.payButton} onSubmit={this.submit} setComponentRef={this.setComponentRef} />
         ) : (
             <AchComponent
                 onChange={this.setState}

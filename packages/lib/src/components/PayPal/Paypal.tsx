@@ -25,6 +25,7 @@ import { sanitizeResponse, verifyPaymentDidNotFail } from '../internal/UIElement
 import CancelError from '../../core/Errors/CancelError';
 import './Paypal.scss';
 
+/** @group Payment methods @category PayPal */
 class PaypalElement extends UIElement<PayPalConfiguration> {
     public static readonly type = TxVariants.paypal;
     public static readonly subtype = 'sdk';

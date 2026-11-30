@@ -29,6 +29,7 @@ import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytic
 
 const LATEST_APPLE_PAY_VERSION = 14;
 
+/** @group Payment methods @category ApplePay */
 class ApplePayElement extends UIElement<ApplePayConfiguration> {
     public static readonly type = TxVariants.applepay;
 

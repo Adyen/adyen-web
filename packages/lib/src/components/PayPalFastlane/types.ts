@@ -9,6 +9,8 @@ import type { AnalyticsOptions } from '../../core/Analytics/types';
 
 /**
  * Fastlane object available in the window
+ * @group Payment methods
+ * @category PayPalFastlane
  */
 export interface FastlaneWindowInstance {
     identity: {
@@ -28,6 +30,7 @@ export interface FastlaneWindowInstance {
     }>;
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneConsentRenderState {
     showConsent: boolean;
     defaultToggleState?: boolean;
@@ -36,6 +39,7 @@ export interface FastlaneConsentRenderState {
     privacyPolicyLink?: string;
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneOptions {
     intendedExperience: 'externalProcessorCustomConsent';
     metadata?: {
@@ -55,6 +59,8 @@ interface CardPaymentSource {
 
 /**
  * External types
+ * @group Payment methods
+ * @category PayPalFastlane
  */
 export interface FastlaneShippingAddressSelectorResult {
     selectionChanged: boolean;
@@ -71,8 +77,10 @@ interface FastlaneAuthenticatedCustomerFailed {
     profileData: undefined;
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export type FastlaneAuthenticatedCustomerResult = FastlaneAuthenticatedCustomerSucceeded | FastlaneAuthenticatedCustomerFailed;
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneAddress {
     addressLine1: string;
     addressLine2: string;
@@ -86,6 +94,7 @@ export interface FastlaneAddress {
     };
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneShipping {
     name: {
         firstName: string;
@@ -99,6 +108,7 @@ export interface FastlaneShipping {
     };
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneProfile {
     name: {
         firstName: string;
@@ -132,11 +142,13 @@ type FastlaneCardComponentConfiguration = {
     };
 };
 
+/** @group Payment methods @category PayPalFastlane */
 export type FastlaneSignupConfiguration = FastlaneConsentRenderState & {
     fastlaneSessionId?: string;
     telephoneNumber?: string;
 };
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneData {
     consentShown: boolean;
     fastlaneSessionId?: string;
@@ -145,8 +157,10 @@ export interface FastlaneData {
     telephoneNumber?: string;
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export type FastlanePaymentMethodConfiguration = FastlaneComponentConfiguration | FastlaneCardComponentConfiguration;
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneSDKConfiguration {
     clientKey: string;
     environment: CoreConfiguration['environment'];
@@ -161,6 +175,7 @@ export interface FastlaneSDKConfiguration {
     forceConsentDetails?: boolean;
 }
 
+/** @group Payment methods @category PayPalFastlane */
 export interface FastlaneConfiguration extends UIElementProps {
     /**
      * Card token ID, used to process the payment

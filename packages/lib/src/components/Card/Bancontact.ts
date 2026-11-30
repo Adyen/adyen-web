@@ -4,6 +4,7 @@ import { CVC_POLICY_HIDDEN } from '../internal/SecuredFields/lib/constants';
 import { TxVariants } from '../tx-variants';
 import type { ICore } from '../../core/types';
 
+/** @group Payment methods @category Card */
 class BancontactElement extends CardElement {
     public static override readonly type: TxVariants = TxVariants.bcmc;
 

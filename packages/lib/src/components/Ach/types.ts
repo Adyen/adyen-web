@@ -1,6 +1,7 @@
 import type { UIElementProps } from '../internal/UIElement/types';
 import type { AchFormPrefillData } from './components/AchComponent';
 
+/** @group Payment methods @category Ach */
 export interface AchConfiguration extends UIElementProps {
     /**
      * Pre-fill ACH form with shopper data
@@ -32,6 +33,7 @@ export interface AchConfiguration extends UIElementProps {
     bankAccountNumber?: string;
 }
 
+/** @group Payment methods @category Ach */
 export interface AchPlaceholders {
     accountTypeSelector?: string;
     ownerName?: string;

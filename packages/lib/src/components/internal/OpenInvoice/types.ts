@@ -9,6 +9,7 @@ import { PayButtonProps } from '../PayButton/PayButton';
 
 type OpenInvoiceAddressSpecification = AddressSpecifications & { allowedCountries?: string[] };
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceVisibility {
     companyDetails?: FieldsetVisibility;
     personalDetails?: FieldsetVisibility;
@@ -17,12 +18,14 @@ export interface OpenInvoiceVisibility {
     bankAccount?: FieldsetVisibility;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface BankDetailsSchema {
     countryCode?: string;
     ibanNumber?: string;
     ownerName?: string;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceProps extends UIElementProps {
     allowedCountries?: string[];
     consentCheckboxLabel?: ComponentChild;
@@ -45,6 +48,7 @@ export interface OpenInvoiceProps extends UIElementProps {
     setComponentRef?: (ref) => void;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceStateData {
     companyDetails?: CompanyDetailsSchema;
     personalDetails?: PersonalDetailsSchema;
@@ -54,6 +58,7 @@ export interface OpenInvoiceStateData {
     consentCheckbox?: boolean;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceStateError {
     consentCheckbox?: boolean | GenericError;
     companyDetails?: boolean | ValidationRuleErrorObj;
@@ -63,6 +68,7 @@ export interface OpenInvoiceStateError {
     bankAccount?: boolean | object;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceStateValid {
     consentCheckbox?: boolean;
     companyDetails?: boolean;
@@ -72,6 +78,7 @@ export interface OpenInvoiceStateValid {
     bankAccount?: boolean;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceState {
     data: OpenInvoiceStateData;
     errors?: OpenInvoiceStateError;
@@ -79,6 +86,7 @@ export interface OpenInvoiceState {
     isValid: boolean;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceActiveFieldsets {
     companyDetails: boolean;
     personalDetails: boolean;
@@ -87,6 +95,7 @@ export interface OpenInvoiceActiveFieldsets {
     bankAccount: boolean;
 }
 
+/** @group Payment methods @category Open invoice */
 export interface OpenInvoiceFieldsetsRefs {
     companyDetails?;
     personalDetails?;

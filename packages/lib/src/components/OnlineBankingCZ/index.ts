@@ -4,6 +4,7 @@ import { TxVariants } from '../tx-variants';
 const TERMS_AND_CONDITIONS = 'https://static.payu.com/sites/terms/files/payu_privacy_policy_cs.pdf';
 const ICON = 'bankTransfer_IBAN';
 
+/** @group Payment methods @category OnlineBankingCZ */
 class OnlineBankingCZElement extends IssuerListContainer {
     public static readonly type = TxVariants.onlineBanking_CZ;
 

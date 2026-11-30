@@ -2,6 +2,7 @@ import QRLoaderContainer from '../helpers/QRLoaderContainer';
 import { PayMeInstructions } from './components/PayMeInstructions';
 import { PayMeIntroduction } from './components/PayMeIntroduction';
 
+/** @group Payment methods @category PayMe */
 class PayMeElement extends QRLoaderContainer {
     public static readonly type = 'payme';
     private static readonly defaultCountdown = 10; // min

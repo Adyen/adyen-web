@@ -4,7 +4,11 @@ import { AdditionalDetailsData } from '../../core/types';
 import type { h } from 'preact';
 import type { PayButtonProps } from '../internal/PayButton/PayButton';
 
-/** sdkData present in Klarna `action`objects. */
+/**
+ * sdkData present in Klarna `action`objects.
+ * @group Payment methods
+ * @category Klarna
+ */
 export type KlarnaSdkData = {
     /**
      * Klarna client_token
@@ -26,6 +30,7 @@ interface KlarnaPaymentsShared {
     paymentMethodType?: string;
 }
 
+/** @group Payment methods @category Klarna */
 export interface KlarnaWidgetProps extends KlarnaPaymentsShared {
     /** @internal */
     payButton: (props: PayButtonProps) => h.JSX.Element;
@@ -38,11 +43,13 @@ export interface KlarnaWidgetProps extends KlarnaPaymentsShared {
     onError: (error) => void;
 }
 
+/** @group Payment methods @category Klarna */
 export type KlarnaConfiguration = UIElementProps &
     KlarnaPaymentsShared & {
         useKlarnaWidget?: boolean;
     };
 
+/** @group Payment methods @category Klarna */
 export interface KlarnaWidgetAuthorizeResponse {
     approved: boolean;
     show_form: boolean;
@@ -50,11 +57,13 @@ export interface KlarnaWidgetAuthorizeResponse {
     error?: unknown;
 }
 
+/** @group Payment methods @category Klarna */
 export interface KlarnaComponentRef extends ComponentMethodsRef {
     setAction(action: KlarnaAction): void;
     reinitializeWidget(): void;
 }
 
+/** @group Payment methods @category Klarna */
 export interface KlarnaAction extends PaymentAction {
     sdkData: {
         client_token: string;
@@ -62,6 +71,7 @@ export interface KlarnaAction extends PaymentAction {
     };
 }
 
+/** @group Payment methods @category Klarna */
 export interface KlarnaAdditionalDetailsData extends AdditionalDetailsData {
     data: {
         paymentData: string;

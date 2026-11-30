@@ -5,6 +5,7 @@ import RedirectButton from '../internal/RedirectButton';
 import { TxVariants } from '../tx-variants';
 import { VoucherConfiguration } from '../internal/Voucher/types';
 
+/** @group Payment methods @category Multibanco */
 export class MultibancoElement extends UIElement<VoucherConfiguration> {
     public static readonly type = TxVariants.multibanco;
 
@@ -35,14 +36,7 @@ export class MultibancoElement extends UIElement<VoucherConfiguration> {
             return <MultibancoVoucherResult {...this.props} onActionHandled={this.onActionHandled} />;
         }
 
-        return (
-            <RedirectButton
-                name={this.displayName}
-                payButton={this.payButton}
-                onSubmit={this.submit}
-                setComponentRef={this.setComponentRef}
-            />
-            );
+        return <RedirectButton name={this.displayName} payButton={this.payButton} onSubmit={this.submit} setComponentRef={this.setComponentRef} />;
     }
 }
 

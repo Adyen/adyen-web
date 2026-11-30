@@ -3,6 +3,7 @@ import type { BrowserInfo, Order, PaymentAction, PaymentAmount, PaymentMethodsRe
 import type { DonationCampaign } from '../../components/Donation/types';
 import type { DonationType } from '../../components/Donation/components/types';
 
+/** @group Core */
 export type CheckoutSession = {
     id: string;
     sessionData: string;

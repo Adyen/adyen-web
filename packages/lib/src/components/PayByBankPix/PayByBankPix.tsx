@@ -22,6 +22,7 @@ const isAdyenHosted = () => {
         return false;
     }
 };
+/** @group Payment methods @category PayByBankPix */
 class PayByBankPixElement extends UIElement<PayByBankPixConfiguration> {
     public static readonly type = TxVariants.paybybank_pix;
     private static readonly TIMEOUT_MINUTES = 1;

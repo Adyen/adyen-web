@@ -2,6 +2,7 @@ import Core from './core';
 import { UIElement } from '../types';
 import type { CoreConfiguration, ICore } from './types';
 
+/** @group Core */
 async function AdyenCheckout(props: CoreConfiguration): Promise<Core> {
     const checkout = new Core(props);
     return await checkout.initialize();

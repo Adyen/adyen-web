@@ -7,6 +7,7 @@ import { TxVariants } from '../tx-variants';
 import { AwaitConfiguration } from '../internal/Await/types';
 import { PaymentData } from '../../types';
 
+/** @group Payment methods @category MBWay */
 export class MBWayElement extends UIElement<AwaitConfiguration> {
     public static readonly type = TxVariants.mbway;
 

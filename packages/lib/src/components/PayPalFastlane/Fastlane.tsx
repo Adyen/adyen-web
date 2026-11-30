@@ -5,6 +5,7 @@ import FastlaneComponent from './components/FastlaneComponent';
 import type { FastlaneConfiguration } from './types';
 import { PaymentMethodBrand } from '../../types/global-types';
 
+/** @group Payment methods @category PayPalFastlane */
 class Fastlane extends UIElement<FastlaneConfiguration> {
     public static readonly type = TxVariants.fastlane;
 

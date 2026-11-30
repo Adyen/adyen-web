@@ -1,6 +1,7 @@
 import { UIElementProps } from '../../internal/UIElement/types';
 import { h } from 'preact';
 
+/** @group Payment methods @category QR code */
 export interface QRLoaderConfiguration extends UIElementProps {
     /**
      * Number of milliseconds that the component will wait in between status calls

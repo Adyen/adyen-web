@@ -1,0 +1,15 @@
+{
+    "$schema": "https://typedoc.org/schema.json",
+    "entryPoints": ["src/types.ts"],
+    "tsconfig": "tsconfig.json",
+    "out": "dist/docs-api",
+    "json": "dist/docs-api/adyen-web.typedoc.json",
+    "name": "Adyen Web",
+    "excludeInternal": true,
+    "excludePrivate": true,
+    "excludeExternals": true,
+    "navigation": { "includeCategories": true, "includeGroups": true },
+    "categorizeByGroup": true,
+    "groupOrder": ["Core", "Callbacks", "Errors", "Shared data", "Base component", "Dropin", "Payment methods", "*"],
+    "categoryOrder": ["*", "Other"]
+}

@@ -12,6 +12,7 @@ import { AnalyticsLogEvent, LogEventSubtype, LogEventType } from '../../core/Ana
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { AdditionalDetailsData } from '../../types';
 
+/** @group ThreeDS2 */
 class ThreeDS2DeviceFingerprint extends UIElement<ThreeDS2DeviceFingerprintConfiguration> {
     public static readonly type = TxVariants.threeDS2Fingerprint;
 

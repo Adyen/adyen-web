@@ -5,6 +5,7 @@ import DragonpayVoucherResult from './components/DragonpayVoucherResult';
 import { DragonpayConfiguraton } from './types';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category Dragonpay */
 export class DragonpayElement extends UIElement<DragonpayConfiguraton> {
     public static readonly type = TxVariants.dragonpay;
 

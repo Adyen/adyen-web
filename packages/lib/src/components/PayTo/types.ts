@@ -3,8 +3,10 @@ import { PayIdFormData } from './components/PayIDInput';
 import { BSBFormData } from './components/BSBInput';
 import { PayToComponentData } from './components/PayToComponent';
 
+/** @group Payment methods @category PayTo */
 export type MandateFrequencyType = 'adhoc' | 'daily' | 'weekly' | 'biWeekly' | 'monthly' | 'quarterly' | 'halfYearly' | 'yearly';
 
+/** @group Payment methods @category PayTo */
 export interface MandateType {
     amount: string;
     amountRule: string;
@@ -15,8 +17,10 @@ export interface MandateType {
     count?: string;
 }
 
+/** @group Payment methods @category PayTo */
 export type PayToPlaceholdersType = { [K in keyof PayToData]: string };
 
+/** @group Payment methods @category PayTo */
 export interface PayToConfiguration extends UIElementProps {
     /**
      * Data received from the server to handle the action
@@ -29,6 +33,7 @@ export interface PayToConfiguration extends UIElementProps {
     payee?: string;
 }
 
+/** @group Payment methods @category PayTo */
 export interface PayToData extends PayIdFormData, BSBFormData, PayToComponentData {
     shopperAccountIdentifier: string;
 }

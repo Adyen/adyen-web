@@ -1,0 +1,28 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+    "mainEntryPointFilePath": "<projectFolder>/dist/es/index.d.ts",
+    "compiler": {
+        "tsconfigFilePath": "<projectFolder>/tsconfig.api-extractor.json"
+    },
+    "bundledPackages": [],
+    "apiReport": {
+        "enabled": true,
+        "reportFolder": "<projectFolder>/api/",
+        "reportTempFolder": "<projectFolder>/dist/api-temp/"
+    },
+    "docModel": {
+        "enabled": true,
+        "apiJsonFilePath": "<projectFolder>/dist/api/<unscopedPackageName>.api.json"
+    },
+    "dtsRollup": { "enabled": false },
+    "tsdocMetadata": { "enabled": false },
+    "messages": {
+        "tsdocMessageReporting": {
+            "default": { "logLevel": "none" }
+        },
+        "extractorMessageReporting": {
+            "ae-missing-release-tag": { "logLevel": "warning", "addToApiReportFile": true },
+            "ae-forgotten-export": { "logLevel": "warning", "addToApiReportFile": true }
+        }
+    }
+}

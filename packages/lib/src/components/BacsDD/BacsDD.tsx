@@ -8,6 +8,7 @@ import { VoucherConfiguration } from '../internal/Voucher/types';
 import { BacsElementData } from './types';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category BacsDirectDebit */
 class BacsElement extends UIElement<VoucherConfiguration> {
     public static readonly type = TxVariants.directdebit_GB;
 

@@ -3,6 +3,7 @@ import { TxVariants } from '../tx-variants';
 import { IssuerListConfiguration } from '../helpers/IssuerListContainer/types';
 import type { ICore } from '../../core/types';
 
+/** @group Payment methods @category OnlineBankingPL */
 class OnlineBankingPL extends IssuerListContainer {
     public static readonly type = TxVariants.onlineBanking_PL;
 

@@ -5,6 +5,7 @@ import DokuVoucherResult from './components/DokuVoucherResult';
 import { TxVariants } from '../tx-variants';
 import { VoucherConfiguration } from '../internal/Voucher/types';
 
+/** @group Payment methods @category Doku */
 export class DokuElement extends UIElement<VoucherConfiguration> {
     public static readonly type = TxVariants.doku;
     public static readonly txVariants = [

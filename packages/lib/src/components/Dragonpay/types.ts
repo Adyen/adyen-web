@@ -4,12 +4,14 @@ import { ComponentMethodsRef, UIElementProps } from '../internal/UIElement/types
 import { h } from 'preact';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category Dragonpay */
 export interface DragonpayInputIssuerItem {
     id: string;
     name: string;
     icon?: string;
 }
 
+/** @group Payment methods @category Dragonpay */
 export interface DragonpayConfiguraton extends UIElementProps {
     type?: string;
     issuers?: DragonpayInputIssuerItem[];
@@ -22,11 +24,13 @@ export interface DragonpayConfiguraton extends UIElementProps {
     i18n?: Language;
 }
 
+/** @group Payment methods @category Dragonpay */
 export interface DragonpayInputData {
     issuer?: string;
     shopperEmail?: string;
 }
 
+/** @group Payment methods @category Dragonpay */
 export interface DragonpayInputProps {
     data: DragonpayInputData;
     issuer?: string;
@@ -38,6 +42,7 @@ export interface DragonpayInputProps {
     setComponentRef: (ref: ComponentMethodsRef) => void;
 }
 
+/** @group Payment methods @category Dragonpay */
 export interface DragonpayVoucherResultProps {
     reference?: string;
     totalAmount?: PaymentAmount;

@@ -8,6 +8,7 @@ import { payAmountLabel } from '../internal/PayButton/utils';
 
 import type { PreAuthorizedDebitCanadaConfiguration } from './types';
 
+/** @group Payment methods @category PreAuthorizedDebitCanada */
 export class PreAuthorizedDebitCanada extends UIElement<PreAuthorizedDebitCanadaConfiguration> {
     public static readonly type = TxVariants.eft_directdebit_CA;
 

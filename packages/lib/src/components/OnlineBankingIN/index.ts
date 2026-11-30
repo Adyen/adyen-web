@@ -2,6 +2,7 @@ import IssuerListContainer from '../helpers/IssuerListContainer/IssuerListContai
 import collectBrowserInfo from '../../utils/browserInfo';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category OnlineBankingIN */
 class OnlineBankingINElement extends IssuerListContainer {
     public static readonly type = TxVariants.onlinebanking_IN;
 

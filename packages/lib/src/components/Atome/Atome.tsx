@@ -3,6 +3,7 @@ import { ATOME_SUPPORTED_COUNTRIES, BILLING_ADDRESS_SPECIFICATION } from './conf
 import { TxVariants } from '../tx-variants';
 import type { OpenInvoiceConfiguration } from '../types';
 
+/** @group Payment methods @category Atome */
 export default class Atome extends OpenInvoiceContainer {
     public static readonly type = TxVariants.atome;
 

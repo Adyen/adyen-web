@@ -8,6 +8,7 @@ import type {
     PayPalOrderResponseBody
 } from './paypal-js-types';
 
+/** @group Payment methods @category PayPal */
 export interface PayPalConfiguration extends UIElementProps {
     /**
      * Configuration returned by the backend
@@ -201,12 +202,17 @@ export interface PayPalConfiguration extends UIElementProps {
 /**
  * The intent for the transaction. This determines whether the funds are captured immediately, or later.
  * @see {@link https://developer.paypal.com/docs/checkout/reference/customize-sdk/#intent}
+ * @group Payment methods
+ * @category PayPal
  */
 export type Intent = 'sale' | 'capture' | 'authorize' | 'order' | 'tokenize';
 
+/** @group Payment methods @category PayPal */
 export type SupportedPayPalFundingSources = 'paypal' | 'credit' | 'paylater' | 'venmo';
 
 /**
  * @deprecated Use {@link SupportedPayPalFundingSources} instead
+ * @group Payment methods
+ * @category PayPal
  */
 export type FundingSource = SupportedPayPalFundingSources;

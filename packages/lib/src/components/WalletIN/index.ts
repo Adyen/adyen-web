@@ -2,6 +2,7 @@ import IssuerListContainer from '../helpers/IssuerListContainer/IssuerListContai
 import collectBrowserInfo from '../../utils/browserInfo';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category WalletIN */
 class WalletINElement extends IssuerListContainer {
     public static readonly type = TxVariants.wallet_IN;
 

@@ -1,5 +1,6 @@
 import TimeoutError from './errors/TimeoutError';
 
+/** @group Payment methods @category ClickToPay */
 export type ClickToPayProps = {
     /**
      * Shopper email used to be recognized with the Network schemes
@@ -38,4 +39,5 @@ export type ClickToPayProps = {
     onTimeout?(error: TimeoutError): void;
 };
 
+/** @group Payment methods @category ClickToPay */
 export type ClickToPayScheme = 'mc' | 'visa';

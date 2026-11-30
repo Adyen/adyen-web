@@ -26,8 +26,10 @@ type CoreCallbacks = Pick<
     | 'donation'
 >;
 
+/** @group Base component */
 export type StatusFromAction = 'redirect' | 'loading' | 'custom';
 
+/** @group Base component */
 export type UIElementProps = {
     paymentMethodId?: string;
     storedPaymentMethodId?: string;
@@ -123,9 +125,11 @@ export type UIElementProps = {
         originalAction?: PaymentAction;
     };
 
+/** @group Base component */
 export type UIElementStatus = 'ready' | 'loading' | 'error' | 'success';
 
 // An interface for the members exposed by a component to its parent UIElement
+/** @group Base component */
 export interface ComponentMethodsRef {
     showValidation?: () => void;
     setStatus?(status: UIElementStatus): void;

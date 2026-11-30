@@ -18,6 +18,7 @@ import { mapGooglePayBrands } from './utils/map-adyen-brands-to-googlepay-brands
 
 const DEFAULT_ALLOWED_CARD_NETWORKS: google.payments.api.CardNetwork[] = ['AMEX', 'DISCOVER', 'JCB', 'MASTERCARD', 'VISA'];
 
+/** @group Payment methods @category GooglePay */
 class GooglePay extends UIElement<GooglePayConfiguration> {
     public static readonly type = TxVariants.googlepay;
     public static readonly txVariants = [TxVariants.googlepay, TxVariants.paywithgoogle];

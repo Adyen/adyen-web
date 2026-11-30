@@ -14,6 +14,7 @@ interface BlikElementData {
     };
 }
 
+/** @group Payment methods @category Blik */
 class BlikElement extends UIElement<AwaitConfiguration> {
     public static readonly type = TxVariants.blik;
 

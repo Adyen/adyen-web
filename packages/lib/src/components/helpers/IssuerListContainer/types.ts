@@ -1,6 +1,7 @@
 import { UIElementProps } from '../../internal/UIElement/types';
 import { IssuerItem, TermsAndConditions } from '../../internal/IssuerList/types';
 
+/** @group Payment methods @category Issuer list */
 export interface IssuerListConfiguration extends UIElementProps {
     showImage?: boolean;
     placeholder?: string;
@@ -11,6 +12,7 @@ export interface IssuerListConfiguration extends UIElementProps {
     showContextualElement?: boolean;
 }
 
+/** @group Payment methods @category Issuer list */
 export interface IssuerListData {
     paymentMethod: {
         type: string;

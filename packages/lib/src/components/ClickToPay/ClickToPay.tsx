@@ -12,6 +12,7 @@ import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { TxVariants } from '../tx-variants';
 import type { ICore } from '../../core/types';
 
+/** @group Payment methods @category ClickToPay */
 export class ClickToPayElement extends UIElement<ClickToPayConfiguration> {
     public static readonly type = TxVariants.clicktopay;
 

@@ -105,12 +105,14 @@ export interface CardAdditionalSFData {
     type: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardAllValidData {
     type: string;
     allValid: boolean;
     rootNode: HTMLElement;
 }
 
+/** @group Payment methods @category Card */
 export interface CardAutoCompleteData {
     fieldType: string;
     name: string;
@@ -118,6 +120,7 @@ export interface CardAutoCompleteData {
     action: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardBinLookupData {
     type?: string;
     detectedBrands?: string[] | null;
@@ -133,6 +136,7 @@ export interface CardBinLookupData {
     paymentMethodVariants?: (string | undefined)[];
 }
 
+/** @group Payment methods @category Card */
 export interface CardBinValueData {
     type: string;
     binValue: string;
@@ -140,6 +144,7 @@ export interface CardBinValueData {
     encryptedBin?: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardBrandData {
     type: string;
     rootNode: HTMLElement;
@@ -153,12 +158,14 @@ export interface CardBrandData {
     mode?: BrandModeType;
 }
 
+/** @group Payment methods @category Card */
 export interface CardConfigSuccessData {
     iframesConfigured: boolean;
     type: string;
     rootNode: HTMLElement;
 }
 
+/** @group Payment methods @category Card */
 export interface CardErrorData {
     fieldType: string;
     error: string;
@@ -169,6 +176,7 @@ export interface CardErrorData {
     errorText?: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardFieldValidData {
     fieldType: string;
     encryptedFieldName: string;
@@ -182,6 +190,7 @@ export interface CardFieldValidData {
     issuerBin?: number;
 }
 
+/** @group Payment methods @category Card */
 export interface CardFocusData {
     action: string;
     focus: boolean;
@@ -192,6 +201,7 @@ export interface CardFocusData {
     currentFocusObject: string | null;
 }
 
+/** @group Payment methods @category Card */
 export interface CardLoadData {
     iframesLoaded: boolean;
 }
@@ -355,11 +365,13 @@ export interface SFKeyDownObj {
     action: string;
 }
 
+/** @group Payment methods @category Card */
 export interface BrandConfiguration {
     name?: string;
     icon?: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardBrandsConfiguration {
     [key: string]: BrandConfiguration;
 }

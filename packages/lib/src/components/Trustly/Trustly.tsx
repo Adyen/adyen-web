@@ -4,6 +4,7 @@ import RedirectButton from '../internal/RedirectButton';
 import { TxVariants } from '../tx-variants';
 import './Trustly.scss';
 
+/** @group Payment methods @category Trustly */
 class TrustlyElement extends RedirectElement {
     public static override readonly type: TxVariants = TxVariants.trustly;
 

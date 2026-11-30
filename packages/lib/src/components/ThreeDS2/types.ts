@@ -21,6 +21,7 @@ import type { CardConfiguration } from '../Card/types';
  * @defaultValue '02'
  *
  * - merchant set config option
+ * @group ThreeDS2
  */
 export type ChallengeWindowSize = '01' | '02' | '03' | '04' | '05';
 
@@ -46,12 +47,14 @@ interface ThreeDS2Configuration extends UIElementProps {
     usePasskeyIFrameAttributes?: boolean;
 }
 
+/** @group ThreeDS2 */
 export interface ThreeDS2DeviceFingerprintConfiguration extends ThreeDS2Configuration {
     clientKey?: string;
     elementRef?: UIElement;
     showSpinner: boolean;
 }
 
+/** @group ThreeDS2 */
 export interface ThreeDS2ChallengeConfiguration extends ThreeDS2Configuration {
     i18n?: Language;
     size?: string;
@@ -61,9 +64,11 @@ export interface ThreeDS2ChallengeConfiguration extends ThreeDS2Configuration {
  * See
  * https://docs.adyen.com/checkout/3d-secure/api-reference#threeds2result
  * Indicates whether a transaction was authenticated, or whether additional verification is required.
+ * @group ThreeDS2
  */
 export type ResultValue = 'Y' | 'N' | 'U' | 'A' | 'C' | 'R';
 
+/** @group ThreeDS2 */
 export interface CReqData {
     acsTransID: string;
     messageVersion: string;
@@ -72,6 +77,7 @@ export interface CReqData {
     challengeWindowSize: string;
 }
 
+/** @group ThreeDS2 */
 export interface ChallengeData {
     acsURL: string;
     cReqData: CReqData;
@@ -79,6 +85,7 @@ export interface ChallengeData {
     postMessageDomain: string | null;
 }
 
+/** @group ThreeDS2 */
 export interface ResultObject {
     threeDSCompInd?: ResultValue; // Fingerprint
     // Challenge
@@ -87,6 +94,7 @@ export interface ResultObject {
     errorDescription?: string;
 }
 
+/** @group ThreeDS2 */
 export interface ThreeDS2FlowObject {
     result: ResultObject;
     type: 'ChallengeShopper' | 'IdentifyShopper' | 'challengeResult' | 'fingerPrintResult';
@@ -94,6 +102,7 @@ export interface ThreeDS2FlowObject {
     threeDSServerTransID?: string;
 }
 
+/** @group ThreeDS2 */
 export interface PostMsgParseErrorObject {
     type?: string;
     comment?: string;
@@ -102,6 +111,7 @@ export interface PostMsgParseErrorObject {
 }
 
 // One token fits all - Fingerprint & Challenge
+/** @group ThreeDS2 */
 export interface ThreeDS2Token {
     acsTransID?: string;
     acsURL?: string;
@@ -112,6 +122,7 @@ export interface ThreeDS2Token {
     threeDSMethodUrl?: string;
 }
 
+/** @group ThreeDS2 */
 export interface FingerPrintData {
     threeDSServerTransID: string;
     threeDSMethodURL: string;
@@ -119,6 +130,7 @@ export interface FingerPrintData {
     postMessageDomain: string | null;
 }
 
+/** @group ThreeDS2 */
 export type ThreeDS2FingerprintResponse = {
     type: 'action' | 'completed';
     action?: CheckoutRedirectAction | CheckoutThreeDS2Action;
@@ -139,10 +151,12 @@ type CheckoutThreeDS2Action = {
     authorisationToken: string;
 };
 
+/** @group ThreeDS2 */
 export type FingerprintResolveData = {
     data: Omit<AdditionalDetailsData['data'], 'details'>;
 };
 
+/** @group ThreeDS2 */
 export interface ChallengeResolveData {
     data: {
         details: {
@@ -151,11 +165,13 @@ export interface ChallengeResolveData {
     };
 }
 
+/** @group ThreeDS2 */
 export interface ErrorCodeObject {
     errorCode: string | ErrorEventCode;
     message: string;
 }
 
+/** @group ThreeDS2 */
 export type ThreeDS2FlowProps = {
     statusType: StatusFromAction;
     showSpinner?: boolean;
@@ -163,6 +179,7 @@ export type ThreeDS2FlowProps = {
     i18n?: Language;
 };
 
+/** @group ThreeDS2 */
 export type ThreeDS2ConfigProps = {
     // Props common to both flows
     readonly core: ICore;
@@ -196,5 +213,6 @@ export type ThreeDS2ConfigProps = {
     readonly i18n?: Language;
 };
 
+/** @group ThreeDS2 */
 export type ThreeDS2ActionProps = CardConfiguration &
     Pick<ThreeDS2ConfigProps, 'isMDFlow' | 'on3DS2RedirectFlowComplete' | 'usePasskeyIFrameAttributes'>;

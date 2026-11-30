@@ -7,6 +7,7 @@ import type { KlarnaAction, KlarnaComponentRef, KlarnaConfiguration } from './ty
 import type { ICore } from '../../core/types';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category Klarna */
 class KlarnaPayments extends UIElement<KlarnaConfiguration> {
     public static readonly type = TxVariants.klarna;
     public static readonly txVariants = [TxVariants.klarna, TxVariants.klarna_account, TxVariants.klarna_paynow, TxVariants.klarna_b2b];

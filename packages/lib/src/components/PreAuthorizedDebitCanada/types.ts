@@ -1,5 +1,6 @@
 import { UIElementProps } from '../internal/UIElement/types';
 
+/** @group Payment methods @category PreAuthorizedDebitCanada */
 export interface PreAuthorizedDebitCanadaConfiguration extends UIElementProps {
     /**
      * Adds placeholder text to the input fields
@@ -32,6 +33,7 @@ export interface PreAuthorizedDebitCanadaConfiguration extends UIElementProps {
     label?: string;
 }
 
+/** @group Payment methods @category PreAuthorizedDebitCanada */
 export interface PreAuthorizedDebitCanadaPlaceholders {
     ownerName?: string;
     bankAccountNumber?: string;

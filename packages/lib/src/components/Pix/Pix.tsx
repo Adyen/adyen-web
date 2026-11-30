@@ -8,6 +8,7 @@ import { QRLoader } from '../internal/QRLoader';
 import PixQRDetails from './components/PixQRDetails';
 import './Pix.scss';
 
+/** @group Payment methods @category Pix */
 class PixElement extends QRLoaderContainer<PixConfiguration> {
     public static readonly type = TxVariants.pix;
 

@@ -3,6 +3,7 @@ import { TxVariants } from '../tx-variants';
 import { ALLOWED_COUNTRIES } from './config';
 import type { OpenInvoiceConfiguration } from '../helpers/OpenInvoiceContainer/types';
 
+/** @group Payment methods @category AfterPay */
 export default class AfterPayB2B extends OpenInvoiceContainer {
     public static readonly type = TxVariants.afterpay_b2b;
 

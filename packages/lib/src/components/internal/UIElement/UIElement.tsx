@@ -38,6 +38,7 @@ import Donation from '../../Donation/Donation';
 import './UIElement.scss';
 import Language from '../../../language';
 
+/** @group Base component */
 export abstract class UIElement<P extends UIElementProps = UIElementProps> extends BaseElement<P> {
     /**
      * componentRef is a ref to the primary component inside the subclass that extends UIElement e.g. CardInput.tsx (which sits inside Card.tsx)

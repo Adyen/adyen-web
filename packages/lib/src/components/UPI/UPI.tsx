@@ -18,6 +18,8 @@ import './UPI.scss';
  * For non-mobile:
  * We should never show the upi_intent (ignore `apps` in /paymentMethods response)
  * Show upi_qr as default
+ * @group Payment methods
+ * @category UPI
  */
 
 class UPI extends UIElement<UPIConfiguration> {

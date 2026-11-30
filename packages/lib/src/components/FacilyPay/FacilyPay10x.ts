@@ -2,6 +2,7 @@ import OpenInvoiceContainer from '../helpers/OpenInvoiceContainer';
 import { ALLOWED_COUNTRIES } from './config';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category FacilPay */
 export default class FacilyPay10x extends OpenInvoiceContainer {
     public static readonly type = TxVariants.facilypay_10x;
 

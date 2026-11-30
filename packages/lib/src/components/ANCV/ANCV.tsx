@@ -8,6 +8,7 @@ import PayButton from '../internal/PayButton';
 import { ANCVConfiguration } from './types';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category ANCV */
 export class ANCVElement extends UIElement<ANCVConfiguration> {
     public static readonly type = 'ancv';
 

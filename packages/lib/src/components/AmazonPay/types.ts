@@ -11,14 +11,18 @@ type Placement = 'Home' | 'Product' | 'Cart' | 'Checkout' | 'Other';
 type ProductType = 'PayOnly' | 'PayAndShip';
 type ChargePermissionType = 'OneTime' | 'Recurring';
 type FrequencyUnit = 'Year' | 'Month' | 'Week' | 'Day' | 'Variable';
+/** @group Payment methods @category AmazonPay */
 export type Currency = 'EUR' | 'GBP' | 'USD';
+/** @group Payment methods @category AmazonPay */
 export type Region = 'EU' | 'UK' | 'US';
+/** @group Payment methods @category AmazonPay */
 export type SupportedLocale = (typeof SUPPORTED_LOCALES_EU)[number] | (typeof SUPPORTED_LOCALES_US)[number];
 
 interface AmazonPayButtonInstance {
     onClick(handler: () => void): void;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonWindowObject {
     Pay: {
         renderButton(selector: string, settings: AmazonPayButtonSettings): AmazonPayButtonInstance;
@@ -28,6 +32,7 @@ export interface AmazonWindowObject {
     };
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface RecurringMetadata {
     frequency: {
         unit: string;
@@ -39,6 +44,7 @@ export interface RecurringMetadata {
     };
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayBackendConfiguration {
     merchantId?: string;
     publicKeyId?: string;
@@ -46,6 +52,7 @@ export interface AmazonPayBackendConfiguration {
     storeId?: string;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayConfiguration extends UIElementProps {
     addressDetails?: AddressDetails;
     amazonPayToken?: string;
@@ -97,8 +104,10 @@ export interface AmazonPayConfiguration extends UIElementProps {
     isExpress?: boolean;
 }
 
+/** @group Payment methods @category AmazonPay */
 export type AmazonPayComponentRef = ComponentMethodsRef & { getSubmitFunction?: () => (() => void) | null };
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayComponentProps extends AmazonPayConfiguration {
     showSignOutButton?: boolean;
     amazonCheckoutSessionId?: string;
@@ -107,6 +116,7 @@ export interface AmazonPayComponentProps extends AmazonPayConfiguration {
     setComponentRef: (ref: AmazonPayComponentRef) => void;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayButtonProps {
     amazonRef: AmazonWindowObject;
     buttonColor?: ButtonColor;
@@ -129,21 +139,25 @@ export interface AmazonPayButtonProps {
     showPayButton?: boolean;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface SignOutButtonProps {
     amazonRef: AmazonWindowObject;
     onSignOut?: (resolve: (value?: unknown) => void, reject: () => void) => Promise<void>;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface ChangePaymentDetailsButtonProps {
     amazonCheckoutSessionId: string;
     amazonRef: AmazonWindowObject;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface ChangeActionOptions {
     amazonCheckoutSessionId: string;
     changeAction: 'changeAddress' | 'changePayment';
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface OrderButtonProps {
     amazonCheckoutSessionId: string;
     clientKey?: string;
@@ -156,6 +170,7 @@ export interface OrderButtonProps {
     publicKeyId?: string;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayElementData {
     paymentMethod: {
         type: string;
@@ -164,6 +179,7 @@ export interface AmazonPayElementData {
     browserInfo: BrowserInfo | undefined;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface AmazonPayButtonSettings {
     buttonColor?: ButtonColor;
     design?: string | null;
@@ -218,15 +234,18 @@ interface AddressDetails {
     phoneNumber?: string;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface ChargeAmount {
     amount: string;
     currencyCode: Currency;
 }
 
+/** @group Payment methods @category AmazonPay */
 export type LedgerCurrencies = {
     [key in Region]: Currency;
 };
 
+/** @group Payment methods @category AmazonPay */
 export interface PayloadJSON {
     addressDetails?: AddressDetails;
     chargePermissionType?: ChargePermissionType;
@@ -248,6 +267,7 @@ export interface PayloadJSON {
     };
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface CheckoutDetailsRequest {
     checkoutSessionId: string;
     getDeliveryAddress?: boolean;
@@ -256,6 +276,7 @@ export interface CheckoutDetailsRequest {
     region?: Region;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface UpdateAmazonCheckoutSessionRequest {
     amount?: PaymentAmount;
     chargePermissionType?: ChargePermissionType;
@@ -267,12 +288,14 @@ export interface UpdateAmazonCheckoutSessionRequest {
     region?: Region;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface CheckoutSessionConfig {
     payloadJSON: string;
     signature: string | null;
     publicKeyId?: string;
 }
 
+/** @group Payment methods @category AmazonPay */
 export interface DeliverySpecifications {
     specialRestrictions?: string[];
     addressRestrictions?: AddressRestrictions;

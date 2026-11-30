@@ -9,6 +9,7 @@ import { resolveBalanceCheckError, resolvePlaceholders } from './utils';
 import { TxVariants } from '../tx-variants';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category Giftcard */
 export class GiftcardElement extends UIElement<GiftCardConfiguration> {
     public static readonly type: TxVariants = TxVariants.giftcard;
 

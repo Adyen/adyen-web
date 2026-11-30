@@ -37,12 +37,14 @@ export { CheckoutSession } from './CheckoutSession/types';
 /**
  * The subset of the merchant configuration that is forwarded to every Component (see GENERIC_OPTIONS).
  * Every property is optional, since only the ones set by the merchant are forwarded
+ * @group Core
  */
 export type GlobalOptions = Partial<Pick<CoreConfiguration, Extract<keyof CoreConfiguration, (typeof GENERIC_OPTIONS)[number]>>>;
 
 /**
  * @internal
  * The props that the Core provides to every Component it creates
+ * @group Core
  */
 export type CorePropsForComponent = Omit<GlobalOptions, 'session'> & {
     core: ICore;
@@ -54,9 +56,11 @@ export type CorePropsForComponent = Omit<GlobalOptions, 'session'> & {
     createFromAction: ICore['createFromAction'];
 };
 
+/** @group Core */
 export type CreateFromActionOptions = Partial<UIElementProps> &
     Pick<ThreeDS2ConfigProps, 'challengeWindowSize' | 'isMDFlow' | 'on3DS2RedirectFlowComplete' | 'usePasskeyIFrameAttributes'>;
 
+/** @group Core */
 export interface ICore {
     initialize(): Promise<ICore>;
     register(...items: NewableComponent[]): void;
@@ -74,6 +78,7 @@ export interface ICore {
     session?: Session;
 }
 
+/** @group Core */
 export type CoreModules = Readonly<{
     risk: RiskModule;
     analytics: IAnalytics;
@@ -82,24 +87,30 @@ export type CoreModules = Readonly<{
     srPanel: SRPanel;
 }>;
 
+/** @group Callbacks */
 export type PaymentCompletedData = SessionsResponse | { resultCode: ResultCode; donationToken?: string; askDonation?: boolean };
 
+/** @group Callbacks */
 export type PaymentFailedData = SessionsResponse | { resultCode: ResultCode };
 
+/** @group Callbacks */
 export type SubmitData = {
     data: PaymentData;
     isValid: boolean;
 };
 
+/** @group Callbacks */
 export type SubmitActions = {
     resolve: (response: CheckoutAdvancedFlowResponse) => void;
     reject: (error?: Pick<CheckoutAdvancedFlowResponse, 'error'>) => void;
 };
 
+/** @group Callbacks */
 export type ReviewDetails = {
     orderStatus?: OrderStatus;
 };
 
+/** @group Callbacks */
 export type AdditionalDetailsData = {
     data: {
         details: {
@@ -112,21 +123,25 @@ export type AdditionalDetailsData = {
     };
 };
 
+/** @group Callbacks */
 export type AdditionalDetailsActions = {
     resolve: (response: CheckoutAdvancedFlowResponse) => void;
     reject: () => void;
 };
 
+/** @group Callbacks */
 export type BeforeSubmitActions = {
     resolve: (data: PaymentData) => void;
     reject: () => void;
 };
 
+/** @group Callbacks */
 export type OnChangeDataErrors = Record<
     string,
     { isValid: boolean; errorMessage: string; errorI18n: string; error?: string; rootNode?: HTMLElement }
 >;
 
+/** @group Callbacks */
 export type OnChangeData = {
     data: PaymentData;
     isValid: boolean;
@@ -136,6 +151,7 @@ export type OnChangeData = {
     errors?: OnChangeDataErrors;
 };
 
+/** @group Core */
 export interface CoreConfiguration {
     /**
      * The payment session object from your call to /sessions.

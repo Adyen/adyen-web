@@ -7,6 +7,7 @@ import { TxVariants } from '../tx-variants';
 
 import type { BoletoConfiguration } from './types';
 
+/** @group Payment methods @category Boleto */
 export class BoletoElement extends UIElement<BoletoConfiguration> {
     public static readonly type = TxVariants.boletobancario;
 

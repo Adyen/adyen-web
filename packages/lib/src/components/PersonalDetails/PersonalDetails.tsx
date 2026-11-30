@@ -8,6 +8,7 @@ import { AnalyticsInfoEvent, InfoEventType } from '../../core/Analytics/events/A
 
 interface PersonalDetailsConfiguration extends UIElementProps {}
 
+/** @group PersonalDetails */
 export class PersonalDetailsElement extends UIElement<PersonalDetailsConfiguration> {
     public static readonly type = TxVariants.personal_details;
 

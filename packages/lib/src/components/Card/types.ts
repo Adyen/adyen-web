@@ -22,10 +22,13 @@ import { AddressModeOptions } from './components/CardInput/types';
 type PlaceholderKeys =
     'holderName' | 'cardNumber' | 'expiryDate' | 'expiryMonth' | 'expiryYear' | 'securityCodeThreeDigits' | 'securityCodeFourDigits' | 'password';
 
+/** @group Payment methods @category Card */
 export type FundingSourceKeys = 'credit' | 'debit' | 'prepaid';
 
+/** @group Payment methods @category Card */
 export type CardPlaceholders = Partial<Record<PlaceholderKeys, string>>;
 
+/** @group Payment methods @category Card */
 export interface CardConfiguration extends UIElementProps {
     /**
      * Automatically shift the focus from one field to another. Usually happens from a valid Expiry Date field to the Security Code field,
@@ -418,11 +421,16 @@ export interface CardConfiguration extends UIElementProps {
     type?: string;
 }
 
+/** @group Payment methods @category Card */
 export type SocialSecurityMode = 'show' | 'hide' | 'auto';
 
 // TODO clarify exact properties that can be in this object
 //  - should only be ones that can be sent in the configuration object in the /paymentMethods response
-/** If the merchant wishes to set any of these properties in their local config they should do so via a "configuration" object */
+/**
+ * If the merchant wishes to set any of these properties in their local config they should do so via a "configuration" object
+ * @group Payment methods
+ * @category Card
+ */
 export interface CardBackendConfiguration {
     // Click to Pay
     visaSrciDpaId?: string;
@@ -473,6 +481,7 @@ interface CardPaymentMethodData {
     encryptedSecurityCode?: string;
 }
 
+/** @group Payment methods @category Card */
 export interface CardElementData {
     paymentMethod: CardPaymentMethodData;
     billingAddress?: AddressData;
@@ -482,6 +491,7 @@ export interface CardElementData {
     origin?: string;
 }
 
+/** @group Payment methods @category Card */
 export interface BrandObject {
     brand: string;
     localeBrand?: string;
@@ -497,6 +507,7 @@ export interface BrandObject {
     healthcare?: boolean;
 }
 
+/** @group Payment methods @category Card */
 export interface BinLookupResponseRaw {
     requestId: string;
     issuingCountryCode?: string;
@@ -512,6 +523,8 @@ export interface BinLookupResponseRaw {
 
 /**
  * Mapped & simplified version of BinLookupResponseRaw
+ * @group Payment methods
+ * @category Card
  */
 export interface BinLookupResponse {
     issuingCountryCode: string;
@@ -520,11 +533,13 @@ export interface BinLookupResponse {
     isDualBrandSelection?: boolean;
 }
 
+/** @group Payment methods @category Card */
 export interface DualBrandSelectElement {
     id: string;
     brandObject: BrandObject;
 }
 
+/** @group Payment methods @category Card */
 export interface DualBrandButtons {
     id: string;
     name: string;
@@ -532,4 +547,5 @@ export interface DualBrandButtons {
     altName: string;
 }
 
+/** @group Payment methods @category Card */
 export type DualBrandingChangeHandler = (brandValue: string) => void;

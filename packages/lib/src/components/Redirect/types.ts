@@ -1,5 +1,6 @@
 import { UIElementProps } from '../internal/UIElement/types';
 
+/** @group Payment methods @category Redirect */
 export interface RedirectConfiguration extends UIElementProps {
     type?: string;
     beforeRedirect?: (resolve, reject, url) => Promise<void>;

@@ -3,6 +3,7 @@ import { ClickToPayProps as ClickToPayProps } from '../internal/ClickToPay/types
 import { ClickToPayCheckoutPayload } from '../internal/ClickToPay/services/types';
 import { UIElementProps } from '../internal/UIElement/types';
 
+/** @group Payment methods @category ClickToPay */
 export type ClickToPayConfiguration = UIElementProps &
     ClickToPayProps & {
         /**
@@ -16,6 +17,7 @@ export type ClickToPayConfiguration = UIElementProps &
         };
     };
 
+/** @group Payment methods @category ClickToPay */
 export type ClickToPayPaymentData = {
     paymentMethod: ClickToPayCheckoutPayload & {
         type: string;

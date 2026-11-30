@@ -3,6 +3,7 @@ import { AddressData } from '../../types/global-types';
 
 type Initiative = 'web' | 'messaging';
 
+/** @group Payment methods @category ApplePay */
 export type ApplePayPaymentOrderDetails = {
     orderTypeIdentifier: string;
     orderIdentifier: string;
@@ -11,10 +12,12 @@ export type ApplePayPaymentOrderDetails = {
 };
 
 // @types/applepayjs package does not contain 'orderDetails' yet, so we create our own type
+/** @group Payment methods @category ApplePay */
 export type ApplePayPaymentAuthorizationResult = ApplePayJS.ApplePayPaymentAuthorizationResult & {
     orderDetails?: ApplePayPaymentOrderDetails;
 };
 
+/** @group Payment methods @category ApplePay */
 export type ApplePayButtonType =
     | 'add-money'
     | 'book'
@@ -34,8 +37,10 @@ export type ApplePayButtonType =
     | 'tip'
     | 'top-up';
 
+/** @group Payment methods @category ApplePay */
 export type ApplePayButtonStyle = 'black' | 'white' | 'white-outline';
 
+/** @group Payment methods @category ApplePay */
 export interface ApplePayConfiguration extends UIElementProps {
     /**
      * Brands returned by the payment methods response.
@@ -299,6 +304,7 @@ export interface ApplePayConfiguration extends UIElementProps {
     buttonLocale?: string;
 }
 
+/** @group Payment methods @category ApplePay */
 export interface ApplePayElementData {
     paymentMethod: {
         type: string;
@@ -309,6 +315,7 @@ export interface ApplePayElementData {
     deliveryAddress?: AddressData;
 }
 
+/** @group Payment methods @category ApplePay */
 export interface ApplePaySessionRequest {
     displayName: string;
     domainName: string;
@@ -316,6 +323,7 @@ export interface ApplePaySessionRequest {
     merchantIdentifier: string;
 }
 
+/** @group Payment methods @category ApplePay */
 export interface ApplePaySessionResponse {
     /**
      * Base64 encoded Apple Pay merchant session
@@ -323,6 +331,7 @@ export interface ApplePaySessionResponse {
     data: string;
 }
 
+/** @group Payment methods @category ApplePay */
 export interface ApplePayWebConfiguration {
     renderApplePayCodeAs?: 'modal' | 'window';
     onApplePayCodeClose?(): void;

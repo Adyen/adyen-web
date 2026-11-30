@@ -12,6 +12,7 @@ import { TxVariants } from '../tx-variants';
 import type { ICore } from '../../core/types';
 import { PREFIX } from '../internal/Icon/constants';
 
+/** @group Payment methods @category CashAppPay */
 export class CashAppPay extends UIElement<CashAppPayConfiguration> {
     public static readonly type = TxVariants.cashapp;
 

@@ -3,12 +3,14 @@ import DonationElement from './Donation';
 import type { Donation, DonationComponentProps, DonationPayload } from './components/types';
 import type { CampaignContentProps } from './components/CampaignContent';
 
+/** @group Donation */
 export type DonationConfiguration = UIElementProps &
     Omit<DonationComponentProps, 'onDonate' | 'onCancel'> & {
         onDonate(data: DonationPayload, component: DonationElement): void;
         onCancel(data: DonationPayload): void;
     };
 
+/** @group Donation */
 export interface DonationCampaign extends CampaignContentProps {
     id: string;
     campaignName: string;
@@ -16,6 +18,7 @@ export interface DonationCampaign extends CampaignContentProps {
     termsAndConditionsUrl?: string;
 }
 
+/** @group Donation */
 export interface DonationOptions {
     /**
      * Optional boolean to delay, or halt, the showing of the Donation component when in the Sessions flow.
@@ -39,6 +42,7 @@ export interface DonationOptions {
     onDonationFailure: (reason: unknown) => void;
 }
 
+/** @group Donation */
 export interface DonationCampaignOptions {
     rootNode: HTMLElement | string;
     commercialTxAmount?: number;
@@ -48,5 +52,6 @@ export interface DonationCampaignOptions {
  * Union type for Donation component instantiation.
  * - DonationConfiguration: Direct mode (backward compatible) - campaign data already available
  * - DonationCampaignOptions: Service mode - component fetches campaign data
+ * @group Donation
  */
 export type DonationProps = DonationConfiguration | DonationCampaignOptions;

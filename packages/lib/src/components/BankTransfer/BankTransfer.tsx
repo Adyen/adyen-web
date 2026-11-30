@@ -6,6 +6,7 @@ import BankTransferResult from './components/BankTransferResult';
 import BankTransferInput from './components/BankTransferInput';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category BankTransfer */
 export class BankTransferElement extends UIElement<BankTransferConfiguration> {
     public static readonly type = TxVariants.bankTransfer_IBAN;
     public static readonly txVariants = [

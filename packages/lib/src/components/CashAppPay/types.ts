@@ -1,5 +1,6 @@
 import { UIElementProps } from '../internal/UIElement/types';
 
+/** @group Payment methods @category CashAppPay */
 export interface CashAppPayConfiguration extends UIElementProps {
     /**
      * Indicates that the payment must be stored (Ex: in case there is no checkbox but merchant wants to store it)
@@ -55,6 +56,7 @@ export interface CashAppPayConfiguration extends UIElementProps {
     cashtag?: string;
 }
 
+/** @group Payment methods @category CashAppPay */
 export type CashAppPayElementData = {
     paymentMethod: {
         type: string;
@@ -64,6 +66,7 @@ export type CashAppPayElementData = {
     storePaymentMethod?: boolean;
 };
 
+/** @group Payment methods @category CashAppPay */
 export type CashAppPayEventData = {
     cashTag?: string;
     customerId?: string;

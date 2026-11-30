@@ -33,6 +33,7 @@ import { AddressModeOptions, CardInputRef } from './components/CardInput/types';
 type CardProps = CardConfiguration &
     Required<Pick<CardConfiguration, 'environment' | 'i18n' | 'modules' | 'clickToPayConfiguration' | 'loadingContext'>>;
 
+/** @group Payment methods @category Card */
 export class CardElement extends UIElement<CardConfiguration> {
     public static readonly type: TxVariants = TxVariants.scheme;
 

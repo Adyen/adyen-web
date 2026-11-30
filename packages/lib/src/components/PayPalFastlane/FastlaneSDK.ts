@@ -21,6 +21,7 @@ import type { IAnalytics } from '../../core/Analytics/Analytics';
 import { AnalyticsEventQueue } from '../../core/Analytics/AnalyticsEventQueue';
 import { AnalyticsService } from '../../core/Analytics/AnalyticsService';
 
+/** @group Payment methods @category PayPalFastlane */
 class FastlaneSDK {
     private readonly clientKey: string;
     private readonly checkoutShopperURL: string;

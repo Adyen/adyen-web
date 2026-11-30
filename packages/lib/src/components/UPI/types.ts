@@ -2,12 +2,16 @@ import { UIElementProps } from '../internal/UIElement/types';
 import { TxVariants } from '../tx-variants';
 import { Mandate } from './components/UPIMandate/UPIMandate';
 
+/** @group Payment methods @category UPI */
 export type UpiType = TxVariants.upi_qr | TxVariants.upi_intent;
 
+/** @group Payment methods @category UPI */
 export type UpiMode = 'qrCode' | 'intent';
 
+/** @group Payment methods @category UPI */
 export type App = { id: string; name: string; icon?: string };
 
+/** @group Payment methods @category UPI */
 export type UpiPaymentData = {
     paymentMethod: {
         type: UpiType;
@@ -15,6 +19,7 @@ export type UpiPaymentData = {
     };
 };
 
+/** @group Payment methods @category UPI */
 export interface UPIConfiguration extends UIElementProps {
     /**
      * @deprecated
@@ -54,5 +59,7 @@ export interface UPIConfiguration extends UIElementProps {
 
 /**
  * @internal
+ * @group Payment methods
+ * @category UPI
  */
 export type UPIAppList = Array<App>;

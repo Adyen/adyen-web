@@ -8,11 +8,13 @@ import { ComponentsMap } from '../components-map';
 
 /**
  * Available components
+ * @group Dropin
  */
 export type PaymentMethods = typeof ComponentsMap;
 
 /**
  * Options for a component
+ * @group Dropin
  */
 export type PaymentMethodOptions<P extends keyof PaymentMethods> = InstanceType<PaymentMethods[P]>['props'];
 
@@ -30,12 +32,16 @@ type NonMappedPaymentMethodsMap = {
     [key: string]: any;
 };
 
+/** @group Dropin */
 export type PaymentMethodsConfiguration = PaymentMethodsConfigurationMap & PaymentActionTypesMap & NonMappedPaymentMethodsMap;
 
+/** @group Dropin */
 export type PaymentMethodDisplayMode = 'fastlane' | 'instant' | 'stored' | 'regular';
 
+/** @group Dropin */
 export type InstantPaymentTypes = 'paywithgoogle' | 'googlepay' | 'applepay';
 
+/** @group Dropin */
 export interface DropinConfiguration extends UIElementProps {
     /**
      * Configure each payment method displayed on the Drop-in
@@ -138,6 +144,7 @@ export interface DropinConfiguration extends UIElementProps {
     onDisableStoredPaymentMethod?: (storedPaymentMethod, resolve, reject) => void;
 }
 
+/** @group Dropin */
 export interface onOrderCancelData {
     order: {
         orderData: string;
@@ -145,6 +152,7 @@ export interface onOrderCancelData {
     };
 }
 // external onOrderCancel callback type - called when shopper clicks "Cancel order" button
+/** @group Dropin */
 export type onOrderCancelType = (
     data: onOrderCancelData,
     actions: {
@@ -154,8 +162,10 @@ export type onOrderCancelType = (
 ) => void;
 
 // internaly we pass onOrderCancel which is just a wrapper around the external callback
+/** @group Dropin */
 export type onOrderCancelInternalCallback = ((data: onOrderCancelData) => void) | null;
 
+/** @group Dropin */
 export interface DropinComponentProps extends DropinConfiguration {
     core: ICore;
     onCreateElements(): [Promise<UIElement[]>, Promise<UIElement[]>, Promise<UIElement[]>, Promise<UIElement[]> | []];
@@ -163,16 +173,19 @@ export interface DropinComponentProps extends DropinConfiguration {
     onOrderCancel?: onOrderCancelType;
 }
 
+/** @group Dropin */
 export interface DropinStatus {
     type: UIElementStatus | StatusFromAction;
     props?: DropinStatusProps;
 }
 
+/** @group Dropin */
 export interface DropinStatusProps {
     component?: UIElement;
     message?: string;
 }
 
+/** @group Dropin */
 export interface DropinComponentState {
     elements: UIElement[];
     fastlanePaymentElement: UIElement[];
@@ -186,6 +199,7 @@ export interface DropinComponentState {
     orderStatus: OrderStatus | null;
 }
 
+/** @group Dropin */
 export interface IDropin {
     /**
      * Used to make the Dropin display the final animation

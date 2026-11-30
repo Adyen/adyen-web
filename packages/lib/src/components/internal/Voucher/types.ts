@@ -1,11 +1,13 @@
 import { UIElementProps } from '../UIElement/types';
 import { ActionHandledReturnObject } from '../../../types/global-types';
 
+/** @group Payment methods @category Voucher */
 export interface VoucherDetail {
     label: string;
     value: string;
 }
 
+/** @group Payment methods @category Voucher */
 export interface VoucherProps {
     /**
      * Payment method used to generate the voucher.
@@ -92,10 +94,12 @@ export interface VoucherProps {
     onActionHandled?: (rtnObj: ActionHandledReturnObject) => void;
 }
 
+/** @group Payment methods @category Voucher */
 export interface VoucherConfiguration extends UIElementProps {
     reference?: string;
     url?: string;
     paymentMethodType?: string;
 }
 
+/** @group Payment methods @category Voucher */
 export type CommonVoucherProps = Pick<VoucherProps, 'paymentMethodType' | 'introduction' | 'imageUrl' | 'amount' | 'reference' | 'onActionHandled'>;

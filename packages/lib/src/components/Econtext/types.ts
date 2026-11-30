@@ -1,6 +1,7 @@
 import { ActionHandledReturnObject, PaymentAmount, PersonalDetailsSchema } from '../../types/global-types';
 import { UIElementProps } from '../internal/UIElement/types';
 
+/** @group Payment methods @category Econtext */
 export interface EcontextVoucherResultProps {
     reference?: string;
     totalAmount?: PaymentAmount;
@@ -13,6 +14,7 @@ export interface EcontextVoucherResultProps {
     onActionHandled?: (rtnObj: ActionHandledReturnObject) => void;
 }
 
+/** @group Payment methods @category Econtext */
 export interface EcontextInputSchema {
     firstName?: string;
     lastName?: string;
@@ -20,6 +22,7 @@ export interface EcontextInputSchema {
     shopperEmail?: string;
 }
 
+/** @group Payment methods @category Econtext */
 export interface EcontextConfiguration extends UIElementProps {
     personalDetailsRequired?: boolean;
     data?: PersonalDetailsSchema;

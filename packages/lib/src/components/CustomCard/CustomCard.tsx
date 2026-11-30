@@ -20,6 +20,7 @@ type CustomCardProps = CustomCardConfiguration &
     Required<Pick<CustomCardConfiguration, 'onBinLookup' | 'brandsConfiguration' | 'loadingContext'>> &
     Required<Pick<UIElementProps, 'type'>>;
 
+/** @group Payment methods @category CustomCard */
 export class CustomCard extends UIElement<CustomCardConfiguration> {
     public static readonly type = TxVariants.customCard;
 

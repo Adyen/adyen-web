@@ -5,6 +5,7 @@ import EcontextVoucherResult from './components/EcontextVoucherResult';
 import { TxVariants } from '../tx-variants';
 import { EcontextConfiguration } from './types';
 
+/** @group Payment methods @category Econtext */
 export class EcontextElement extends UIElement<EcontextConfiguration> {
     public static readonly type = TxVariants.econtext;
     public static readonly txVariants = [

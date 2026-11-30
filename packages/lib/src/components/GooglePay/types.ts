@@ -2,6 +2,7 @@ import type { AddressData } from '../../types';
 import type { UIElementProps } from '../internal/UIElement/types';
 import type { ChallengeWindowSize } from '../../types';
 
+/** @group Payment methods @category GooglePay */
 export interface GooglePayConfiguration extends UIElementProps {
     type?: 'googlepay' | 'paywithgoogle';
 
@@ -249,10 +250,12 @@ export interface GooglePayConfiguration extends UIElementProps {
 }
 
 // Used to add undocumented google payment options
+/** @group Payment methods @category GooglePay */
 export interface GooglePaymentDataRequest extends google.payments.api.PaymentDataRequest {
     merchantInfo: ExtendedMerchantInfo;
 }
 
+/** @group Payment methods @category GooglePay */
 export interface ExtendedMerchantInfo extends google.payments.api.MerchantInfo {
     merchantOrigin?: string;
 }

@@ -35,6 +35,7 @@ import { isAmountValid } from '../utils/amount-util';
 import { LanguageService } from '../language/LanguageService';
 import { CheckoutSessionDetailsResponse } from './CheckoutSession/types';
 
+/** @group Core */
 class Core implements ICore {
     public session?: Session;
     public paymentMethodsResponse: PaymentMethods;

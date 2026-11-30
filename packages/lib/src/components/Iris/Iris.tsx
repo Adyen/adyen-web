@@ -8,6 +8,7 @@ import { IrisQrCodeInstructions } from './components/IrisQrCodeInstructions';
 import { IrisConfiguration, IrisData, IrisMode, IrisState } from './types';
 import { DEFAULT_IRIS_COUNTDOWN_TIME } from './constants';
 
+/** @group Payment methods @category Iris */
 export class Iris extends IssuerListContainer<IrisConfiguration, IrisData> {
     public static readonly type = TxVariants.iris;
 

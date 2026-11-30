@@ -3,6 +3,7 @@ import { ActionHandledReturnObject, RawPaymentResponse } from '../../../types/gl
 import { h } from 'preact';
 import { AdditionalDetailsData, AdyenCheckoutError, RawPaymentStatusResponse } from '../../../types';
 
+/** @group Payment methods @category Await */
 export interface AwaitComponentProps {
     type: string;
     delay?: number;
@@ -28,6 +29,7 @@ export interface AwaitComponentProps {
     showAmount?: boolean;
 }
 
+/** @group Payment methods @category Await */
 export interface AwaitConfiguration extends UIElementProps {
     paymentData?: string;
     paymentMethoType?: string;

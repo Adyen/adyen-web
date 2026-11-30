@@ -9,6 +9,7 @@ import { DonationPayload } from './components/types';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import DonationCampaignService, { REPARENT_WITHOUT_AUTO_START_ERROR_MSG } from './DonationCampaignService';
 
+/** @group Donation */
 class DonationElement extends UIElement<DonationConfiguration> {
     public static readonly type = TxVariants.donation;
 

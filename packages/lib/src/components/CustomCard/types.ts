@@ -30,6 +30,7 @@ type CoreCallbacks = Pick<
     | 'onEnterKeyPressed'
 >;
 
+/** @group Payment methods @category CustomCard */
 export type CustomCardConfiguration = CoreCallbacks & {
     /**
      * Automatically shift the focus from one field to another. Usually happens from a valid Expiry Date field to the Security Code field,
@@ -186,6 +187,7 @@ export type CustomCardConfiguration = CoreCallbacks & {
     styles?: StylesObject;
 };
 
+/** @group Payment methods @category CustomCard */
 export type ValidationError = SFError & {
     fieldType: string;
 };

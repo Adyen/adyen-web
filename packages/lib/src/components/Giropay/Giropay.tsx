@@ -3,6 +3,7 @@ import RedirectElement from '../Redirect';
 import RedirectButton from '../internal/RedirectButton';
 import { TxVariants } from '../tx-variants';
 
+/** @group Payment methods @category Giropay */
 class GiropayElement extends RedirectElement {
     public static override readonly type: TxVariants = TxVariants.giropay;
 

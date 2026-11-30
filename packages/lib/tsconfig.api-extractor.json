@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "moduleResolution": "Bundler",
+        "module": "ESNext",
+        "target": "es2022",
+        "lib": ["es2022", "dom", "dom.iterable"],
+        "allowJs": true,
+        "skipLibCheck": true,
+        "jsx": "react",
+        "jsxFactory": "h",
+        "types": ["applepayjs", "googlepay", "node"]
+    },
+    "include": ["dist/es/index.d.ts"]
+}

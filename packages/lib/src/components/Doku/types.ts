@@ -1,5 +1,6 @@
 import { ActionHandledReturnObject, PaymentAmount } from '../../types/global-types';
 
+/** @group Payment methods @category Doku */
 export interface DokuVoucherResultProps {
     reference?: string;
     totalAmount?: PaymentAmount;

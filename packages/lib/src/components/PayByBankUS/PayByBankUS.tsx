@@ -7,6 +7,7 @@ import { payAmountLabel } from '../internal/PayButton/utils';
 import { PaymentMethodBrand } from '../../types/global-types';
 import './PayByBankUS.scss';
 
+/** @group Payment methods @category PayByBankUS */
 export default class PayByBankUS extends RedirectElement {
     public static override readonly type: TxVariants = TxVariants.paybybank_AIS_DD;
 

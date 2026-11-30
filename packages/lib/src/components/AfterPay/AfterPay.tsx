@@ -6,6 +6,7 @@ import { getConsentUrl } from '../../utils/getConsentUrl';
 import { TxVariants } from '../tx-variants';
 import type { OpenInvoiceConfiguration } from '../types';
 
+/** @group Payment methods @category AfterPay */
 export default class AfterPay extends OpenInvoiceContainer {
     public static readonly type = TxVariants.afterpay_default;
     public static readonly txVariants = [TxVariants.afterpay_default, TxVariants.afterpay];

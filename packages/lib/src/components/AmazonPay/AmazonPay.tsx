@@ -10,6 +10,7 @@ import { AnalyticsInfoEvent, InfoEventType } from '../../core/Analytics/events/A
 
 import './AmazonPay.scss';
 
+/** @group Payment methods @category AmazonPay */
 export class AmazonPayElement extends UIElement<AmazonPayConfiguration> {
     public static readonly type = TxVariants.amazonpay;
 

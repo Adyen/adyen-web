@@ -11,6 +11,7 @@ export const ERROR = 'ERROR';
 export const SCRIPT_ERROR = 'SCRIPT_ERROR';
 export const SDK_ERROR = 'SDK_ERROR';
 
+/** @group Errors */
 class AdyenCheckoutError extends Error {
     protected static readonly errorTypes = {
         /** Network error. */

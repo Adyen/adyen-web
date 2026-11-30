@@ -5,6 +5,7 @@ import { h } from 'preact';
 import { TxVariants } from '../tx-variants';
 import { PayButtonProps } from '../internal/PayButton/PayButton';
 
+/** @group Payment methods @category Twint */
 class TwintElement extends RedirectElement {
     public static override readonly type: TxVariants = TxVariants.twint;
 
