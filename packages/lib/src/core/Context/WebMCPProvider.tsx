@@ -36,16 +36,15 @@ const useWebMCPContext = (): UseWebMCP => {
 };
 
 /**
- * Registers `tools` while the component is mounted and WebMCP-active, and unregisters them when `tools` changes,
- * the component becomes inactive or unmounts. Pass `null` to register nothing.
- * `tools` must be memoized, otherwise the tools are re-registered on every render.
+ * Registers `tools` while the component is mounted, and unregisters them when `tools` changes or the component
+ * unmounts. Pass `null` to register nothing. `tools` must be memoized, otherwise they are re-registered on every render.
+ * Ignores WebMCPActiveContext, so only use it directly for tools that belong to Drop-in itself.
  */
-const useWebMCPTools = (tools: WebMCP.ModelContextTool[] | null): void => {
+const useRegisterWebMCPTools = (tools: WebMCP.ModelContextTool[] | null): void => {
     const context = useContext(WebMCPContext);
-    const isActive = useContext(WebMCPActiveContext);
 
     useEffect(() => {
-        if (!context || !isActive || !tools?.length) return undefined;
+        if (!context || !tools?.length) return undefined;
 
         const controller = new AbortController();
         context.registerTools(tools, { signal: controller.signal }).catch(error => {
@@ -53,7 +52,16 @@ const useWebMCPTools = (tools: WebMCP.ModelContextTool[] | null): void => {
         });
 
         return () => controller.abort();
-    }, [context, isActive, tools]);
+    }, [context, tools]);
 };
 
-export { WebMCPProvider, WebMCPContext, WebMCPActiveContext, useWebMCPContext, useWebMCPTools };
+/**
+ * Like useRegisterWebMCPTools, but only while the component is WebMCP-active (see WebMCPActiveContext).
+ * Use it for payment method tools.
+ */
+const useWebMCPTools = (tools: WebMCP.ModelContextTool[] | null): void => {
+    const isActive = useContext(WebMCPActiveContext);
+    useRegisterWebMCPTools(isActive ? tools : null);
+};
+
+export { WebMCPProvider, WebMCPContext, WebMCPActiveContext, useWebMCPContext, useRegisterWebMCPTools, useWebMCPTools };

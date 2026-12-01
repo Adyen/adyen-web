@@ -6,8 +6,9 @@ import { InstantPaymentMethods } from './InstantPaymentMethods';
 import { useCoreContext } from '../../../../core/Context/CoreProvider';
 import { useBrandLogoConfiguration } from './useBrandLogoConfiguration';
 import PaymentMethodsContainer, { PaymentMethodsContainerProps } from './PaymentMethodsContainer';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { onOrderCancelInternalCallback } from '../../types';
+import { useSelectPaymentMethodTool } from '../../Dropin.webMCP';
 
 interface PaymentMethodListProps extends Omit<PaymentMethodsContainerProps, 'label' | 'classNameModifiers'> {
     instantPaymentMethods?: UIElement[];
@@ -36,6 +37,10 @@ const PaymentMethodList = ({
     ...rest
 }: Readonly<PaymentMethodListProps>) => {
     const { i18n } = useCoreContext();
+
+    const selectablePaymentMethods = useMemo(() => [...(storedPaymentMethods ?? []), ...paymentMethods], [storedPaymentMethods, paymentMethods]);
+    useSelectPaymentMethodTool(selectablePaymentMethods, onSelect, !rest.isLoading);
+
     const brandLogoConfiguration = useBrandLogoConfiguration(paymentMethods);
     const hasInstantPaymentMethods = !!instantPaymentMethods?.length;
     const hasStoredPaymentMethods = !!storedPaymentMethods?.length;
