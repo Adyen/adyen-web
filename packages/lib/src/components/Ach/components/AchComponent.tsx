@@ -12,6 +12,8 @@ import StoreDetails from '../../internal/StoreDetails';
 import useSRPanelForAchErrors from './useSRPanelForACHErrors';
 import useImage from '../../../core/Context/useImage';
 import { PREFIX } from '../../internal/Icon/constants';
+import { useWebMCPTools } from '../../../core/Context/WebMCPProvider';
+import { createFillAchFormTool } from '../Ach.webMCP';
 
 import type { PayButtonProps } from '../../internal/PayButton/PayButton';
 import type { ComponentMethodsRef } from '../../internal/UIElement/types';
@@ -91,6 +93,23 @@ function AchComponent({
     }, [setComponentRef, achRef.current]);
 
     useSRPanelForAchErrors({ errors: errors as unknown as AchStateErrors, data, isValidating });
+
+    const handleChangeForRef = useRef(handleChangeFor);
+    handleChangeForRef.current = handleChangeFor;
+
+    const webMCPTools = useMemo(
+        () => [
+            createFillAchFormTool({
+                hasHolderName,
+                fill: fillData => {
+                    Object.entries(fillData).forEach(([key, value]) => handleChangeForRef.current(key, 'blur')(value));
+                    if (fillData.accountNumber) handleChangeForRef.current('accountNumberVerification', 'blur')(fillData.accountNumber);
+                }
+            })
+        ],
+        [hasHolderName]
+    );
+    useWebMCPTools(webMCPTools);
 
     useEffect(() => {
         onChange({ data, valid, errors, isValid, storePaymentMethod });

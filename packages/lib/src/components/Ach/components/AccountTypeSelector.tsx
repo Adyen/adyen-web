@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'preact/hooks';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import { SelectItem, SelectTargetObject } from '../../internal/FormFields/Select/types';
 
-const SELECTOR_OPTIONS = [
+export const SELECTOR_OPTIONS = [
     { id: 'personal.checking', nameKey: 'ach.bankAccount.option.personal-checking' },
     { id: 'personal.savings', nameKey: 'ach.bankAccount.option.personal-savings' },
     { id: 'business.checking', nameKey: 'ach.bankAccount.option.business-checking' },

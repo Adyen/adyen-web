@@ -43,6 +43,11 @@ export interface OpenInvoiceProps extends UIElementProps {
     deliveryAddressRequiredFields?: string[];
     deliveryAddressSpecification?: OpenInvoiceAddressSpecification;
     setComponentRef?: (ref) => void;
+    /**
+     * Registers the `fill_payment_form` WebMCP tool for the form
+     * @internal
+     */
+    hasWebMCPFillTool?: boolean;
 }
 
 export interface OpenInvoiceStateData {

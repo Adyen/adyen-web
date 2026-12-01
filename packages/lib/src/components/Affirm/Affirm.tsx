@@ -14,7 +14,8 @@ export default class Affirm extends OpenInvoiceContainer {
         return {
             ...super.formatProps({ ...props, countryCode }),
             allowedCountries,
-            personalDetailsRequiredFields: ['firstName', 'lastName', 'telephoneNumber', 'shopperEmail']
+            personalDetailsRequiredFields: ['firstName', 'lastName', 'telephoneNumber', 'shopperEmail'],
+            hasWebMCPFillTool: true
         };
     }
 }

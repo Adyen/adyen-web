@@ -32,6 +32,8 @@ import { CoreProvider } from '../../../core/Context/CoreProvider';
 import { SRPanel } from '../../../core/Errors/SRPanel';
 import SRPanelProvider from '../../../core/Errors/SRPanelProvider';
 import { AmountProvider, AmountProviderRef } from '../../../core/Context/AmountProvider';
+import { WebMCPProvider } from '../../../core/Context/WebMCPProvider';
+import { SubmitPaymentContext, SubmitPaymentToolRef } from '../PayButton/useSubmitPaymentTool';
 import { PayButtonProps } from '../PayButton/PayButton';
 import { TxVariants } from '../../tx-variants';
 import Donation from '../../Donation/Donation';
@@ -58,6 +60,17 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
      * Reference to the methods exposed by the AmountProvider context
      */
     protected amountProviderRef: RefObject<AmountProviderRef> = createRef();
+
+    /**
+     * Lets the PayButton register the `submit_payment` WebMCP tool while the element is valid (see useSubmitPaymentTool)
+     */
+    protected submitPaymentToolRef: RefObject<SubmitPaymentToolRef> = createRef();
+
+    private readonly submitPaymentContext = {
+        toolRef: this.submitPaymentToolRef,
+        getIsValid: (): boolean => this.isValid,
+        onSubmit: (): void => this.submit()
+    };
 
     /**
      * Defines all txVariants that the Component supports (in case it support multiple ones besides the 'type' one)
@@ -246,6 +259,7 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
     }
 
     protected onChange(): void {
+        this.submitPaymentToolRef.current?.setIsValid(this.isValid);
         this.props.onChange?.(
             {
                 data: this.data,
@@ -709,7 +723,11 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
             <CoreProvider i18n={this.i18n} loadingContext={this.props.loadingContext ?? ''} resources={this.resources} analytics={this.analytics}>
                 <SRPanelProvider srPanel={this.srPanel}>
                     <AmountProvider amount={this.props.amount} secondaryAmount={this.props.secondaryAmount} providerRef={this.amountProviderRef}>
-                        {this.componentToRender()}
+                        <WebMCPProvider>
+                            <SubmitPaymentContext.Provider value={this.submitPaymentContext}>
+                                {this.componentToRender()}
+                            </SubmitPaymentContext.Provider>
+                        </WebMCPProvider>
                     </AmountProvider>
                 </SRPanelProvider>
             </CoreProvider>

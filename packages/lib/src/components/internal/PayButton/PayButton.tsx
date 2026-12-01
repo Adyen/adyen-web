@@ -10,6 +10,7 @@ import type { PaymentAmount } from '../../../types';
 import { isAmountValid } from '../../../utils/amount-util';
 import { getUniqueId } from '../../../utils/idGenerator';
 import DisclaimerMessage, { formatDisclaimerMessage } from '../DisclaimerMessage';
+import { useSubmitPaymentTool } from './useSubmitPaymentTool';
 import type { DisclaimerMsgObject } from '../DisclaimerMessage';
 
 export interface PayButtonProps extends ButtonProps {
@@ -59,6 +60,7 @@ const PayButton = ({
     const secondaryAmountLabel = createSecondaryLabel(i18n, secondaryAmount, isAmountValid(amount), isZeroAuth, label);
 
     const isDisabled = props.disabled || props.status === 'loading';
+    useSubmitPaymentTool(showPayButton && !isDisabled && props.status !== 'redirect');
     const formattedDisclaimerMessage = disclaimerMessage && formatDisclaimerMessage(disclaimerMessage);
     const disclaimerId = useMemo(() => getUniqueId('pay-button-disclaimer'), []);
     const ariaDescribedBy =

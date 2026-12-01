@@ -9,6 +9,7 @@ import PaymentMethodBrands from '../PaymentMethodBrands/PaymentMethodBrands';
 import { BRAND_ICON_UI_EXCLUSION_LIST } from '../../../../internal/SecuredFields/lib/constants';
 import PaymentMethodName from '../PaymentMethodName';
 import { useCoreContext } from '../../../../../core/Context/CoreProvider';
+import { WebMCPActiveContext } from '../../../../../core/Context/WebMCPProvider';
 import ExpandButton from '../../../../internal/ExpandButton';
 import { getFullBrandName } from '../../../../Card/components/CardInput/utils';
 import { stopPropagationForActionKeys } from '../../../../internal/Button/stopPropagationForActionKeys';
@@ -149,7 +150,9 @@ class PaymentMethodItem extends Component<Readonly<PaymentMethodItemProps>> {
                             />
                         )}
 
-                        <PaymentMethodDetails paymentMethodComponent={paymentMethod} isSelected={isSelected} />
+                        <WebMCPActiveContext.Provider value={!!isSelected}>
+                            <PaymentMethodDetails paymentMethodComponent={paymentMethod} isSelected={isSelected} />
+                        </WebMCPActiveContext.Provider>
                     </div>
                 </div>
             </div>

@@ -2,6 +2,7 @@ import './main.css';
 import { h, Fragment } from 'preact';
 import { Preview } from '@storybook/preact-vite';
 import { SRPanelDebugger } from '../storybook/components/SRPanelDebugger';
+import { WebMCPDebugger } from '../storybook/components/WebMCPDebugger';
 import { DEFAULT_COUNTRY_CODE, DEFAULT_SHOPPER_LOCALE, DEFAULT_AMOUNT_VALUE, STORYBOOK_SHOPPERLOCALES } from '../storybook/config/commonConfig';
 import { setupWorker } from 'msw/browser';
 import { mswLoader } from 'msw-storybook-addon/csf3';
@@ -43,16 +44,30 @@ const preview: Preview = {
                 ],
                 dynamicTitle: true
             }
+        },
+        webMCPDebugger: {
+            description: 'Log every WebMCP tool registration, execution and unregistration on screen',
+            toolbar: {
+                title: 'WebMCP debugger',
+                icon: 'lightning',
+                items: [
+                    { value: false, title: 'WebMCP debugger: off' },
+                    { value: true, title: 'WebMCP debugger: on' }
+                ],
+                dynamicTitle: true
+            }
         }
     },
     initialGlobals: {
-        srPanelDebugger: false
+        srPanelDebugger: false,
+        webMCPDebugger: false
     },
     decorators: [
         (Story, context) => (
             <Fragment>
                 <Story />
                 {context.globals.srPanelDebugger && <SRPanelDebugger />}
+                {context.globals.webMCPDebugger && <WebMCPDebugger />}
             </Fragment>
         )
     ],

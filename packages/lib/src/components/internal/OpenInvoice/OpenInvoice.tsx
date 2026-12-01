@@ -1,9 +1,12 @@
 import { h } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import classNames from 'classnames';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
+import { useWebMCPTools } from '../../../core/Context/WebMCPProvider';
 import CompanyDetails from '../CompanyDetails';
 import PersonalDetails from '../PersonalDetails';
+import { PERSONAL_DETAILS_SCHEMA } from '../PersonalDetails/PersonalDetails';
+import { createFillOpenInvoiceFormTool, OpenInvoiceFillData } from './OpenInvoice.webMCP';
 import Address from '../Address';
 import Checkbox from '../FormFields/Checkbox';
 import ConsentCheckbox from '../FormFields/ConsentCheckbox';
@@ -98,6 +101,36 @@ export default function OpenInvoice(props: Readonly<OpenInvoiceProps>) {
         setErrors(prevErrors => ({ ...prevErrors, [key]: state.errors }));
     };
 
+    /**
+     * Fieldsets only read their `data` when they mount, so after a WebMCP fill they are remounted with the new data
+     */
+    const [webMCPFillCount, setWebMCPFillCount] = useState(0);
+
+    const webMCPTools = useMemo(() => {
+        if (!props.hasWebMCPFillTool) return null;
+
+        const fieldsets = (['personalDetails', 'billingAddress'] as const).filter(fieldset => visibility?.[fieldset] === 'editable');
+
+        return [
+            createFillOpenInvoiceFormTool({
+                fieldsets: showSeparateDeliveryAddressCheckbox ? [...fieldsets, 'deliveryAddress'] : fieldsets,
+                personalDetailsFields: props.personalDetailsRequiredFields ?? PERSONAL_DETAILS_SCHEMA,
+                allowedCountries: props.allowedCountries ?? [],
+                fill: (fillData: OpenInvoiceFillData) => {
+                    setData(prevData => ({
+                        ...prevData,
+                        ...(fillData.personalDetails && { personalDetails: { ...prevData.personalDetails, ...fillData.personalDetails } }),
+                        ...(fillData.billingAddress && { billingAddress: { ...prevData.billingAddress, ...fillData.billingAddress } }),
+                        ...(fillData.deliveryAddress && { deliveryAddress: { ...prevData.deliveryAddress, ...fillData.deliveryAddress } })
+                    }));
+                    if (fillData.deliveryAddress) setActiveFieldsets(prev => ({ ...prev, deliveryAddress: true }));
+                    setWebMCPFillCount(count => count + 1);
+                }
+            })
+        ];
+    }, [props.hasWebMCPFillTool, visibility, showSeparateDeliveryAddressCheckbox, props.personalDetailsRequiredFields, props.allowedCountries]);
+    useWebMCPTools(webMCPTools);
+
     const handleSeparateDeliveryAddress = () => {
         setActiveFieldsets(prevActiveFields => ({
             ...prevActiveFields,
@@ -133,7 +166,8 @@ export default function OpenInvoice(props: Readonly<OpenInvoiceProps>) {
 
             {activeFieldsets.personalDetails && (
                 <PersonalDetails
-                    data={props.data.personalDetails}
+                    key={webMCPFillCount}
+                    data={webMCPFillCount ? data.personalDetails : props.data.personalDetails}
                     requiredFields={props.personalDetailsRequiredFields}
                     label="personalDetails"
                     onChange={handleFieldset('personalDetails')}
@@ -154,6 +188,7 @@ export default function OpenInvoice(props: Readonly<OpenInvoiceProps>) {
 
             {activeFieldsets.billingAddress && (
                 <Address
+                    key={webMCPFillCount}
                     allowedCountries={props?.billingAddressSpecification?.allowedCountries ?? props.allowedCountries}
                     countryCode={countryCode}
                     requiredFields={props.billingAddressRequiredFields}
@@ -185,6 +220,7 @@ export default function OpenInvoice(props: Readonly<OpenInvoiceProps>) {
 
             {activeFieldsets.deliveryAddress && (
                 <Address
+                    key={webMCPFillCount}
                     allowedCountries={props?.deliveryAddressSpecification?.allowedCountries ?? props.allowedCountries}
                     countryCode={countryCode}
                     requiredFields={props.deliveryAddressRequiredFields}

@@ -21,6 +21,8 @@ import { createAvailablePaymentsList, createUnavailablePaymentsList, type Paymen
 import UIElement from '../../internal/UIElement';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../../core/Analytics/events/AnalyticsInfoEvent';
 import { DropinSuccessState } from './DropinSuccessState';
+import { WebMCPActiveContext } from '../../../core/Context/WebMCPProvider';
+import { SelectPaymentMethodTool } from '../Dropin.webMCP';
 
 export class DropinComponent extends Component<DropinComponentProps, DropinComponentState> {
     public state: DropinComponentState = {
@@ -108,6 +110,16 @@ export class DropinComponent extends Component<DropinComponentProps, DropinCompo
         } catch (error) {
             console.warn('Drop-in: failed to report payment method list analytics', error);
         }
+    };
+
+    /**
+     * Payment methods that the `select_payment_method` WebMCP tool can select
+     */
+    private readonly getSelectablePaymentMethods = (): UIElement[] => [...this.state.storedPaymentElements, ...this.state.elements];
+
+    private readonly handleWebMCPSelectPaymentMethod = (paymentMethod: UIElement): void => {
+        this.setState({ showDefaultPaymentMethodList: true });
+        this.handleOnSelectPaymentMethod(paymentMethod);
     };
 
     public setStatus = (status: DropinStatus['type'], props: DropinStatusProps = {}) => {
@@ -219,7 +231,22 @@ export class DropinComponent extends Component<DropinComponentProps, DropinCompo
 
     private onOrderCancel: onOrderCancelInternalCallback;
 
+    /**
+     * Nothing Drop-in renders may register WebMCP tools, except the selected payment method (see PaymentMethodItem).
+     * Drop-in's own `select_payment_method` tool only exists while the payment method list can be used.
+     */
     render() {
+        return (
+            <Fragment>
+                {this.state.status.type === 'ready' && (
+                    <SelectPaymentMethodTool getPaymentMethods={this.getSelectablePaymentMethods} onSelect={this.handleWebMCPSelectPaymentMethod} />
+                )}
+                <WebMCPActiveContext.Provider value={false}>{this.renderContent()}</WebMCPActiveContext.Provider>
+            </Fragment>
+        );
+    }
+
+    private renderContent() {
         const {
             elements,
             fastlanePaymentElement,

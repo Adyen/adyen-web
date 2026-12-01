@@ -137,6 +137,7 @@
         "typescript-eslint": "8.72.1",
         "vite": "8.3.5",
         "vite-plugin-stylelint": "6.3.0",
+        "webmcp-types": "0.1.10",
         "whatwg-fetch": "3.6.20"
     },
     "dependencies": {
