@@ -21,7 +21,7 @@ export default function CampaignContent({
 }: Readonly<CampaignContentProps>) {
     return (
         <div className="adyen-checkout__campaign">
-            {isValidHttpUrl(nonprofitUrl) ? (
+            {isValidHttpUrl(nonprofitUrl, true) ? (
                 <a href={nonprofitUrl} className="adyen-checkout__campaign-link" target="_blank" rel="noopener noreferrer">
                     <CampaignInfo logoUrl={logoUrl} nonprofitName={nonprofitName} causeName={causeName} bannerUrl={bannerUrl} />
                 </a>

@@ -9,9 +9,9 @@ const campaign = {
 };
 
 describe('CampaignContent', () => {
-    test('should render the campaign as a link when nonprofitUrl is a valid https URL', () => {
-        render(<CampaignContent {...campaign} nonprofitUrl="https://example.org" />);
-        expect(screen.getByRole('link')).toHaveAttribute('href', 'https://example.org');
+    test.each(['https://example.org', 'http://example.org'])('should render the campaign as a link when nonprofitUrl is %p', nonprofitUrl => {
+        render(<CampaignContent {...campaign} nonprofitUrl={nonprofitUrl} />);
+        expect(screen.getByRole('link')).toHaveAttribute('href', nonprofitUrl);
     });
 
     test.each([
@@ -20,7 +20,6 @@ describe('CampaignContent', () => {
         ' javascript:alert(1)',
         'data:text/html,<script>alert(1)</script>',
         'vbscript:msgbox(1)',
-        'http://example.org',
         'example.org'
     ])('should not render a link when nonprofitUrl is %p', nonprofitUrl => {
         render(<CampaignContent {...campaign} nonprofitUrl={nonprofitUrl} />);

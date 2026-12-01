@@ -2,4 +2,4 @@
 '@adyen/adyen-web': patch
 ---
 
-Fixed: The Donation component now only renders the nonprofit link when `nonprofitUrl` is a valid `https` URL.
+Fixed: The Donation and Voucher components now only render the nonprofit, instructions, and download links when their URLs use `http` or `https`.
