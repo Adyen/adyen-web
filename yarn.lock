@@ -13705,7 +13705,7 @@ __metadata:
 
 "webmcp-types@npm:0.1.10":
   version: 0.1.10
-  resolution: "webmcp-types@npm:0.1.10::__archiveUrl=https%3A%2F%2Fartifacts-cache.is.adyen.com%3A443%2Fartifactory%2Fapi%2Fnpm%2Ffrontend-npm-virtual%2Fwebmcp-types%2F-%2Fwebmcp-types-0.1.10.tgz"
+  resolution: "webmcp-types@npm:0.1.10"
   checksum: 10c0/f14e8d85e0edeb5f72760a9f89cfd3d96b832dbf1318807f4184c2afee0214b361f7e82331ae9276ae53d866b6910c87df59f9cc3e5e76d1253afd8d0414114a
   languageName: node
   linkType: hard
