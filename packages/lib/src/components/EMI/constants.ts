@@ -12,18 +12,17 @@ export const PLAN_TAGS: { type: EmiPlanTypeKey; translationKey: string; variant:
     { type: 'lowCost', translationKey: 'emi.lowCost', variant: TagVariant.INFO }
 ];
 
-export const EMI_PLANS_PATH = 'utility/v1/emi/plans';
-
 export const EMI_PLANS_TIMEOUT_MS = 10000;
 
 export const EMI_NO_INSTALLMENT_PLANS = '949';
 
-export const EMI_TOKEN_FIELD = 'emiToken';
-
-export const EMI_PLANS_ERROR_PREFIX = `EMI: /${EMI_PLANS_PATH}`;
+export const EMI_PLANS_ERROR_PREFIX = 'EMI: /emi/plans';
 
 export const EMI_NO_INSTALLMENT_PLANS_MESSAGE = `${EMI_PLANS_ERROR_PREFIX}: No installment plans available`;
 
 export const EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE = 'EMI: No valid supported payment methods available';
 
-export const EMI_MISSING_CLIENT_KEY_MESSAGE = 'A clientKey is required to request the installment plans';
+export const EMI_MISSING_PLANS_MESSAGE = 'EMI: The plans property is required when not using sessions';
+
+export const EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE =
+    'EMI: The plans property is not supported with sessions, the plans are fetched from the session';
