@@ -1,7 +1,7 @@
 import type { UIElementProps } from '../internal/UIElement/types';
 import type CardElement from '../Card';
 import type { CardConfiguration } from '../Card/types';
-import type { PaymentAmount, PaymentData } from '../../types/global-types';
+import type { PaymentAmount, PaymentData, RawPaymentMethod } from '../../types/global-types';
 import type { UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { TxVariants } from '../tx-variants';
 
@@ -56,7 +56,7 @@ export interface EmiPlan {
     transactionAmounts: EmiTransactionAmounts;
     processingAmounts: EmiProcessingAmounts;
     offers?: EmiOffer[];
-    token: string;
+    planId?: string;
 }
 
 export interface EmiIssuer {
@@ -87,24 +87,28 @@ export interface EmiPlanPayload {
     planType: EmiPlanTypeKey;
     interestRateBps: number;
     appliedOfferIds?: string[];
+}
+
+export interface EmiSessionsPlanPayload {
     token: string;
+    planId?: string;
 }
 
 export interface EMIPaymentData extends PaymentData {
-    emiPlan?: EmiPlanPayload;
+    emiPlan?: EmiPlanPayload | EmiSessionsPlanPayload;
 }
 
 type EMICardOverrides = 'showPayButton' | '_disableClickToPay' | 'fundingSource';
 
 export interface EMIConfiguration extends UIElementProps {
+    plans?: EmiPlansResponse;
     supportedPaymentMethodsConfiguration?: {
         card?: Partial<Omit<CardConfiguration, EMICardOverrides>>;
     };
 }
 
-export interface EmiPaymentMethodEntry {
+export interface EmiPaymentMethodEntry extends Partial<RawPaymentMethod> {
     supportedPaymentMethods?: SupportedPaymentMethod[];
-    configuration?: { emiToken?: string };
 }
 
 export type EmiPlansState = { status: 'ready'; issuers: EmiIssuer[] } | { status: 'unavailable' };
