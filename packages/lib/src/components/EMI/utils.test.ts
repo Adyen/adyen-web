@@ -1,9 +1,9 @@
-import AdyenCheckoutError, { NETWORK_ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
+import AdyenCheckoutError, { NETWORK_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { TagVariant } from '../internal/Tag/types';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import { buildEmiPlanPayload, formatInterestRate, getEmiPlansError, getPlanLabel, getPlanTags, getSelectionAnnouncement } from './utils';
-import { EMI_MISSING_CLIENT_KEY_MESSAGE, EMI_PLANS_ERROR_PREFIX } from './constants';
+import { EMI_PLANS_ERROR_PREFIX } from './constants';
 import { emiDebitIssuerMock, emiPlansResponseMock } from './stories/mocks';
 import type { EmiIssuer, EmiPlan } from './types';
 
@@ -22,7 +22,6 @@ describe('buildEmiPlanPayload', () => {
             fundingSource: 'credit',
             planType: 'noCost',
             interestRateBps: 1800,
-            token: 'string-1',
             appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost']
         });
     });
@@ -50,12 +49,6 @@ describe('buildEmiPlanPayload', () => {
         expect(buildEmiPlanPayload(icici, iciciStandard)).toEqual(
             expect.objectContaining({ tenureMonths: iciciStandard.tenureMonths, interestRateBps: iciciStandard.interestRateBps })
         );
-    });
-
-    test('should forward the signed token of the selected plan unchanged', () => {
-        expect(buildEmiPlanPayload(hdfc, hdfcNoCost).token).toBe(hdfcNoCost.token);
-        expect(buildEmiPlanPayload(hdfc, hdfcStandard).token).toBe(hdfcStandard.token);
-        expect(buildEmiPlanPayload(icici, iciciLowCost).token).toBe(iciciLowCost.token);
     });
 
     test('should send the tenure and the rate as JSON numbers', () => {
@@ -93,8 +86,7 @@ describe('buildEmiPlanPayload', () => {
             'interestRateBps',
             'issuerCode',
             'planType',
-            'tenureMonths',
-            'token'
+            'tenureMonths'
         ]);
     });
 
@@ -105,7 +97,6 @@ describe('buildEmiPlanPayload', () => {
 
         payloads.forEach(payload => {
             expect(payload.issuerCode).not.toHaveLength(0);
-            expect(payload.token).not.toHaveLength(0);
             expect(payload.tenureMonths).toBeGreaterThan(0);
             expect(payload.interestRateBps).toBeGreaterThan(0);
             expect(payload.fundingSource).toBe('credit');
@@ -128,68 +119,15 @@ const apiError = (body: ApiProblem) => new AdyenCheckoutError(NETWORK_ERROR, 'Se
 
 describe('getEmiPlansError', () => {
     describe('code', () => {
-        test('should classify a token the backend cannot decode as an invalid token', () => {
-            const error = apiError({
-                type: 'https://docs.adyen.com/errors/unprocessable-entity',
-                errorCode: '999_422_001',
-                title: 'Missing or invalid input fields',
-                detail: '',
-                status: 422,
-                invalidFields: [{ name: 'emiToken', value: '***REDACTED***', message: 'EMI token cannot be decoded.' }]
-            });
+        test('should report every failure as a failed fetch', () => {
+            const errors = [
+                apiError({ type: 'https://docs.adyen.com/errors/forbidden', errorCode: '00_403', title: 'Forbidden', status: 403 }),
+                new AdyenCheckoutError(NETWORK_ERROR, 'Request timed out'),
+                new TypeError('Failed to fetch'),
+                undefined
+            ];
 
-            expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_TOKEN_INVALID);
-        });
-
-        test('should classify a blank token the backend names as an invalid token', () => {
-            const error = apiError({
-                type: 'https://docs.adyen.com/errors/validation',
-                errorCode: '29_001',
-                title: 'The request is missing required fields or contains invalid data.',
-                status: 422,
-                invalidFields: [{ name: 'emiToken', value: 'null', message: 'must not be blank' }]
-            });
-
-            expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_TOKEN_INVALID);
-        });
-
-        test('should classify a validation failure that names no field as a failed fetch', () => {
-            const error = apiError({
-                type: 'https://docs.adyen.com/errors/unprocessable-entity',
-                errorCode: '999_422_000',
-                title: 'Validation failure',
-                detail: 'Input data validation failed',
-                status: 422
-            });
-
-            expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
-        });
-
-        test('should classify a validation error about another field as a failed fetch', () => {
-            const error = apiError({
-                type: 'https://docs.adyen.com/errors/validation',
-                errorCode: '29_001',
-                title: 'The request is missing required fields or contains invalid data.',
-                status: 422,
-                invalidFields: [{ name: 'amount', value: 'null', message: 'must not be null' }]
-            });
-
-            expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
-        });
-
-        test('should classify an API error that names no invalid field as a failed fetch', () => {
-            const error = apiError({ type: 'https://docs.adyen.com/errors/forbidden', errorCode: '00_403', title: 'Forbidden', status: 403 });
-
-            expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
-        });
-
-        test('should classify an AdyenCheckoutError without an API error body, such as a timeout, as a failed fetch', () => {
-            expect(getEmiPlansError(new AdyenCheckoutError(NETWORK_ERROR, 'Request timed out')).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
-        });
-
-        test('should classify an error that is not an AdyenCheckoutError as a failed fetch', () => {
-            expect(getEmiPlansError(new TypeError('Failed to fetch')).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
-            expect(getEmiPlansError(undefined).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED);
+            errors.forEach(error => expect(getEmiPlansError(error).code).toBe(ErrorEventCode.EMI_PLANS_FETCH_FAILED));
         });
     });
 
@@ -248,14 +186,8 @@ describe('getEmiPlansError', () => {
             );
         });
 
-        test('should forward the message of an implementation error, which the SDK writes itself', () => {
-            expect(getEmiPlansError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_CLIENT_KEY_MESSAGE)).message).toBe(
-                `${EMI_PLANS_ERROR_PREFIX}: ${EMI_MISSING_CLIENT_KEY_MESSAGE}`
-            );
-        });
-
         test('should name only the endpoint for a network error without a cause, whose message can carry the request URL', () => {
-            const error = new AdyenCheckoutError(NETWORK_ERROR, 'Call to https://test/utility/v1/emi/plans?clientKey=test_clientkey failed');
+            const error = new AdyenCheckoutError(NETWORK_ERROR, 'Call to https://test/v1/sessions/CS123/emi/plans?clientKey=test_clientkey failed');
 
             expect(getEmiPlansError(error).message).toBe(EMI_PLANS_ERROR_PREFIX);
         });
