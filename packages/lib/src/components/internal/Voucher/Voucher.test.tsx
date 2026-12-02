@@ -3,8 +3,11 @@ import { render, screen } from '@testing-library/preact';
 import Voucher from './Voucher';
 import { CoreProvider } from '../../../core/Context/CoreProvider';
 import { VoucherProps } from './types';
+import { setupCoreMock } from '../../../../config/testMocks/setup-core-mock';
 
 const onActionHandled = jest.fn();
+
+const core = setupCoreMock();
 
 const baseProps: Omit<VoucherProps, 'paymentMethodType'> = {
     introduction: 'Introduction Text',
@@ -14,6 +17,15 @@ const baseProps: Omit<VoucherProps, 'paymentMethodType'> = {
     onActionHandled
 };
 
+const unsafeUrls = [
+    'javascript:alert(document.domain)',
+    'JavaScript:alert(1)',
+    ' javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox(1)',
+    'www.adyen.com'
+];
+
 const renderVoucher = (props: Partial<VoucherProps> = {}) => {
     const mergedProps: VoucherProps = {
         paymentMethodType: 'pix',
@@ -22,7 +34,7 @@ const renderVoucher = (props: Partial<VoucherProps> = {}) => {
     };
 
     return render(
-        <CoreProvider i18n={global.i18n} loadingContext="test" resources={global.resources}>
+        <CoreProvider i18n={core.modules.i18n} loadingContext="test" resources={core.modules.resources}>
             <Voucher {...mergedProps} />
         </CoreProvider>
     );
@@ -82,5 +94,43 @@ describe('Voucher', () => {
 
         // queryByRole returns null if the element is not found, which is what we want
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    });
+
+    describe('instructionsUrl', () => {
+        test.each(['https://www.adyen.com/instructions', 'http://www.adyen.com/instructions'])(
+            'should render the instructions link when instructionsUrl is %p',
+            instructionsUrl => {
+                renderVoucher({ instructionsUrl });
+                expect(screen.getByRole('link', { name: /instructions/i })).toHaveAttribute('href', instructionsUrl);
+            }
+        );
+
+        test.each(unsafeUrls)('should not render the instructions link when instructionsUrl is %p', instructionsUrl => {
+            renderVoucher({ instructionsUrl });
+            expect(screen.queryByRole('link', { name: /instructions/i })).not.toBeInTheDocument();
+            expect(screen.getByText('Introduction Text')).toBeInTheDocument();
+        });
+    });
+
+    describe('downloadUrl', () => {
+        test.each(['https://www.adyen.com/voucher.pdf', 'http://www.adyen.com/voucher.pdf'])(
+            'should render the download link when downloadUrl is %p',
+            downloadUrl => {
+                renderVoucher({ downloadUrl, instructionsUrl: undefined });
+                expect(screen.getByRole('link', { name: /download/i })).toHaveAttribute('href', downloadUrl);
+            }
+        );
+
+        test.each(unsafeUrls)('should not render the download link when downloadUrl is %p', downloadUrl => {
+            renderVoucher({ downloadUrl, instructionsUrl: undefined });
+            expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+            expect(screen.queryByRole('list')).not.toBeInTheDocument();
+        });
+
+        test('should keep the copy button when downloadUrl is rejected', () => {
+            renderVoucher({ downloadUrl: 'javascript:alert(1)', copyBtn: true, instructionsUrl: undefined });
+            expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /copy/i })).toBeInTheDocument();
+        });
     });
 });
