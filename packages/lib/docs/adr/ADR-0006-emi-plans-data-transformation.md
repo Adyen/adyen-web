@@ -2,9 +2,9 @@
 
 ## Context and Problem Statement
 
-The installment plans available to a shopper are priced for a specific amount and come from a checkoutShopper
-endpoint the SDK calls itself, in both the sessions and the advanced flow, authenticated by the client key and
-an opaque token delivered on the `emi` entry of the payment methods list.
+The installment plans available to a shopper are priced for a specific amount. In the sessions flow the SDK
+fetches them itself from the sessions `/emi/plans` endpoint; in the advanced flow the merchant calls the
+Checkout API `/emi/plans` and passes the response to the component as its `plans` property.
 
 One response drives two dropdowns, a summary table and the `emiPlan` object sent to
 `/payments`.
@@ -29,6 +29,7 @@ will be charged — and the SDK has no authority to make them.
 
 ```jsonc
 {
+    "emiToken": "string", // sessions only
     "issuers": [
         {
             "issuerName": "HDFC Bank",
@@ -41,7 +42,7 @@ will be charged — and the SDK has no authority to make them.
                     "type": "noCost",
                     "tenureMonths": 3,
                     "interestRateBps": 1550,
-                    "token": "string",
+                    "planId": "0-0", // sessions only
                     "transactionAmounts": {
                         "authorizationAmount": { "value": 15099900, "currency": "INR" },
                         "monthlyPayableAmount": { "value": 5033300, "currency": "INR" },
@@ -63,7 +64,6 @@ will be charged — and the SDK has no authority to make them.
                     "type": "standard",
                     "tenureMonths": 6,
                     "interestRateBps": 1550,
-                    "token": "string",
                     "transactionAmounts": {
                         "authorizationAmount": { "value": 15499900, "currency": "INR" },
                         "monthlyPayableAmount": { "value": 2816650, "currency": "INR" },
@@ -116,7 +116,6 @@ render. An empty `issuers` list is the same outcome as an amount with no plans: 
         "fundingSource": "credit",
         "planType": "noCost",
         "interestRateBps": 1550,
-        "token": "string",
         "appliedOfferIds": ["offer-hdfc-nocost"]
     },
     "browserInfo": { "...": "..." },
@@ -131,10 +130,13 @@ The SDK builds `emiPlan` from the selected issuer and plan:
 - `issuerCode` is copied unchanged (`HDFC`, not `HDFC Bank`), because the backend matches it against the card
   BIN by string equality.
 - `planType` is copied unchanged, in the lookup's spelling (`noCost`).
-- `token` is the signed token of the selected plan, copied unchanged. The SDK never reads, alters, or reports
-  it to analytics; the payment request is invalid without it.
 - `appliedOfferIds` is every `offerId` of the plan's `offers`, in the order they arrived, and is omitted when
   the plan carries none. The SDK chooses nothing: everything the plan lists was priced into its amounts.
+
+That is the advanced flow's `emiPlan`, which the SDK hands to `onSubmit` for the merchant's `/payments` call. In the
+sessions flow the SDK sends `/sessions/payments` itself, and `emiPlan` is `{ "token": "string", "planId": "0-0" }`:
+the `emiToken` of the plans response, unchanged, and the `planId` of the selected plan. The backend reads every other
+field of the plan from the token. The SDK never reads, alters, or reports the token to analytics.
 
 ## Decision Drivers
 
@@ -206,7 +208,7 @@ display order, and the SDK consumes it directly.
 | Plan discount and summary             | API   | `transactionAmounts.additionalDiscountAmount` and `interestDiscountAmount` |
 | Amount reserved on the card           | API   | `transactionAmounts.authorizationAmount`                                   |
 | `appliedOfferIds` sent to `/payments` | SDK   | Every `offerId` of `plan.offers`, unchanged                                |
-| `token` sent to `/payments`           | API   | `plan.token` of the selected plan, unchanged                               |
+| `token` sent to `/payments`           | API   | Sessions only: the root-level `emiToken` of the response, unchanged        |
 | Issuer and plan display order         | API   | Response order, plans ascending by `tenureMonths`                          |
 | Default issuer and plan               | SDK   | The first issuer, and that issuer's first plan                             |
 | Which issuers are offered             | API   | Every issuer of `issuers`, unfiltered                                      |
@@ -230,8 +232,8 @@ display order, and the SDK consumes it directly.
   `offers` is what says the offer applies. The SDK never chooses among them and never derives a discount from
   them, because the amounts are authoritative; it echoes every `offerId` to `/payments` unchanged.
 - An offer carries only its `offerId`: no amount, type, or description.
-- Every plan carries a `token`, a signed string the SDK treats as opaque and echoes to `/payments` with the
-  selected plan.
+- The sessions response carries one root-level `emiToken`, signed over every plan of the list, and a `planId` on
+  every plan. The SDK treats both as opaque. The advanced response carries neither.
 - Issuer and plan identity tuples are unique within one response.
 - Amounts are minor units and every plan in one response is quoted in the request's currency.
 - New enum values are additive. The SDK passes unknown selected values to `/payments` unchanged.
@@ -243,9 +245,7 @@ display order, and the SDK consumes it directly.
   the fee is held to. The SDK renders the fee through `processingAmounts.message` only.
 - Errors are problem details: `type`, `title`, `status`, `errorCode`, an optional `detail`, and, for a field
   the backend rejects, `invalidFields` entries of `name`, `value` and `message`. They carry no `errorType` and
-  no `message`. A token the backend cannot decode, expired ones included, answers 422 `999_422_001` with
-  `invalidFields` naming `emiToken`. A missing or blank token answers 422, either `29_001` naming `emiToken` or
-  `999_422_000` naming no field; the test environment returns both.
+  no `message`.
 
 #### Typing
 
@@ -295,10 +295,13 @@ means the API expresses the default by ordering rather than by a flag that would
 `ISSUER_TERMS_URLS` goes too. The terms copy links `issuer.termsAndConditionsUrl` when the issuer carries an
 `https` URL, and renders unlinked otherwise, so the link appears without an SDK release once the backend returns it.
 
-The `plans` and `supportedPaymentMethods` configuration props go. The SDK fetches the plans itself, in both
-flows, so merchants no longer proxy the Checkout API lookup, and reads the supported payment methods and the
-`emiToken` from the `emi` entry of the payment methods response. `EMIConfiguration` loses both props rather
-than deprecating them, because EMI has not shipped publicly.
+The `supportedPaymentMethods` configuration prop goes: the SDK reads the supported payment methods from the
+`emi` entry of the payment methods response. `EMIConfiguration` loses it rather than deprecating it, because
+EMI has not shipped publicly. Neither `/paymentMethods` nor `/sessions/setup` carries an `emiToken` any more.
+
+The `plans` configuration prop exists only for the advanced flow, where it takes the merchant's `/emi/plans`
+response unchanged. With sessions the SDK fetches the plans itself, so passing `plans` throws an
+`IMPLEMENTATION_ERROR` when the component is created.
 
 ## Loading and failure handling
 
@@ -309,10 +312,11 @@ standalone component is mounted. Drop-in renders a payment method only once its 
 path covers both contexts and Drop-in needs no change. The request is made once per element: the promise is
 memoized, and a later render, such as re-opening the tile, starts from the settled outcome without a spinner.
 
-The request posts `{ "emiToken": "..." }`, taken from `configuration.emiToken` of the `emi` entry, with the
-client key as a query parameter, to `utility/v1/emi/plans` on checkoutShopper, and times out after 10 seconds rather than the 60-second default, because the
-shopper is watching a spinner while it runs. A missing token is still sent, so the backend records the
-misconfiguration.
+With sessions, the request posts `{ "sessionData": "..." }`, with the client key as a query parameter, to
+`v1/sessions/{id}/emi/plans` on checkoutShopper, and stores the `sessionData` the response returns. It times
+out after 10 seconds rather than the 60-second default, because the shopper is watching a spinner while it
+runs. In the advanced flow nothing is requested: the plans come from the `plans` prop, and a missing prop calls
+`onError` with an `IMPLEMENTATION_ERROR`, keeps the spinner, and sends no analytics event.
 
 ### Why not in `isAvailable()`
 
@@ -323,30 +327,26 @@ check: it rejects when the `emi` entry lists no payment method the SDK renders, 
 
 ### Outcomes
 
-| Outcome                                                         | Screen                               | Analytics                                    | `onError`                                                             |
-| --------------------------------------------------------------- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------- |
-| At least one issuer                                             | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                            |
-| An empty `issuers` list                                         | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /utility/v1/emi/plans: No installment plans available` |
-| Token rejected as missing, forged or expired (names `emiToken`) | The spinner stays                    | Error event, network, code 629               | `NETWORK_ERROR`, the event message                                    |
-| Any other failure, including the timeout                        | The spinner stays                    | Error event, network, code 630               | `NETWORK_ERROR`, the event message                                    |
+| Outcome                                           | Screen                               | Analytics                                    | `onError`                                                  |
+| ------------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- |
+| At least one issuer                               | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
+| An empty `issuers` list                           | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
+| Advanced flow without the `plans` prop            | The spinner stays                    | None                                         | `IMPLEMENTATION_ERROR`                                     |
+| Any failure of the request, including the timeout | The spinner stays                    | Error event, network, code 630               | `NETWORK_ERROR`, the event message                         |
 
 `onError` is called once per element, like the request itself, with the element as its second argument. A
 failed request always reaches it as a `NETWORK_ERROR` carrying the message of the error event, so what the
 merchant logs matches the analytics event one to one, whatever the request failed with.
 
-An expired token has no code of its own. The backend answers it exactly as it answers a forged one, so that a
-caller cannot probe which tokens were ever valid, and the SDK reports both as 629.
+The error event's `message` always names the lookup, `EMI: /emi/plans`, followed by what is known about the
+failure. The session id is left out of it, so that events group by message:
 
-The error event's `message` always names the endpoint, `EMI: /utility/v1/emi/plans`, followed by what is known
-about the failure:
-
-| Failure                               | Message                                                                                |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
-| A backend answer                      | `EMI: /utility/v1/emi/plans (500): An internal error happened`                         |
-| The 10-second timeout                 | `EMI: /utility/v1/emi/plans: signal timed out`                                         |
-| A network or CORS failure             | `EMI: /utility/v1/emi/plans: Failed to fetch`                                          |
-| An error page that is not JSON        | `EMI: /utility/v1/emi/plans: Unexpected token '<', ...`                                |
-| No `clientKey`, so no request is made | `EMI: /utility/v1/emi/plans: A clientKey is required to request the installment plans` |
+| Failure                        | Message                                             |
+| ------------------------------ | --------------------------------------------------- |
+| A backend answer               | `EMI: /emi/plans (500): An internal error happened` |
+| The 10-second timeout          | `EMI: /emi/plans: signal timed out`                 |
+| A network or CORS failure      | `EMI: /emi/plans: Failed to fetch`                  |
+| An error page that is not JSON | `EMI: /emi/plans: Unexpected token '<', ...`        |
 
 The status and `title` come from the backend answer. The status tells a backend failure (5xx) from a rejected
 request (4xx) within code 630. An error page that is not JSON carries no readable status, because `http` does
@@ -377,10 +377,9 @@ screens, and whether to retry, are left to Phase 4.
 
 Tracked in the backend review of the checkoutShopper endpoint, and none of them changes the decision above:
 
-- the sessions setup response carries the `emiToken` on its `emi` entry but not `supportedPaymentMethods`,
-  so `isAvailable()` rejects EMI in the sessions flow until the backend adds it;
-- a missing or blank token answers `999_422_000` naming no field on some requests, which reports as 630
-  rather than 629;
+- the sessions setup response does not carry `supportedPaymentMethods` on its `emi` entry, so `isAvailable()`
+  rejects EMI in the sessions flow until the backend adds it;
+- whether the sessions endpoint reports an invalid session in a way that deserves its own code;
 - `/paymentMethods` returns the `emi` entry for an amount below its `configuration.minAmount`, and the plans
   request then answers an empty `issuers` list, so the shopper sees the spinner and the SDK sends 949;
 - `blockedPaymentMethods: ["emi"]` leaves the `emi` entry in place, and the entry follows the methods it

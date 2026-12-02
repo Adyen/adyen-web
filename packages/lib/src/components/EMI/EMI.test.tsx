@@ -10,26 +10,27 @@ import AdyenCheckoutError, { NETWORK_ERROR, IMPLEMENTATION_ERROR, ERROR } from '
 import { AdyenCheckout, ThreeDS2Challenge, ThreeDS2DeviceFingerprint } from '../../index';
 import { InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
-import { getEmiPlans } from './services/getEmiPlans';
 import {
-    EMI_MISSING_CLIENT_KEY_MESSAGE,
     EMI_NO_INSTALLMENT_PLANS,
     EMI_NO_INSTALLMENT_PLANS_MESSAGE,
     EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE,
+    EMI_MISSING_PLANS_MESSAGE,
     EMI_PLANS_ERROR_PREFIX,
+    EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE,
     EMI_PLANS_TIMEOUT_MS
 } from './constants';
 import { emiPaymentMethodMock, emiPlansEmptyResponseMock, emiPlansResponseMock } from './stories/mocks';
 import type { PaymentActionsType, PaymentData, RawPaymentMethod } from '../../types/global-types';
-import type { EMIConfiguration, EmiPaymentMethodEntry, EmiPlanPayload, EmiPlansResponse, SupportedPaymentMethod } from './types';
+import type { CheckoutSessionEmiPlansResponse } from '../../core/CheckoutSession/types';
+import type { EMIConfiguration, EmiPaymentMethodEntry, EmiSessionsPlanPayload, SupportedPaymentMethod } from './types';
 
-jest.mock('./services/getEmiPlans');
-
-const mockedGetEmiPlans = getEmiPlans as jest.MockedFunction<typeof getEmiPlans>;
+const mockedGetEmiPlans = jest.fn<Promise<CheckoutSessionEmiPlansResponse>, [number?]>();
 
 const core = setupCoreMock();
 
 const CLIENT_KEY = 'test_clientkey';
+
+const ECHOED_TOKEN = 'test-emi-token';
 
 const baseProps = {
     i18n: core.modules.i18n,
@@ -37,6 +38,12 @@ const baseProps = {
     loadingContext: 'test',
     modules: { resources: new Resources('test') }
 };
+
+const PLANS_TOKEN = 'test-emi-plans-token';
+
+const sessionPlansResponse: CheckoutSessionEmiPlansResponse = { emiToken: PLANS_TOKEN, ...emiPlansResponseMock };
+
+const sessionEmptyPlansResponse: CheckoutSessionEmiPlansResponse = { emiToken: PLANS_TOKEN, ...emiPlansEmptyResponseMock };
 
 const [hdfc, icici] = emiPlansResponseMock.issuers;
 
@@ -54,11 +61,14 @@ function createCoreWithEmi(hasSupportedScheme = true, entry: EmiPaymentMethodEnt
         ...entry
     } as RawPaymentMethod;
 
-    return setupCoreMock({
+    const coreWithEmi = setupCoreMock({
         paymentMethods: new PaymentMethods({
             paymentMethods: [emiEntry, schemePaymentMethod]
         })
     });
+    if (coreWithEmi.session) coreWithEmi.session.fetchEmiPlans = mockedGetEmiPlans;
+
+    return coreWithEmi;
 }
 
 const createEmi = (props: Partial<EMIConfiguration> = {}, hasSupportedScheme = true, entry: EmiPaymentMethodEntry = {}) => {
@@ -119,17 +129,6 @@ const apiError = (body: {
     invalidFields?: { name: string; value: string; message: string }[];
 }) => new AdyenCheckoutError(NETWORK_ERROR, 'Service is not available', { cause: body });
 
-const tokenValidationError = () =>
-    apiError({
-        type: 'https://docs.adyen.com/errors/unprocessable-entity',
-        errorCode: '999_422_001',
-        title: 'Missing or invalid input fields',
-        detail: '',
-        requestId: '2918b6b202e24fd91e0689b804e74ee4',
-        status: 422,
-        invalidFields: [{ name: 'emiToken', value: '***REDACTED***', message: 'EMI token cannot be decoded.' }]
-    });
-
 const errorEvents = (sendAnalytics: jest.Mock) =>
     sendAnalytics.mock.calls.map(([event]) => event).filter((event): event is AnalyticsErrorEvent => event instanceof AnalyticsErrorEvent);
 
@@ -141,7 +140,7 @@ const validationErrorEvents = (sendAnalytics: jest.Mock) => eventsOfType(sendAna
 describe('EMI', () => {
     beforeEach(() => {
         mockedGetEmiPlans.mockReset();
-        mockedGetEmiPlans.mockResolvedValue(emiPlansResponseMock);
+        mockedGetEmiPlans.mockResolvedValue(sessionPlansResponse);
     });
 
     describe('formatData', () => {
@@ -327,16 +326,53 @@ describe('EMI', () => {
 
             expect(emi.card).toBeInstanceOf(CardElement);
         });
+    });
 
-        test('should ignore plans passed as configuration, and fetch them instead', async () => {
-            mockedGetEmiPlans.mockResolvedValue({ issuers: [icici] });
-            const { emi } = createEmi({
-                plans: emiPlansResponseMock
-            } as Partial<EMIConfiguration>);
+    describe('sessions flow', () => {
+        test('should fetch the plans from the session', async () => {
+            const { emi } = createEmi();
 
             await renderWithPlans(emi);
 
-            expect(screen.getByLabelText('Provider')).toHaveTextContent(icici.issuerName);
+            expect(mockedGetEmiPlans).toHaveBeenCalledWith(EMI_PLANS_TIMEOUT_MS);
+        });
+
+        test('should throw when plans are passed as configuration', () => {
+            expect(() => createEmi({ plans: emiPlansResponseMock })).toThrow(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
+        });
+    });
+
+    describe('advanced flow', () => {
+        const createAdvancedEmi = (props: Partial<EMIConfiguration> = {}) => {
+            const coreWithEmi = createCoreWithEmi();
+            coreWithEmi.session = undefined;
+            return new EMI(coreWithEmi, { ...baseProps, ...props });
+        };
+
+        test('should render the plans passed as configuration, and send the emiPlan without a token', async () => {
+            const emi = createAdvancedEmi({ plans: emiPlansResponseMock });
+
+            await renderWithPlans(emi);
+
+            expect(mockedGetEmiPlans).not.toHaveBeenCalled();
+            expect(emi.formatData().emiPlan).toEqual({
+                tenureMonths: 3,
+                issuerCode: 'HDFC',
+                fundingSource: 'credit',
+                planType: 'noCost',
+                interestRateBps: 1800,
+                appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost']
+            });
+        });
+
+        test('should call onError with an implementation error when no plans are passed', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError });
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
         });
     });
 
@@ -528,7 +564,7 @@ describe('EMI', () => {
         });
 
         test('should resolve even when the backend has no plans to offer', async () => {
-            mockedGetEmiPlans.mockResolvedValue(emiPlansEmptyResponseMock);
+            mockedGetEmiPlans.mockResolvedValue(sessionEmptyPlansResponse);
             const { emi } = createEmi();
 
             await expect(emi.isAvailable()).resolves.toBeUndefined();
@@ -542,20 +578,6 @@ describe('EMI', () => {
             await emi.isAvailable();
 
             expect(mockedGetEmiPlans).not.toHaveBeenCalled();
-        });
-
-        test('should request the plans once on the first render, with the token of the entry', async () => {
-            const { emi } = createEmi();
-
-            await renderWithPlans(emi);
-
-            expect(mockedGetEmiPlans).toHaveBeenCalledTimes(1);
-            expect(mockedGetEmiPlans).toHaveBeenCalledWith({
-                emiToken: emiPaymentMethodMock.configuration?.emiToken,
-                clientKey: CLIENT_KEY,
-                loadingContext: 'test',
-                timeout: EMI_PLANS_TIMEOUT_MS
-            });
         });
 
         test('should not request the plans again on a second render, and show them without a spinner', async () => {
@@ -589,21 +611,6 @@ describe('EMI', () => {
             expect(errorEvents(sendAnalytics)).toHaveLength(1);
         });
 
-        test('should request the plans without a token when the entry carries none', async () => {
-            mockedGetEmiPlans.mockRejectedValue(tokenValidationError());
-            const { emi, sendAnalytics } = createEmi({}, true, { configuration: {} });
-
-            render(emi.render());
-
-            await waitFor(() => expect(errorEvents(sendAnalytics)).toHaveLength(1));
-            expect(mockedGetEmiPlans).toHaveBeenCalledWith(expect.objectContaining({ emiToken: undefined }));
-            expect(errorEvents(sendAnalytics)[0]).toEqual(
-                expect.objectContaining({
-                    code: ErrorEventCode.EMI_PLANS_TOKEN_INVALID
-                })
-            );
-        });
-
         test('should show a spinner first, and the plans and the card form once they arrive', async () => {
             const { emi } = createEmi();
 
@@ -617,8 +624,7 @@ describe('EMI', () => {
         });
 
         test.each<[string, () => void]>([
-            ['the response holds no issuer', () => mockedGetEmiPlans.mockResolvedValue(emiPlansEmptyResponseMock)],
-            ['the token is rejected', () => mockedGetEmiPlans.mockRejectedValue(tokenValidationError())],
+            ['the response holds no issuer', () => mockedGetEmiPlans.mockResolvedValue(sessionEmptyPlansResponse)],
             ['the request fails', () => mockedGetEmiPlans.mockRejectedValue(new AdyenCheckoutError(NETWORK_ERROR, 'Call failed'))]
         ])('should keep the spinner, and render no card form, when %s', async (_case, arrange) => {
             arrange();
@@ -730,20 +736,12 @@ describe('EMI', () => {
             expect(providerOptions).toHaveLength(emiPlansResponseMock.issuers.length);
         });
 
-        test('should include the emiPlan of the preselected plan in formatData', async () => {
+        test('should include the plans token and the id of the preselected plan in formatData', async () => {
             const { emi } = createEmi();
 
             await renderWithPlans(emi);
 
-            expect(emi.formatData()).toHaveProperty('emiPlan', {
-                tenureMonths: 3,
-                issuerCode: 'HDFC',
-                fundingSource: 'credit',
-                planType: 'noCost',
-                interestRateBps: 1800,
-                token: 'string-1',
-                appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost']
-            });
+            expect(emi.formatData()).toHaveProperty('emiPlan', { token: PLANS_TOKEN, planId: '0-0' });
         });
     });
 
@@ -773,7 +771,7 @@ describe('EMI', () => {
         });
 
         test('should send no emiPlan while the plans are loading', () => {
-            mockedGetEmiPlans.mockReturnValue(new Promise<EmiPlansResponse>(() => {}));
+            mockedGetEmiPlans.mockReturnValue(new Promise<CheckoutSessionEmiPlansResponse>(() => {}));
             const { emi } = createEmi();
 
             render(emi.render());
@@ -791,14 +789,7 @@ describe('EMI', () => {
                 })
             );
 
-            expect(emi.formatData()).toHaveProperty('emiPlan', {
-                tenureMonths: 6,
-                issuerCode: 'HDFC',
-                fundingSource: 'credit',
-                planType: 'standard',
-                interestRateBps: 1550,
-                token: 'string-2'
-            });
+            expect(emi.formatData()).toHaveProperty('emiPlan', { token: PLANS_TOKEN, planId: '0-1' });
         });
 
         test('should send the provider the shopper switched to, with that provider first plan', async () => {
@@ -811,21 +802,13 @@ describe('EMI', () => {
                 })
             );
 
-            expect(emi.formatData()).toHaveProperty('emiPlan', {
-                tenureMonths: 3,
-                issuerCode: 'ICICI',
-                fundingSource: 'credit',
-                planType: 'lowCost',
-                interestRateBps: 750,
-                token: 'string-3',
-                appliedOfferIds: ['offer-icici-lowcost']
-            });
+            expect(emi.formatData()).toHaveProperty('emiPlan', { token: PLANS_TOKEN, planId: '1-0' });
         });
 
         test('should expose emiPlan on the data getter, alongside the wrapping it adds', async () => {
-            const data: PaymentData & { emiPlan?: EmiPlanPayload } = (await mountEmi()).data;
+            const data: PaymentData & { emiPlan?: EmiSessionsPlanPayload } = (await mountEmi()).data;
 
-            expect(data.emiPlan).toEqual(expect.objectContaining({ issuerCode: 'HDFC', planType: 'noCost' }));
+            expect(data.emiPlan).toEqual({ token: PLANS_TOKEN, planId: '0-0' });
             expect(data.paymentMethod).toHaveProperty('type', TxVariants.scheme);
             expect(data.paymentMethod).toHaveProperty('checkoutAttemptId');
             expect(data).toHaveProperty('clientStateDataIndicator', true);
@@ -954,7 +937,7 @@ describe('EMI', () => {
                 );
             });
 
-            test('should never send a plan token to analytics', async () => {
+            test('should never send the plans token to analytics', async () => {
                 const { emi, sendAnalytics } = createEmi();
                 await renderWithPlans(emi);
                 await user.click(screen.getByLabelText('Plan'));
@@ -965,7 +948,7 @@ describe('EMI', () => {
                 );
 
                 const sent = JSON.stringify(sendAnalytics.mock.calls);
-                hdfc.plans.forEach(plan => expect(sent).not.toContain(plan.token));
+                expect(sent).not.toContain(PLANS_TOKEN);
             });
 
             test('should report a provider the shopper picks exactly once', async () => {
@@ -1013,7 +996,7 @@ describe('EMI', () => {
             });
 
             test('should send one no-plans info event, and no error, for an empty issuers list', async () => {
-                mockedGetEmiPlans.mockResolvedValue(emiPlansEmptyResponseMock);
+                mockedGetEmiPlans.mockResolvedValue(sessionEmptyPlansResponse);
                 const { emi, sendAnalytics } = createEmi();
 
                 render(emi.render());
@@ -1030,11 +1013,7 @@ describe('EMI', () => {
                 expect(errorEvents(sendAnalytics)).toHaveLength(0);
             });
 
-            const tokenRejectedMessage = `${EMI_PLANS_ERROR_PREFIX} (422): Missing or invalid input fields`;
-
             test.each<[string, () => unknown, ErrorEventCode, string]>([
-                ['an invalid token', tokenValidationError, ErrorEventCode.EMI_PLANS_TOKEN_INVALID, tokenRejectedMessage],
-                ['an expired token', tokenValidationError, ErrorEventCode.EMI_PLANS_TOKEN_INVALID, tokenRejectedMessage],
                 [
                     'another API error',
                     () =>
@@ -1084,7 +1063,6 @@ describe('EMI', () => {
             });
 
             test('should forward the backend error title but never the token the backend echoes in a field value', async () => {
-                const emiToken = emiPaymentMethodMock.configuration?.emiToken ?? '';
                 mockedGetEmiPlans.mockRejectedValue(
                     apiError({
                         type: 'https://docs.adyen.com/errors/bad-request',
@@ -1093,7 +1071,7 @@ describe('EMI', () => {
                         detail: 'Size of string value is above allowed limit',
                         requestId: '0dc47c14a735c3d66997fbaf0cbe031c',
                         status: 400,
-                        invalidFields: [{ name: 'emiToken', value: emiToken, message: 'Input value violates constraint value 1000' }]
+                        invalidFields: [{ name: 'emiToken', value: ECHOED_TOKEN, message: 'Input value violates constraint value 1000' }]
                     })
                 );
                 const { emi, sendAnalytics } = createEmi();
@@ -1107,7 +1085,7 @@ describe('EMI', () => {
                         message: `${EMI_PLANS_ERROR_PREFIX} (400): Bad request`
                     })
                 );
-                expect(payload).not.toContain(emiToken);
+                expect(payload).not.toContain(ECHOED_TOKEN);
             });
 
             describe('onError', () => {
@@ -1118,7 +1096,6 @@ describe('EMI', () => {
                 };
 
                 test.each<[string, () => unknown, string]>([
-                    ['a rejected token', tokenValidationError, tokenRejectedMessage],
                     [
                         'another API error',
                         () =>
@@ -1137,11 +1114,6 @@ describe('EMI', () => {
                                 cause: new DOMException('Timed out', 'TimeoutError')
                             }),
                         `${EMI_PLANS_ERROR_PREFIX}: Timed out`
-                    ],
-                    [
-                        'a missing clientKey',
-                        () => new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_CLIENT_KEY_MESSAGE),
-                        `${EMI_PLANS_ERROR_PREFIX}: ${EMI_MISSING_CLIENT_KEY_MESSAGE}`
                     ],
                     ['an unexpected error', () => new TypeError('Cannot read properties of undefined'), EMI_PLANS_ERROR_PREFIX]
                 ])('should call onError once with a network error matching the analytics event for %s', async (_case, createError, message) => {
@@ -1166,7 +1138,6 @@ describe('EMI', () => {
                 });
 
                 test('should never pass the backend answer, which can echo the token, to onError', async () => {
-                    const emiToken = emiPaymentMethodMock.configuration?.emiToken ?? '';
                     mockedGetEmiPlans.mockRejectedValue(
                         apiError({
                             type: 'https://docs.adyen.com/errors/bad-request',
@@ -1174,7 +1145,7 @@ describe('EMI', () => {
                             title: 'Bad request',
                             requestId: '0dc47c14a735c3d66997fbaf0cbe031c',
                             status: 400,
-                            invalidFields: [{ name: 'emiToken', value: emiToken, message: 'Input value violates constraint value 1000' }]
+                            invalidFields: [{ name: 'emiToken', value: ECHOED_TOKEN, message: 'Input value violates constraint value 1000' }]
                         })
                     );
                     const onError = jest.fn();
@@ -1186,11 +1157,11 @@ describe('EMI', () => {
                     const { error } = onErrorCall(onError);
                     expect(error.message).toBe(`${EMI_PLANS_ERROR_PREFIX} (400): Bad request`);
                     expect(error.options).toEqual({});
-                    expect(JSON.stringify({ ...error, message: error.message })).not.toContain(emiToken);
+                    expect(JSON.stringify({ ...error, message: error.message })).not.toContain(ECHOED_TOKEN);
                 });
 
                 test('should call onError once when the backend has no plans to offer', async () => {
-                    mockedGetEmiPlans.mockResolvedValue(emiPlansEmptyResponseMock);
+                    mockedGetEmiPlans.mockResolvedValue(sessionEmptyPlansResponse);
                     const onError = jest.fn();
                     const { emi } = createEmi({ onError });
 
@@ -1215,7 +1186,7 @@ describe('EMI', () => {
                 });
 
                 test('should not call onError again on a second render after a failure', async () => {
-                    mockedGetEmiPlans.mockRejectedValue(tokenValidationError());
+                    mockedGetEmiPlans.mockRejectedValue(new AdyenCheckoutError(NETWORK_ERROR, 'Call failed'));
                     const onError = jest.fn();
                     const { emi } = createEmi({ onError });
 

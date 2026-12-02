@@ -4,8 +4,7 @@ import CardElement from '../Card';
 import { EMIComponent } from './EMIComponent';
 import { TxVariants } from '../tx-variants';
 import { buildEmiPlanPayload, getEmiPlansError } from './utils';
-import { getEmiPlans } from './services/getEmiPlans';
-import AdyenCheckoutError, { NETWORK_ERROR, ERROR } from '../../core/Errors/AdyenCheckoutError';
+import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import type { ICore } from '../../core/types';
@@ -15,6 +14,7 @@ import type {
     EmiIssuer,
     EmiPaymentMethodEntry,
     EMIPaymentData,
+    EmiPlansResponse,
     EmiPlansState,
     EmiSelection,
     EmiSelectTarget,
@@ -22,9 +22,11 @@ import type {
     EMISupportedPaymentMethodElements
 } from './types';
 import {
+    EMI_MISSING_PLANS_MESSAGE,
     EMI_NO_INSTALLMENT_PLANS,
     EMI_NO_INSTALLMENT_PLANS_MESSAGE,
     EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE,
+    EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE,
     EMI_PLANS_TIMEOUT_MS,
     SUPPORTED_PAYMENT_METHODS
 } from './constants';
@@ -37,11 +39,20 @@ class EMI extends UIElement<EMIConfiguration> {
 
     private plans?: EmiPlansState;
     private plansPromise?: Promise<EmiPlansState>;
+    private emiToken?: string;
 
     constructor(checkout: ICore, props?: EMIConfiguration) {
         super(checkout, props);
 
         this.initSupportedPaymentMethods();
+    }
+
+    protected override formatProps(props: EMIConfiguration): EMIConfiguration {
+        if (this.core.session && props.plans) {
+            throw new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
+        }
+
+        return super.formatProps(props);
     }
 
     private get paymentMethodEntry(): EmiPaymentMethodEntry | undefined {
@@ -103,26 +114,29 @@ class EMI extends UIElement<EMIConfiguration> {
     };
 
     private async requestPlans(): Promise<EmiPlansState> {
-        const emiToken = this.paymentMethodEntry?.configuration?.emiToken;
-
-        try {
-            const response = await getEmiPlans({
-                emiToken,
-                clientKey: this.props.clientKey,
-                loadingContext: this.props.loadingContext,
-                timeout: EMI_PLANS_TIMEOUT_MS
-            });
-            const { issuers } = response;
-            if (issuers.length) return { status: 'ready', issuers };
-
-            this.trackNoPlans();
-            this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));
-        } catch (error) {
-            const { code, message } = getEmiPlansError(error);
-            this.trackError(code, message);
-            this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
+        if (this.core.session) {
+            try {
+                const response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
+                this.emiToken = response.emiToken;
+                return this.resolvePlans(response);
+            } catch (error) {
+                const { code, message } = getEmiPlansError(error);
+                this.trackError(code, message);
+                this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
+                return { status: 'unavailable' };
+            }
         }
 
+        if (this.props.plans) return this.resolvePlans(this.props.plans);
+
+        this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
+        return { status: 'unavailable' };
+    }
+
+    private resolvePlans({ issuers }: EmiPlansResponse): EmiPlansState {
+        if (issuers.length) return { status: 'ready', issuers };
+        this.trackNoPlans();
+        this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));
         return { status: 'unavailable' };
     }
 
@@ -151,7 +165,11 @@ class EMI extends UIElement<EMIConfiguration> {
 
         return {
             ...this.activeSupportedPaymentMethodElement.formatData(),
-            ...(selection && { emiPlan: buildEmiPlanPayload(selection.issuer, selection.plan) })
+            ...(selection && {
+                emiPlan: this.emiToken
+                    ? { token: this.emiToken, planId: selection.plan.planId }
+                    : buildEmiPlanPayload(selection.issuer, selection.plan)
+            })
         };
     }
 

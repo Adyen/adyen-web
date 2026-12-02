@@ -5,8 +5,7 @@ export const EMI_FIXTURE_CHECKOUT_AMOUNT = { value: 15499900, currency: 'INR' };
 export const emiPaymentMethodMock: { type: 'emi'; name: string } & EmiPaymentMethodEntry = {
     type: 'emi',
     name: 'EMI',
-    supportedPaymentMethods: [{ type: 'scheme', name: 'Cards', brands: ['visa', 'mc'] }],
-    configuration: { emiToken: 'test-emi-token' }
+    supportedPaymentMethods: [{ type: 'scheme', name: 'Cards', brands: ['visa', 'mc'] }]
 };
 
 const processingAmounts: EmiProcessingAmounts = {
@@ -40,7 +39,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'noCost',
                     tenureMonths: 3,
                     interestRateBps: 1800,
-                    token: 'string-1',
+                    planId: '0-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 13541645, currency: 'INR' },
                         totalPayableAmount: { value: 13949910, currency: 'INR' },
@@ -57,7 +56,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'standard',
                     tenureMonths: 6,
                     interestRateBps: 1550,
-                    token: 'string-2',
+                    planId: '0-1',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 2816650, currency: 'INR' },
@@ -80,7 +79,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'lowCost',
                     tenureMonths: 3,
                     interestRateBps: 750,
-                    token: 'string-3',
+                    planId: '1-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15079800, currency: 'INR' },
                         monthlyPayableAmount: { value: 5236650, currency: 'INR' },
@@ -96,7 +95,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'standard',
                     tenureMonths: 9,
                     interestRateBps: 1599,
-                    token: 'string-4',
+                    planId: '1-1',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 1933322, currency: 'INR' },
@@ -117,7 +116,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'standard',
                     tenureMonths: 3,
                     interestRateBps: 1550,
-                    token: 'string-5',
+                    planId: '2-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 5410233, currency: 'INR' },
@@ -139,7 +138,7 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     type: 'standard',
                     tenureMonths: 12,
                     interestRateBps: 1200,
-                    token: 'string-6',
+                    planId: '3-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 1450000, currency: 'INR' },
@@ -165,7 +164,6 @@ export const emiDebitIssuerMock: EmiIssuer = {
             type: 'standard',
             tenureMonths: 3,
             interestRateBps: 1550,
-            token: 'string-7',
             transactionAmounts: {
                 authorizationAmount: { value: 15499900, currency: 'INR' },
                 monthlyPayableAmount: { value: 5410233, currency: 'INR' },
