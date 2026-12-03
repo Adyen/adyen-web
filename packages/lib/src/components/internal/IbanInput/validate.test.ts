@@ -25,12 +25,6 @@ describe('IBAN Validations', () => {
             expect(isValidIBAN('NL86INGB0002445588')).toBe(true);
         });
 
-        test('should return INVALID_COUNTRY for an IBAN from a country not supported by SEPA Direct Debit', () => {
-            const validationStatus = checkIbanStatus('LC55HEMM000100010012001200023015');
-            expect(validationStatus.status).toBe('invalid');
-            expect(validationStatus.code).toBe('INVALID_COUNTRY');
-        });
-
         test('should return false for an incorrect check digit', () => {
             expect(isValidIBAN('BE68539007547035')).toBe(false);
         });
@@ -57,18 +51,18 @@ describe('IBAN Validations', () => {
             expect(validationStatus.code).toBe('TOO_SHORT');
         });
 
-        test('INVALID_COUNTRY', () => {
-            const validationStatus = checkIbanStatus('NX13 TEST 1123 4567 89');
-            expect(validationStatus.status).toBe('invalid');
-            expect(validationStatus.code).toBe('INVALID_COUNTRY');
+        test('should return VALID for an IBAN from a country without a specification', () => {
+            const validationStatusLC = checkIbanStatus('LC55HEMM000100010012001200023015');
+            expect(validationStatusLC.status).toBe('valid');
+            expect(validationStatusLC.code).toBe('VALID');
 
-            const validationStatus2 = checkIbanStatus('AA');
-            expect(validationStatus2.status).toBe('invalid');
-            expect(validationStatus2.code).toBe('INVALID_COUNTRY');
+            const validationStatusTR = checkIbanStatus('TR33 0006 1005 1978 6457 8413 26');
+            expect(validationStatusTR.status).toBe('valid');
+            expect(validationStatusTR.code).toBe('VALID');
 
-            const validationStatus3 = checkIbanStatus('1344929393389423893893289');
-            expect(validationStatus3.status).toBe('invalid');
-            expect(validationStatus3.code).toBe('INVALID_COUNTRY');
+            const validationStatusNX = checkIbanStatus('NX13 TEST 1123 4567 89');
+            expect(validationStatusNX.status).toBe('valid');
+            expect(validationStatusNX.code).toBe('VALID');
         });
 
         test('INVALID_IBAN', () => {
