@@ -76,7 +76,7 @@ describe('BECS Direct Debit', () => {
         expect(screen.getByRole('link', { name: 'Download Authorised Direct Debit Request' })).toHaveAttribute('href', RESULT_URL);
         expect(screen.getByRole('link', { name: 'Read Direct Debit Request Service Agreement' })).toHaveAttribute(
             'href',
-            'https://www.adyen.com/en_AU/legal/'
+            'https://www.adyen.com/en_AU/legal/direct-debit-request-service-agreement'
         );
     });
 

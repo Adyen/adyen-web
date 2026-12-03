@@ -89,7 +89,7 @@ export const BECS_DATA = {
     bsb: '123456',
     formattedBsb: '123-456',
     authorisedRequestUrl: 'https://example.com/direct-debit-agreement.pdf',
-    serviceAgreementUrl: 'https://www.adyen.com/en_AU/legal/'
+    serviceAgreementUrl: 'https://www.adyen.com/en_AU/legal/direct-debit-request-service-agreement'
 };
 
 // Issuer List Mocks
