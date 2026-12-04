@@ -5,7 +5,9 @@ import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import { buildEmiPlanPayload, formatInterestRate, getEmiPlansError, getPlanLabel, getPlanTags, getSelectionAnnouncement } from './utils';
 import { EMI_PLANS_ERROR_PREFIX } from './constants';
 import { emiDebitIssuerMock, emiPlansResponseMock } from './stories/mocks';
-import type { EmiIssuer, EmiPlan } from './types';
+import type { EmiIssuer, EmiPlan, EmiPlanPayload } from './types';
+
+const buildPlanPayload = (issuer: EmiIssuer, plan: EmiPlan) => buildEmiPlanPayload(issuer, plan) as EmiPlanPayload;
 
 describe('buildEmiPlanPayload', () => {
     const [hdfc, icici, axis, kotak] = emiPlansResponseMock.issuers;
@@ -16,7 +18,7 @@ describe('buildEmiPlanPayload', () => {
     const [kotakWithoutOffers] = kotak.plans;
 
     test('should build the payment request object of the selected plan', () => {
-        expect(buildEmiPlanPayload(hdfc, hdfcNoCost)).toEqual({
+        expect(buildPlanPayload(hdfc, hdfcNoCost)).toEqual({
             tenureMonths: 3,
             issuerCode: 'HDFC',
             fundingSource: 'credit',
@@ -27,18 +29,18 @@ describe('buildEmiPlanPayload', () => {
     });
 
     test('should echo every plan type as the response spells it', () => {
-        expect(buildEmiPlanPayload(hdfc, hdfcNoCost).planType).toBe(hdfcNoCost.type);
-        expect(buildEmiPlanPayload(hdfc, hdfcStandard).planType).toBe(hdfcStandard.type);
-        expect(buildEmiPlanPayload(icici, iciciLowCost).planType).toBe(iciciLowCost.type);
+        expect(buildPlanPayload(hdfc, hdfcNoCost).planType).toBe(hdfcNoCost.type);
+        expect(buildPlanPayload(hdfc, hdfcStandard).planType).toBe(hdfcStandard.type);
+        expect(buildPlanPayload(icici, iciciLowCost).planType).toBe(iciciLowCost.type);
     });
 
     test('should echo the funding source of the issuer as the response spells it', () => {
-        expect(buildEmiPlanPayload(hdfc, hdfcNoCost).fundingSource).toBe(hdfc.fundingSource);
-        expect(buildEmiPlanPayload(emiDebitIssuerMock, emiDebitIssuerMock.plans[0]).fundingSource).toBe('debit');
+        expect(buildPlanPayload(hdfc, hdfcNoCost).fundingSource).toBe(hdfc.fundingSource);
+        expect(buildPlanPayload(emiDebitIssuerMock, emiDebitIssuerMock.plans[0]).fundingSource).toBe('debit');
     });
 
     test('should send the issuer code, not the name the provider row displays', () => {
-        const payload = buildEmiPlanPayload(hdfc, hdfcNoCost);
+        const payload = buildPlanPayload(hdfc, hdfcNoCost);
 
         expect(payload.issuerCode).toBe(hdfc.issuerCode);
         expect(payload.issuerCode).not.toBe(hdfc.issuerName);
@@ -46,13 +48,13 @@ describe('buildEmiPlanPayload', () => {
     });
 
     test('should echo the tenure and the rate of the selected plan', () => {
-        expect(buildEmiPlanPayload(icici, iciciStandard)).toEqual(
+        expect(buildPlanPayload(icici, iciciStandard)).toEqual(
             expect.objectContaining({ tenureMonths: iciciStandard.tenureMonths, interestRateBps: iciciStandard.interestRateBps })
         );
     });
 
     test('should send the tenure and the rate as JSON numbers', () => {
-        const payload = JSON.parse(JSON.stringify(buildEmiPlanPayload(hdfc, hdfcNoCost)));
+        const payload = JSON.parse(JSON.stringify(buildPlanPayload(hdfc, hdfcNoCost)));
 
         expect(typeof payload.tenureMonths).toBe('number');
         expect(typeof payload.interestRateBps).toBe('number');
@@ -60,15 +62,15 @@ describe('buildEmiPlanPayload', () => {
 
     test('should apply every offer of a plan carrying several, in the order the response lists them', () => {
         expect(hdfcNoCost.offers).toHaveLength(2);
-        expect(buildEmiPlanPayload(hdfc, hdfcNoCost).appliedOfferIds).toEqual(hdfcNoCost.offers?.map(offer => offer.offerId));
+        expect(buildPlanPayload(hdfc, hdfcNoCost).appliedOfferIds).toEqual(hdfcNoCost.offers?.map(offer => offer.offerId));
     });
 
     test('should apply the only offer of a plan carrying one', () => {
-        expect(buildEmiPlanPayload(icici, iciciLowCost).appliedOfferIds).toEqual(['offer-icici-lowcost']);
+        expect(buildPlanPayload(icici, iciciLowCost).appliedOfferIds).toEqual(['offer-icici-lowcost']);
     });
 
     test('should omit the offer ids, rather than send an empty list, for a plan with an empty offers array', () => {
-        const payload = buildEmiPlanPayload(axis, axisWithEmptyOffers);
+        const payload = buildPlanPayload(axis, axisWithEmptyOffers);
 
         expect(axisWithEmptyOffers.offers).toEqual([]);
         expect(payload).not.toHaveProperty('appliedOfferIds');
@@ -76,11 +78,26 @@ describe('buildEmiPlanPayload', () => {
     });
 
     test('should omit the offer ids for a plan carrying no offers field at all', () => {
-        expect(buildEmiPlanPayload(kotak, kotakWithoutOffers)).not.toHaveProperty('appliedOfferIds');
+        expect(buildPlanPayload(kotak, kotakWithoutOffers)).not.toHaveProperty('appliedOfferIds');
+    });
+
+    test('should send only the plans token and the plan id when a token is given', () => {
+        expect(buildEmiPlanPayload(hdfc, hdfcNoCost, 'test-emi-token')).toEqual({ token: 'test-emi-token', planId: hdfcNoCost.planId });
+    });
+
+    test('should build the full plan payload when the token is empty', () => {
+        expect(buildEmiPlanPayload(hdfc, hdfcNoCost, '')).toEqual(buildPlanPayload(hdfc, hdfcNoCost));
+    });
+
+    test('should never send a token without a plan id', () => {
+        const [planWithoutId] = emiDebitIssuerMock.plans;
+
+        expect(planWithoutId.planId).toBeUndefined();
+        expect(buildEmiPlanPayload(emiDebitIssuerMock, planWithoutId, 'test-emi-token')).not.toHaveProperty('token');
     });
 
     test('should carry nothing beyond the fields the payment request defines', () => {
-        expect(Object.keys(buildEmiPlanPayload(hdfc, hdfcNoCost)).sort()).toEqual([
+        expect(Object.keys(buildPlanPayload(hdfc, hdfcNoCost)).sort()).toEqual([
             'appliedOfferIds',
             'fundingSource',
             'interestRateBps',
@@ -92,7 +109,7 @@ describe('buildEmiPlanPayload', () => {
 
     test('should build a complete payload for every plan of the fixture', () => {
         const payloads = emiPlansResponseMock.issuers.flatMap((issuer: EmiIssuer) =>
-            issuer.plans.map((plan: EmiPlan) => buildEmiPlanPayload(issuer, plan))
+            issuer.plans.map((plan: EmiPlan) => buildPlanPayload(issuer, plan))
         );
 
         payloads.forEach(payload => {

@@ -91,7 +91,7 @@ export interface EmiPlanPayload {
 
 export interface EmiSessionsPlanPayload {
     token: string;
-    planId?: string;
+    planId: string;
 }
 
 export interface EMIPaymentData extends PaymentData {

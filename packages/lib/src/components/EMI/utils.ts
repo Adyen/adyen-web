@@ -4,9 +4,11 @@ import { getLocalisedPercentageFromBasisPoints } from '../../utils/percentage-ut
 import { EMI_PLANS_ERROR_PREFIX, PLAN_TAGS } from './constants';
 import type Language from '../../language/Language';
 import type { TagProps } from '../internal/Tag/types';
-import type { EmiIssuer, EmiPlan, EmiPlanPayload, EmiPlanTypeKey } from './types';
+import type { EmiIssuer, EmiPlan, EmiPlanPayload, EmiPlanTypeKey, EmiSessionsPlanPayload } from './types';
 
-export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan): EmiPlanPayload => {
+export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?: string): EmiPlanPayload | EmiSessionsPlanPayload => {
+    if (emiToken && plan.planId) return { token: emiToken, planId: plan.planId };
+
     const appliedOfferIds = plan.offers?.map(offer => offer.offerId);
 
     return {
