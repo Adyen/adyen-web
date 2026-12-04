@@ -1,5 +1,5 @@
 export const API_VERSION = Number(process.env.API_VERSION.substring(1));
-export const EMI_MIN_API_VERSION = 72; // /payments rejects the emiPlan field before v72
+export const EMI_MIN_API_VERSION = 72; // Below v72 the sessions EMI plans endpoint returns no issuers
 
 export const BIN_LOOKUP_VERSION = 'v3';
 
@@ -46,7 +46,7 @@ export const TEST_POSTCODE = '60607'; // adyen chicago office postcode
 
 export const BIN_LOOKUP_URL = `https://checkoutshopper-test.adyen.com/checkoutshopper/${BIN_LOOKUP_VERSION}/bin/binLookup?token=${process.env.CLIENT_KEY}`;
 
-export const EMI_PLANS_URL = '**/utility/v1/emi/plans**';
+export const EMI_PLANS_URL = '**/sessions/*/emi/plans**';
 
 export const USER_TYPE_DELAY = 150;
 export const KEYBOARD_DELAY = 300;
