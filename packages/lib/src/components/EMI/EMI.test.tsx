@@ -22,7 +22,7 @@ import {
 import { emiPaymentMethodMock, emiPlansEmptyResponseMock, emiPlansResponseMock } from './stories/mocks';
 import type { PaymentActionsType, PaymentData, RawPaymentMethod } from '../../types/global-types';
 import type { CheckoutSessionEmiPlansResponse } from '../../core/CheckoutSession/types';
-import type { EMIConfiguration, EmiPaymentMethodEntry, EmiSessionsPlanPayload, SupportedPaymentMethod } from './types';
+import type { EMIConfiguration, EmiIssuer, EmiPaymentMethodEntry, EmiSessionsPlanPayload, SupportedPaymentMethod } from './types';
 
 const mockedGetEmiPlans = jest.fn<Promise<CheckoutSessionEmiPlansResponse>, [number?]>();
 
@@ -341,7 +341,7 @@ describe('EMI', () => {
             const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
             mockedGetEmiPlans.mockResolvedValue({ ...sessionPlansResponse, issuers: [icici] });
 
-            const { emi } = createEmi({ plans: emiPlansResponseMock });
+            const { emi } = createEmi({ issuers: emiPlansResponseMock.issuers });
             await renderWithPlans(emi);
 
             expect(warn).toHaveBeenCalledWith(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
@@ -362,7 +362,7 @@ describe('EMI', () => {
         const sendAnalyticsOf = (emi: EMI) => emi.core.modules.analytics.sendAnalytics as jest.Mock;
 
         test('should render the plans passed as configuration, and send the emiPlan without a token', async () => {
-            const emi = createAdvancedEmi({ plans: emiPlansResponseMock });
+            const emi = createAdvancedEmi({ issuers: emiPlansResponseMock.issuers });
 
             await renderWithPlans(emi);
 
@@ -404,8 +404,37 @@ describe('EMI', () => {
             );
         });
 
+        test('should treat issuers that are not an array as missing plans', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError, issuers: emiPlansResponseMock as unknown as EmiIssuer[] });
+            const sendAnalytics = sendAnalyticsOf(emi);
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
+            expect(sendAnalytics).toHaveBeenCalledWith(
+                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
+            );
+        });
+
+        test('should treat an empty issuers list as missing plans, with no no-plans info event', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError, issuers: [] });
+            const sendAnalytics = sendAnalyticsOf(emi);
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
+            expect(errorEvents(sendAnalytics)).toEqual([
+                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
+            ]);
+            expect(eventsOfType(sendAnalytics, InfoEventType.validationError)).toHaveLength(0);
+        });
+
         test('should send no error event when plans are passed', async () => {
-            const emi = createAdvancedEmi({ plans: emiPlansResponseMock });
+            const emi = createAdvancedEmi({ issuers: emiPlansResponseMock.issuers });
             const sendAnalytics = sendAnalyticsOf(emi);
 
             await renderWithPlans(emi);

@@ -14,7 +14,6 @@ import type {
     EmiIssuer,
     EmiPaymentMethodEntry,
     EMIPaymentData,
-    EmiPlansResponse,
     EmiPlansState,
     EmiSelection,
     EmiSelectTarget,
@@ -48,7 +47,7 @@ class EMI extends UIElement<EMIConfiguration> {
     }
 
     protected override formatProps(props: EMIConfiguration): EMIConfiguration {
-        if (this.core.session && props.plans) {
+        if (this.core.session && props.issuers) {
             console.warn(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
         }
 
@@ -114,7 +113,7 @@ class EMI extends UIElement<EMIConfiguration> {
     };
 
     private async requestPlans(): Promise<EmiPlansState> {
-        if (!this.core.session && this.props.plans) return this.resolvePlans(this.props.plans);
+        if (!this.core.session && this.props.issuers?.length) return this.resolvePlans(this.props.issuers);
 
         if (!this.core.session) {
             this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
@@ -125,7 +124,7 @@ class EMI extends UIElement<EMIConfiguration> {
         try {
             const response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
             this.emiToken = response.emiToken;
-            return this.resolvePlans(response);
+            return this.resolvePlans(response.issuers);
         } catch (error) {
             const { code, message } = getEmiPlansError(error);
             this.trackError(code, message);
@@ -134,7 +133,7 @@ class EMI extends UIElement<EMIConfiguration> {
         }
     }
 
-    private resolvePlans({ issuers }: EmiPlansResponse): EmiPlansState {
+    private resolvePlans(issuers: EmiIssuer[]): EmiPlansState {
         if (issuers.length) return { status: 'ready', issuers };
         this.trackNoPlans();
         this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));
