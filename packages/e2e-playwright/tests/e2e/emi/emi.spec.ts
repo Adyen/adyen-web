@@ -37,15 +37,7 @@ test.describe('EMI - CardEmi (native pay button)', () => {
         const { emiPlan, paymentMethod } = (await paymentsRequestPromise).postDataJSON();
 
         // The first ICICI plan of mocks/emiPlans/emiPlans.data.ts
-        expect(emiPlan).toEqual({
-            issuerCode: 'ICICI',
-            fundingSource: 'credit',
-            planType: 'lowCost',
-            tenureMonths: 3,
-            interestRateBps: 750,
-            token: 'string-3',
-            appliedOfferIds: ['offer-icici-lowcost']
-        });
+        expect(emiPlan).toEqual({ token: emiPlansResponseMock.emiToken, planId: '1-0' });
         expect(paymentMethod).toEqual(
             expect.objectContaining({
                 encryptedCardNumber: expect.any(String),
