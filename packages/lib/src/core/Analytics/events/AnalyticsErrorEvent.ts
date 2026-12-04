@@ -70,6 +70,9 @@ export enum ErrorEventCode {
 
     /** See also API_ERROR_CODE object in /src/core/Services/sessions/constants.ts which uses codes in the range 620-628 */
 
+    /** The advanced flow was configured without the plans property */
+    EMI_MISSING_PLANS = '629',
+
     /** The EMI plans request failed: timeout, network or CORS failure, server error, unreadable body */
     EMI_PLANS_FETCH_FAILED = '630',
 

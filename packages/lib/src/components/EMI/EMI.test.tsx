@@ -337,8 +337,18 @@ describe('EMI', () => {
             expect(mockedGetEmiPlans).toHaveBeenCalledWith(EMI_PLANS_TIMEOUT_MS);
         });
 
-        test('should throw when plans are passed as configuration', () => {
-            expect(() => createEmi({ plans: emiPlansResponseMock })).toThrow(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
+        test('should warn, and still fetch the plans from the session, when plans are passed as configuration', async () => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            mockedGetEmiPlans.mockResolvedValue({ ...sessionPlansResponse, issuers: [icici] });
+
+            const { emi } = createEmi({ plans: emiPlansResponseMock });
+            await renderWithPlans(emi);
+
+            expect(warn).toHaveBeenCalledWith(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
+            expect(mockedGetEmiPlans).toHaveBeenCalledWith(EMI_PLANS_TIMEOUT_MS);
+            expect(emi.formatData().emiPlan).toEqual({ token: PLANS_TOKEN, planId: icici.plans[0].planId });
+
+            warn.mockRestore();
         });
     });
 
@@ -348,6 +358,8 @@ describe('EMI', () => {
             coreWithEmi.session = undefined;
             return new EMI(coreWithEmi, { ...baseProps, ...props });
         };
+
+        const sendAnalyticsOf = (emi: EMI) => emi.core.modules.analytics.sendAnalytics as jest.Mock;
 
         test('should render the plans passed as configuration, and send the emiPlan without a token', async () => {
             const emi = createAdvancedEmi({ plans: emiPlansResponseMock });
@@ -373,6 +385,32 @@ describe('EMI', () => {
 
             await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
             expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
+        });
+
+        test('should send one implementation error event when no plans are passed', async () => {
+            const emi = createAdvancedEmi();
+            const sendAnalytics = sendAnalyticsOf(emi);
+
+            render(emi.render());
+
+            await waitFor(() => expect(errorEvents(sendAnalytics)).toHaveLength(1));
+            expect(sendAnalytics).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    component: TxVariants.emi,
+                    errorType: ErrorEventType.implementation,
+                    code: ErrorEventCode.EMI_MISSING_PLANS,
+                    message: EMI_MISSING_PLANS_MESSAGE
+                })
+            );
+        });
+
+        test('should send no error event when plans are passed', async () => {
+            const emi = createAdvancedEmi({ plans: emiPlansResponseMock });
+            const sendAnalytics = sendAnalyticsOf(emi);
+
+            await renderWithPlans(emi);
+
+            expect(errorEvents(sendAnalytics)).toHaveLength(0);
         });
     });
 
