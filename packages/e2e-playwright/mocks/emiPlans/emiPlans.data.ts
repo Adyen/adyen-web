@@ -27,7 +27,7 @@ type EmiPlanMock = {
         message: string;
     };
     offers?: { offerId: string }[];
-    token: string;
+    planId: string;
 };
 
 type EmiIssuerMock = {
@@ -40,7 +40,7 @@ type EmiIssuerMock = {
     plans: EmiPlanMock[];
 };
 
-type EmiPlansResponseMock = { issuers: EmiIssuerMock[] };
+type EmiPlansResponseMock = { emiToken: string; issuers: EmiIssuerMock[] };
 
 type EmiPlansErrorResponseMock = {
     type: string;
@@ -67,7 +67,9 @@ const percentageProcessingAmounts: EmiPlanMock['processingAmounts'] = {
     message: '2.99% or 299 (whichever is lower) +GST'
 };
 
+// No sessionData: the SDK would store it, and the following /payments call would send it
 const emiPlansResponseMock: EmiPlansResponseMock = {
+    emiToken: 'e2e-emi-plans-token',
     issuers: [
         {
             issuerName: 'HDFC Bank',
@@ -81,7 +83,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'noCost',
                     tenureMonths: 3,
                     interestRateBps: 1800,
-                    token: 'string-1',
+                    planId: '0-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 13541645, currency: 'INR' },
                         totalPayableAmount: { value: 13949910, currency: 'INR' },
@@ -98,7 +100,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'standard',
                     tenureMonths: 6,
                     interestRateBps: 1550,
-                    token: 'string-2',
+                    planId: '0-1',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 2816650, currency: 'INR' },
@@ -121,7 +123,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'lowCost',
                     tenureMonths: 3,
                     interestRateBps: 750,
-                    token: 'string-3',
+                    planId: '1-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15079800, currency: 'INR' },
                         monthlyPayableAmount: { value: 5236650, currency: 'INR' },
@@ -137,7 +139,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'standard',
                     tenureMonths: 9,
                     interestRateBps: 1599,
-                    token: 'string-4',
+                    planId: '1-1',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 1933322, currency: 'INR' },
@@ -158,7 +160,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'standard',
                     tenureMonths: 3,
                     interestRateBps: 1550,
-                    token: 'string-5',
+                    planId: '2-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 5410233, currency: 'INR' },
@@ -180,7 +182,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
                     type: 'standard',
                     tenureMonths: 12,
                     interestRateBps: 1200,
-                    token: 'string-6',
+                    planId: '3-0',
                     transactionAmounts: {
                         authorizationAmount: { value: 15499900, currency: 'INR' },
                         monthlyPayableAmount: { value: 1450000, currency: 'INR' },
@@ -194,7 +196,7 @@ const emiPlansResponseMock: EmiPlansResponseMock = {
     ]
 };
 
-// Problem-details shape, which is what utility/v1/emi/plans answers on failure
+// Problem-details shape, which is what sessions/{id}/emi/plans answers on failure
 const emiPlansErrorResponseMock: EmiPlansErrorResponseMock = {
     type: 'https://docs.adyen.com/errors/internal',
     errorCode: '00_500',
