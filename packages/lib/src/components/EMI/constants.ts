@@ -25,4 +25,4 @@ export const EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE = 'EMI: No valid supported 
 export const EMI_MISSING_PLANS_MESSAGE = 'EMI: The plans property is required when not using sessions';
 
 export const EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE =
-    'EMI: The plans property is not supported with sessions, the plans are fetched from the session';
+    'EMI: The plans property is not supported with sessions and will be ignored, the plans are fetched from the session';

@@ -49,7 +49,7 @@ class EMI extends UIElement<EMIConfiguration> {
 
     protected override formatProps(props: EMIConfiguration): EMIConfiguration {
         if (this.core.session && props.plans) {
-            throw new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
+            console.warn(EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE);
         }
 
         return super.formatProps(props);
@@ -97,10 +97,10 @@ class EMI extends UIElement<EMIConfiguration> {
         return Promise.reject(new AdyenCheckoutError(ERROR, EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE));
     }
 
-    private trackError(code: ErrorEventCode, message: string): void {
+    private trackError(code: ErrorEventCode, message: string, errorType = ErrorEventType.apiError): void {
         const event = new AnalyticsErrorEvent({
             component: this.type,
-            errorType: ErrorEventType.apiError,
+            errorType,
             code,
             message
         });
@@ -114,23 +114,24 @@ class EMI extends UIElement<EMIConfiguration> {
     };
 
     private async requestPlans(): Promise<EmiPlansState> {
-        if (this.core.session) {
-            try {
-                const response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
-                this.emiToken = response.emiToken;
-                return this.resolvePlans(response);
-            } catch (error) {
-                const { code, message } = getEmiPlansError(error);
-                this.trackError(code, message);
-                this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
-                return { status: 'unavailable' };
-            }
+        if (!this.core.session && this.props.plans) return this.resolvePlans(this.props.plans);
+
+        if (!this.core.session) {
+            this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
+            this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
+            return { status: 'unavailable' };
         }
 
-        if (this.props.plans) return this.resolvePlans(this.props.plans);
-
-        this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
-        return { status: 'unavailable' };
+        try {
+            const response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
+            this.emiToken = response.emiToken;
+            return this.resolvePlans(response);
+        } catch (error) {
+            const { code, message } = getEmiPlansError(error);
+            this.trackError(code, message);
+            this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
+            return { status: 'unavailable' };
+        }
     }
 
     private resolvePlans({ issuers }: EmiPlansResponse): EmiPlansState {
@@ -166,9 +167,7 @@ class EMI extends UIElement<EMIConfiguration> {
         return {
             ...this.activeSupportedPaymentMethodElement.formatData(),
             ...(selection && {
-                emiPlan: this.emiToken
-                    ? { token: this.emiToken, planId: selection.plan.planId }
-                    : buildEmiPlanPayload(selection.issuer, selection.plan)
+                emiPlan: buildEmiPlanPayload(selection.issuer, selection.plan, this.emiToken)
             })
         };
     }
