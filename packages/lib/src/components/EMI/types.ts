@@ -101,7 +101,7 @@ export interface EMIPaymentData extends PaymentData {
 type EMICardOverrides = 'showPayButton' | '_disableClickToPay' | 'fundingSource';
 
 export interface EMIConfiguration extends UIElementProps {
-    plans?: EmiPlansResponse;
+    issuers?: EmiIssuer[];
     supportedPaymentMethodsConfiguration?: {
         card?: Partial<Omit<CardConfiguration, EMICardOverrides>>;
     };
