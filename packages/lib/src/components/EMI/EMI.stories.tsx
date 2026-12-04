@@ -3,6 +3,7 @@ import { EMI } from '@adyen/adyen-web';
 import { MetaConfiguration, PaymentMethodStoryProps, StoryConfiguration } from '../../../storybook/types';
 import { ComponentContainer } from '../../../storybook/components/ComponentContainer';
 import { Checkout } from '../../../storybook/components/Checkout';
+import { emiPlansResponseMock } from './stories/mocks';
 import type { EMIConfiguration } from './types';
 
 type EMIStory = StoryConfiguration<EMIConfiguration>;
@@ -34,6 +35,7 @@ export const CardEmi: EMIStory = {
         amount: EMI_STORY_AMOUNT,
         componentConfiguration: {
             showPayButton: true,
+            issuers: emiPlansResponseMock.issuers,
             supportedPaymentMethodsConfiguration: {
                 card: {
                     hasHolderName: false

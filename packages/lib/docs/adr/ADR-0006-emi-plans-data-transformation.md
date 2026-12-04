@@ -4,7 +4,8 @@
 
 The installment plans available to a shopper are priced for a specific amount. In the sessions flow the SDK
 fetches them itself from the sessions `/emi/plans` endpoint; in the advanced flow the merchant calls the
-Checkout API `/emi/plans` and passes the response to the component as its `plans` property.
+Checkout API `/emi/plans` and passes the `issuers` array of the response to the component as its `issuers`
+property.
 
 One response drives two dropdowns, a summary table and the `emiPlan` object sent to
 `/payments`.
@@ -96,8 +97,8 @@ line and never translated by the SDK. It is un-localised today and is being rewo
 
 Every issuer of the response, in the order it arrives. The SDK does not filter by `fundingSource` or drop
 issuers: which issuers a shopper is offered is policy, and the backend returns only those this version can
-render. An empty `issuers` list is the same outcome as an amount with no plans: see
-[Loading and failure handling](#loading-and-failure-handling).
+render. With sessions, an empty `issuers` list is the same outcome as an amount with no plans; in the advanced
+flow it is a configuration error: see [Loading and failure handling](#loading-and-failure-handling).
 
 ## Payment Request
 
@@ -299,9 +300,12 @@ The `supportedPaymentMethods` configuration prop goes: the SDK reads the support
 `emi` entry of the payment methods response. `EMIConfiguration` loses it rather than deprecating it, because
 EMI has not shipped publicly. Neither `/paymentMethods` nor `/sessions/setup` carries an `emiToken` any more.
 
-The `plans` configuration prop exists only for the advanced flow, where it takes the merchant's `/emi/plans`
-response unchanged. With sessions the SDK fetches the plans itself, so passing `plans` throws an
-`IMPLEMENTATION_ERROR` when the component is created.
+The `issuers` configuration prop exists only for the advanced flow, where it takes the `issuers` array of the
+merchant's `/emi/plans` response unchanged. It takes the array rather than the whole response because
+`issuers` is the only field the component reads, and the name leaves no doubt about which array to pass: each
+issuer carries its own `plans`. With sessions the SDK fetches the plans itself, so an `issuers` prop passed
+alongside a session is ignored: the component logs a `console.warn` when it is created, and the plans still
+come from the session request.
 
 ## Loading and failure handling
 
@@ -315,8 +319,11 @@ memoized, and a later render, such as re-opening the tile, starts from the settl
 With sessions, the request posts `{ "sessionData": "..." }`, with the client key as a query parameter, to
 `v1/sessions/{id}/emi/plans` on checkoutShopper, and stores the `sessionData` the response returns. It times
 out after 10 seconds rather than the 60-second default, because the shopper is watching a spinner while it
-runs. In the advanced flow nothing is requested: the plans come from the `plans` prop, and a missing prop calls
-`onError` with an `IMPLEMENTATION_ERROR`, keeps the spinner, and sends no analytics event.
+runs. In the advanced flow nothing is requested: the plans come from the `issuers` prop, and a missing or empty
+prop, or one that is not an array, calls `onError` with an `IMPLEMENTATION_ERROR`, keeps the spinner, and sends
+an implementation error event with code 629. An empty list is treated as a configuration error rather than as
+no plans, because the merchant can check the `/emi/plans` response before rendering the component, so 949
+counts only the sessions responses that came back empty.
 
 ### Why not in `isAvailable()`
 
@@ -330,8 +337,8 @@ check: it rejects when the `emi` entry lists no payment method the SDK renders, 
 | Outcome                                           | Screen                               | Analytics                                    | `onError`                                                  |
 | ------------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- |
 | At least one issuer                               | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
-| An empty `issuers` list                           | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
-| Advanced flow without the `plans` prop            | The spinner stays                    | None                                         | `IMPLEMENTATION_ERROR`                                     |
+| Sessions: an empty `issuers` list                 | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
+| Advanced flow: `issuers` missing or empty         | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`                                     |
 | Any failure of the request, including the timeout | The spinner stays                    | Error event, network, code 630               | `NETWORK_ERROR`, the event message                         |
 
 `onError` is called once per element, like the request itself, with the element as its second argument. A
