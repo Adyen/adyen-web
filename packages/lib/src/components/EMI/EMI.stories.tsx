@@ -3,13 +3,26 @@ import { EMI } from '@adyen/adyen-web';
 import { MetaConfiguration, PaymentMethodStoryProps, StoryConfiguration } from '../../../storybook/types';
 import { ComponentContainer } from '../../../storybook/components/ComponentContainer';
 import { Checkout } from '../../../storybook/components/Checkout';
+import { emiPlansResponseMock } from './stories/mocks';
 import type { EMIConfiguration } from './types';
 
 type EMIStory = StoryConfiguration<EMIConfiguration>;
 
+// TODO: revert to the default Storybook amount after the backend test
+const EMI_STORY_AMOUNT = 15499900;
+
 const meta: MetaConfiguration<EMIConfiguration> = {
     title: 'Components/EMI',
-    tags: ['no-automated-visual-test']
+    tags: ['no-automated-visual-test'],
+    argTypes: {
+        componentConfiguration: {
+            control: 'object'
+        },
+        paymentMethodsOverride: {
+            control: 'object',
+            if: { arg: 'useSessions', truthy: false }
+        }
+    }
 };
 
 export const CardEmi: EMIStory = {
@@ -17,16 +30,15 @@ export const CardEmi: EMIStory = {
         <Checkout checkoutConfig={checkoutConfig}>{checkout => <ComponentContainer element={new EMI(checkout, componentConfiguration)} />}</Checkout>
     ),
     args: {
+        useSessions: true,
         countryCode: 'IN',
+        amount: EMI_STORY_AMOUNT,
         componentConfiguration: {
             showPayButton: true,
-            supportedPaymentMethods: [{ type: 'scheme' }],
-            fundingSourceConfiguration: {
+            issuers: emiPlansResponseMock.issuers,
+            supportedPaymentMethodsConfiguration: {
                 card: {
-                    hasHolderName: false,
-                    onBinLookup(data) {
-                        console.log('onBinLookup', data);
-                    }
+                    hasHolderName: false
                 }
             }
         }
@@ -50,16 +62,14 @@ export const CardEmiWithCustomButton: EMIStory = {
         </Checkout>
     ),
     args: {
+        useSessions: true,
         countryCode: 'IN',
+        amount: EMI_STORY_AMOUNT,
         componentConfiguration: {
             showPayButton: false,
-            supportedPaymentMethods: [{ type: 'scheme' }],
-            fundingSourceConfiguration: {
+            supportedPaymentMethodsConfiguration: {
                 card: {
-                    hasHolderName: false,
-                    onBinLookup(data) {
-                        console.log('onBinLookup', data);
-                    }
+                    hasHolderName: false
                 }
             }
         }
