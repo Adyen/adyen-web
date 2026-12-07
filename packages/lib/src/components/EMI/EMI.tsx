@@ -117,6 +117,7 @@ class EMI extends UIElement<EMIConfiguration> {
         }
 
         if (!this.core.session) {
+            console.warn(EMI_MISSING_PLANS_MESSAGE);
             this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
             this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
             return [];
