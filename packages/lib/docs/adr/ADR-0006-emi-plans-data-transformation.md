@@ -340,8 +340,10 @@ With sessions, the request posts `{ "sessionData": "..." }`, with the client key
 `v1/sessions/{id}/emi/plans` on checkoutShopper, and stores the `sessionData` the response returns. It times
 out after 10 seconds rather than the 60-second default, because the shopper is watching a spinner while it
 runs. In the advanced flow nothing is requested: the plans come from the `issuers` prop, and a missing or empty
-prop, or one that is not an array, calls `onError` with an `IMPLEMENTATION_ERROR`, keeps the spinner, and sends
-an implementation error event with code 629. An empty list is treated as a configuration error rather than as
+prop, or one that is not an array, logs a `console.warn`, calls `onError` with an `IMPLEMENTATION_ERROR` carrying
+the same message, keeps the spinner, and sends an implementation error event with code 629. The warning reaches
+a merchant who has not implemented `onError`, who would otherwise see only the spinner while building the
+integration. An empty list is treated as a configuration error rather than as
 no plans, because the merchant can check the `/emi/plans` response before rendering the component, so 949
 counts only the sessions responses that came back empty.
 
@@ -360,7 +362,7 @@ with code 631, typed `ApiError`, and rejects with an `ERROR` carrying the same m
 | ------------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- |
 | At least one issuer                               | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
 | Sessions: an empty `issuers` list                 | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
-| Advanced flow: `issuers` missing or empty         | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`                                     |
+| Advanced flow: `issuers` missing or empty         | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`, and a `console.warn`               |
 | Any failure of the request, including the timeout | The spinner stays                    | Error event, `ApiError`, code 630            | `NETWORK_ERROR`, the event message                         |
 
 The 630 event is typed `ApiError` whatever the request failed with, a timeout or a network failure included, the

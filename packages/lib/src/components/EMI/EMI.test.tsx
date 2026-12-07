@@ -432,6 +432,24 @@ describe('EMI', () => {
             );
         });
 
+        test.each<[string, Partial<EMIConfiguration>]>([
+            ['no issuers are passed', {}],
+            ['an empty issuers list is passed', { issuers: [] }],
+            ['issuers that are not an array are passed', { issuers: 'HDFC' as unknown as EmiIssuer[] }]
+        ])('should warn once in the console when %s', async (_case, props) => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError, ...props });
+
+            render(emi.render());
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+
+            expect(warn).toHaveBeenCalledTimes(1);
+            expect(warn).toHaveBeenCalledWith(EMI_MISSING_PLANS_MESSAGE);
+
+            warn.mockRestore();
+        });
+
         test('should treat an empty issuers list as missing plans, with no no-plans info event', async () => {
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError, issuers: [] });
