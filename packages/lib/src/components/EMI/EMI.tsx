@@ -130,6 +130,7 @@ class EMI extends UIElement<EMIConfiguration> {
         } catch (error) {
             const { code, message } = getEmiPlansError(error);
             this.trackError(code, message);
+            console.warn(message);
             this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
             return [];
         }
@@ -138,6 +139,7 @@ class EMI extends UIElement<EMIConfiguration> {
     private resolvePlans(issuers: EmiIssuer[]): EmiIssuer[] {
         if (issuers.length) return issuers;
         this.trackNoPlans();
+        console.warn(EMI_NO_INSTALLMENT_PLANS_MESSAGE);
         this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));
         return [];
     }
