@@ -12,13 +12,13 @@ import { getSelectionAnnouncement } from './utils';
 import type UIElement from '../internal/UIElement/UIElement';
 import type { ComponentMethodsRef, UIElementStatus } from '../internal/UIElement/types';
 import type { PayButtonProps } from '../internal/PayButton/PayButton';
-import type { EmiIssuer, EmiPlansState, EmiSelection, EmiSelectTarget } from './types';
+import type { EmiIssuer, EmiSelection, EmiSelectTarget } from './types';
 import styles from './EMI.module.scss';
 
 interface EMIComponentProps {
     activeSupportedPaymentMethodElement: UIElement;
-    loadPlans(): Promise<EmiPlansState>;
-    initialPlans?: EmiPlansState;
+    loadPlans(): Promise<EmiIssuer[]>;
+    initialIssuers: EmiIssuer[];
     onPlansDisplayed(selection: EmiSelection): void;
     onPlanSelect(selection: EmiSelection, target: EmiSelectTarget): void;
     showPayButton?: boolean;
@@ -26,7 +26,7 @@ interface EMIComponentProps {
     setComponentRef: (ref: ComponentMethodsRef) => void;
 }
 
-interface EMIPlansProps extends Omit<EMIComponentProps, 'loadPlans' | 'initialPlans' | 'setComponentRef'> {
+interface EMIPlansProps extends Omit<EMIComponentProps, 'loadPlans' | 'initialIssuers' | 'setComponentRef'> {
     issuers: EmiIssuer[];
     status: UIElementStatus;
 }
@@ -37,8 +37,8 @@ const getDefaultSelection = (issuers: EmiIssuer[]): EmiSelection | null => {
     return issuer ? { issuer, plan: issuer.plans[0] } : null;
 };
 
-export function EMIComponent({ loadPlans, initialPlans, setComponentRef, ...plansProps }: Readonly<EMIComponentProps>): h.JSX.Element {
-    const [plans, setPlans] = useState<EmiPlansState | undefined>(initialPlans);
+export function EMIComponent({ loadPlans, initialIssuers, setComponentRef, ...plansProps }: Readonly<EMIComponentProps>): h.JSX.Element {
+    const [issuers, setIssuers] = useState<EmiIssuer[]>(initialIssuers);
     const [status, setStatus] = useState<UIElementStatus>('ready');
 
     const emiRef = useRef<ComponentMethodsRef>({
@@ -51,11 +51,11 @@ export function EMIComponent({ loadPlans, initialPlans, setComponentRef, ...plan
     }, [setComponentRef]);
 
     useEffect(() => {
-        if (plans) return undefined;
+        if (issuers.length) return undefined;
 
         let isMounted = true;
-        void loadPlans().then(loadedPlans => {
-            if (isMounted) setPlans(loadedPlans);
+        void loadPlans().then(loadedIssuers => {
+            if (isMounted) setIssuers(loadedIssuers);
         });
 
         return () => {
@@ -63,11 +63,11 @@ export function EMIComponent({ loadPlans, initialPlans, setComponentRef, ...plan
         };
     }, []);
 
-    const issuers = plans?.status === 'ready' ? plans.issuers : null;
+    const isLoading = !issuers.length;
 
-    useLoadingA11yReporter(!issuers);
+    useLoadingA11yReporter(isLoading);
 
-    if (!issuers) {
+    if (isLoading) {
         return (
             <div className={styles.emiWrapper}>
                 <Spinner />
@@ -132,7 +132,7 @@ function EMIPlans({
                     <EMIPlanSummary plan={selection.plan} labelledBy={planSummaryId} />
                     <EMITerms
                         termsAndConditionsUrl={selection.issuer.termsAndConditionsUrl}
-                        processingMessage={selection.plan.processingAmounts?.message}
+                        processingMessage={selection.plan.processingAmounts.message}
                     />
 
                     <h3 className={styles.emiTitle}>

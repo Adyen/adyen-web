@@ -418,6 +418,20 @@ describe('EMI', () => {
             );
         });
 
+        test('should treat issuers that have a length but are not an array as missing plans', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError, issuers: 'HDFC' as unknown as EmiIssuer[] });
+            const sendAnalytics = sendAnalyticsOf(emi);
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
+            expect(sendAnalytics).toHaveBeenCalledWith(
+                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
+            );
+        });
+
         test('should treat an empty issuers list as missing plans, with no no-plans info event', async () => {
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError, issuers: [] });

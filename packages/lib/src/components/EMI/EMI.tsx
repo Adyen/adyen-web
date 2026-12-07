@@ -14,7 +14,6 @@ import type {
     EmiIssuer,
     EmiPaymentMethodEntry,
     EMIPaymentData,
-    EmiPlansState,
     EmiSelection,
     EmiSelectTarget,
     EMISupportedPaymentMethodElement,
@@ -36,8 +35,8 @@ class EMI extends UIElement<EMIConfiguration> {
     private readonly supportedPaymentMethodElements: Partial<EMISupportedPaymentMethodElements> = {};
     private activeSupportedPaymentMethod: EMISupportedPaymentMethod | null = null;
 
-    private plans?: EmiPlansState;
-    private plansPromise?: Promise<EmiPlansState>;
+    private issuers: EmiIssuer[] = [];
+    private issuersPromise?: Promise<EmiIssuer[]>;
     private emiToken?: string;
 
     constructor(checkout: ICore, props?: EMIConfiguration) {
@@ -107,18 +106,20 @@ class EMI extends UIElement<EMIConfiguration> {
         this.submitAnalytics(event);
     }
 
-    private readonly loadPlans = (): Promise<EmiPlansState> => {
-        this.plansPromise ??= this.requestPlans().then(plans => (this.plans = plans));
-        return this.plansPromise;
+    private readonly loadPlans = (): Promise<EmiIssuer[]> => {
+        this.issuersPromise ??= this.requestPlans().then(issuers => (this.issuers = issuers));
+        return this.issuersPromise;
     };
 
-    private async requestPlans(): Promise<EmiPlansState> {
-        if (!this.core.session && this.props.issuers?.length) return this.resolvePlans(this.props.issuers);
+    private async requestPlans(): Promise<EmiIssuer[]> {
+        if (!this.core.session && Array.isArray(this.props.issuers) && this.props.issuers.length) {
+            return this.resolvePlans(this.props.issuers);
+        }
 
         if (!this.core.session) {
             this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
             this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
-            return { status: 'unavailable' };
+            return [];
         }
 
         try {
@@ -129,15 +130,15 @@ class EMI extends UIElement<EMIConfiguration> {
             const { code, message } = getEmiPlansError(error);
             this.trackError(code, message);
             this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
-            return { status: 'unavailable' };
+            return [];
         }
     }
 
-    private resolvePlans(issuers: EmiIssuer[]): EmiPlansState {
-        if (issuers.length) return { status: 'ready', issuers };
+    private resolvePlans(issuers: EmiIssuer[]): EmiIssuer[] {
+        if (issuers.length) return issuers;
         this.trackNoPlans();
         this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));
-        return { status: 'unavailable' };
+        return [];
     }
 
     private trackNoPlans(): void {
@@ -148,10 +149,6 @@ class EMI extends UIElement<EMIConfiguration> {
             validationErrorMessage: EMI_NO_INSTALLMENT_PLANS_MESSAGE
         });
         this.submitAnalytics(event);
-    }
-
-    private get issuers(): EmiIssuer[] {
-        return this.plans?.status === 'ready' ? this.plans.issuers : [];
     }
 
     public get isValid(): boolean {
@@ -252,7 +249,7 @@ class EMI extends UIElement<EMIConfiguration> {
             <EMIComponent
                 activeSupportedPaymentMethodElement={element}
                 loadPlans={this.loadPlans}
-                initialPlans={this.plans}
+                initialIssuers={this.issuers}
                 onPlansDisplayed={this.onPlansDisplayed}
                 onPlanSelect={this.onPlanSelect}
                 showPayButton={this.props.showPayButton}
