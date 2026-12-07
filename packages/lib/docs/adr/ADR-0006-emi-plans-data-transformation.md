@@ -38,6 +38,7 @@ will be charged — and the SDK has no authority to make them.
             "fundingSource": "credit",
             "availablePlanTypes": ["noCost", "standard"],
             "bestOffer": { "value": 400000, "currency": "INR" },
+            "termsAndConditionsUrl": "https://www.hdfc.bank.in/easyemi/credit-card",
             "plans": [
                 {
                     "type": "noCost",
@@ -50,7 +51,8 @@ will be charged — and the SDK has no authority to make them.
                         "totalPayableAmount": { "value": 15099900, "currency": "INR" },
                         "totalInterestAmount": { "value": 0, "currency": "INR" },
                         "totalInstantDiscountAmount": { "value": 400000, "currency": "INR" },
-                        "interestDiscountAmount": { "value": 400000, "currency": "INR" }
+                        "interestDiscountAmount": { "value": 300000, "currency": "INR" },
+                        "additionalDiscountAmount": { "value": 100000, "currency": "INR" }
                     },
                     "processingAmounts": {
                         "totalAmount": { "value": 35282, "currency": "INR" },
@@ -65,6 +67,7 @@ will be charged — and the SDK has no authority to make them.
                     "type": "standard",
                     "tenureMonths": 6,
                     "interestRateBps": 1550,
+                    "planId": "0-1", // sessions only
                     "transactionAmounts": {
                         "authorizationAmount": { "value": 15499900, "currency": "INR" },
                         "monthlyPayableAmount": { "value": 2816650, "currency": "INR" },
@@ -87,8 +90,12 @@ will be charged — and the SDK has no authority to make them.
 
 Every amount on a plan is quoted by the acquirer and rendered as it arrives. The SDK performs no arithmetic on
 them: `authorizationAmount` is what the card is charged now, `additionalDiscountAmount` and
-`interestDiscountAmount` are the two discount rows of the summary, and `totalPayableAmount` is what the plan
-costs over its tenure.
+`interestDiscountAmount` are the two discount rows of the summary, `totalInstantDiscountAmount` is the discount
+shown on the plan's row of the plan dropdown, and `totalPayableAmount` is what the plan costs over its tenure.
+
+The first row of the summary, the item price, is the checkout `amount` the SDK was configured with, not a value
+of the response. A summary row whose amount is absent or zero is left out: a no-cost plan shows no interest row,
+and a plan without a discount shows no discount rows.
 
 `processingAmounts.message` is shopper-facing copy the backend words itself, rendered verbatim above the terms
 line and never translated by the SDK. It is un-localised today and is being reworked separately.
@@ -138,6 +145,10 @@ That is the advanced flow's `emiPlan`, which the SDK hands to `onSubmit` for the
 sessions flow the SDK sends `/sessions/payments` itself, and `emiPlan` is `{ "token": "string", "planId": "0-0" }`:
 the `emiToken` of the plans response, unchanged, and the `planId` of the selected plan. The backend reads every other
 field of the plan from the token. The SDK never reads, alters, or reports the token to analytics.
+
+The token payload needs both values. When the plans response carries no `emiToken`, or the selected plan has no
+`planId`, the SDK sends the advanced flow's `emiPlan` built from the plan's fields instead. With sessions that is
+a breach of the contract below, not a supported path.
 
 ## Decision Drivers
 
@@ -205,8 +216,11 @@ display order, and the SDK consumes it directly.
 | Plan row identity                     | SDK   | `(issuerCode, fundingSource, type, tenureMonths)`                          |
 | Provider plan-type tags               | API   | `issuer.availablePlanTypes`                                                |
 | Provider discount                     | API   | `issuer.bestOffer`                                                         |
+| Plan row discount                     | API   | `transactionAmounts.totalInstantDiscountAmount`                            |
 | Applied offers                        | API   | `plan.offers`, whose membership means applied                              |
 | Plan discount and summary             | API   | `transactionAmounts.additionalDiscountAmount` and `interestDiscountAmount` |
+| Item price in the summary             | SDK   | The checkout `amount`                                                      |
+| Summary rows shown                    | SDK   | Every row whose amount is present and not zero                             |
 | Amount reserved on the card           | API   | `transactionAmounts.authorizationAmount`                                   |
 | `appliedOfferIds` sent to `/payments` | SDK   | Every `offerId` of `plan.offers`, unchanged                                |
 | `token` sent to `/payments`           | API   | Sessions only: the root-level `emiToken` of the response, unchanged        |
@@ -251,10 +265,14 @@ display order, and the SDK consumes it directly.
 #### Typing
 
 Every field the contract above guarantees is typed as required, with no optional marker and no defensive
-branch behind it. `EmiIssuer.plans` is non-empty, `EmiSelection` always resolves, and the summary renders
-every amount it is given rather than filtering absent ones. Only genuinely conditional values —
-`totalInstantDiscountAmount`, `interestDiscountAmount`, `additionalDiscountAmount`, `offers` — stay optional, because a plan without a
-discount or an offer is a real state rather than a missing field.
+branch behind it. `EmiIssuer.plans` is non-empty, `EmiSelection` always resolves, and `processingAmounts` is
+read without a guard. Only genuinely conditional values stay optional: `totalInstantDiscountAmount`,
+`interestDiscountAmount`, `additionalDiscountAmount`, `offers`, `bestOffer`, `termsAndConditionsUrl` and
+`processingAmounts.maxAmount`, because a plan without a discount or an offer is a real state rather than a
+missing field. `planId` is optional because only the sessions response carries it.
+
+The summary leaving out a row whose amount is absent or zero is a presentation rule, not a defensive branch: a
+zero discount, or the zero interest of a no-cost plan, tells the shopper nothing.
 
 ---
 
@@ -288,7 +306,8 @@ The Phase 2 derivations listed at the top are deleted rather than reworked:
 - `withPlansSortedByTenure` goes. The response arrives in display order, which is the one place that order is
   decided.
 - The reserved-amount arithmetic in `EMIPlanSummary` goes, replaced by `authorizationAmount`.
-- `getIssuerTags` reads `availablePlanTypes` instead of walking the plans.
+- `getIssuerTags` goes. The provider row passes `availablePlanTypes` to `getPlanTags`, the same helper that tags
+  a plan row by its `type`, instead of walking the plans.
 
 `getDefaultSelection` stays. Preselecting the first row is a presentation rule, and keeping it on the SDK
 means the API expresses the default by ordering rather than by a flag that would need its own validation.
@@ -314,7 +333,8 @@ come from the session request.
 The plans load when the EMI view mounts: when the shopper opens the EMI tile in Drop-in, and when the
 standalone component is mounted. Drop-in renders a payment method only once its tile is selected, so one code
 path covers both contexts and Drop-in needs no change. The request is made once per element: the promise is
-memoized, and a later render, such as re-opening the tile, starts from the settled outcome without a spinner.
+memoized, so a later render, such as re-opening the tile, waits on the same settled promise: once the plans
+arrived it starts from them without a spinner, and after a failure it neither requests nor calls `onError` again.
 
 With sessions, the request posts `{ "sessionData": "..." }`, with the client key as a query parameter, to
 `v1/sessions/{id}/emi/plans` on checkoutShopper, and stores the `sessionData` the response returns. It times
@@ -330,7 +350,9 @@ counts only the sessions responses that came back empty.
 Drop-in races every element's `isAvailable()` against a timeout and silently drops the ones that reject.
 Fetching there would remove the EMI tile whenever the endpoint fails, and would fetch for every shopper who
 loads Drop-in, including those who never open EMI. `isAvailable()` keeps only its synchronous configuration
-check: it rejects when the `emi` entry lists no payment method the SDK renders, and resolves otherwise.
+check: it resolves when the `emi` entry lists a payment method the SDK renders. Otherwise it sends an error event
+with code 631, typed `ApiError`, and rejects with an `ERROR` carrying the same message. It does not call
+`onError`: Drop-in drops the tile, and a standalone integration receives the rejection.
 
 ### Outcomes
 
@@ -339,7 +361,11 @@ check: it rejects when the `emi` entry lists no payment method the SDK renders, 
 | At least one issuer                               | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
 | Sessions: an empty `issuers` list                 | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
 | Advanced flow: `issuers` missing or empty         | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`                                     |
-| Any failure of the request, including the timeout | The spinner stays                    | Error event, network, code 630               | `NETWORK_ERROR`, the event message                         |
+| Any failure of the request, including the timeout | The spinner stays                    | Error event, `ApiError`, code 630            | `NETWORK_ERROR`, the event message                         |
+
+The 630 event is typed `ApiError` whatever the request failed with, a timeout or a network failure included, the
+same type `UIElement.handleError` gives the error events of other failed API calls. The kind of failure is told
+apart by the message, not by the type.
 
 `onError` is called once per element, like the request itself, with the element as its second argument. A
 failed request always reaches it as a `NETWORK_ERROR` carrying the message of the error event, so what the

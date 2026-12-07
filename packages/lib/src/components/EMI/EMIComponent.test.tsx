@@ -9,7 +9,7 @@ import SRPanelProvider from '../../core/Errors/SRPanelProvider';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import { UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { EMI_FIXTURE_CHECKOUT_AMOUNT, emiPlansResponseMock } from './stories/mocks';
-import type { EmiIssuer, EmiPlansState } from './types';
+import type { EmiIssuer } from './types';
 
 const core = setupCoreMock();
 const i18n = core.modules.i18n;
@@ -26,13 +26,11 @@ const createCard = () =>
     });
 
 interface RenderOptions {
-    loadPlans?: () => Promise<EmiPlansState>;
-    initialPlans?: EmiPlansState;
+    loadPlans?: () => Promise<EmiIssuer[]>;
+    initialIssuers?: EmiIssuer[];
 }
 
-const ready = (issuers: EmiIssuer[]): EmiPlansState => ({ status: 'ready', issuers });
-
-const renderEmiComponent = ({ loadPlans = jest.fn(), initialPlans }: RenderOptions = { initialPlans: ready(emiPlansResponseMock.issuers) }) => {
+const renderEmiComponent = ({ loadPlans = jest.fn(), initialIssuers = [] }: RenderOptions = { initialIssuers: emiPlansResponseMock.issuers }) => {
     const onPlansDisplayed = jest.fn();
     const onPlanSelect = jest.fn();
     const setMessages = jest.spyOn(core.modules.srPanel, 'setMessages');
@@ -44,7 +42,7 @@ const renderEmiComponent = ({ loadPlans = jest.fn(), initialPlans }: RenderOptio
                     <EMIComponent
                         activeSupportedPaymentMethodElement={createCard()}
                         loadPlans={loadPlans}
-                        initialPlans={initialPlans}
+                        initialIssuers={initialIssuers}
                         onPlansDisplayed={onPlansDisplayed}
                         onPlanSelect={onPlanSelect}
                         showPayButton={true}
@@ -229,8 +227,8 @@ describe('EMIComponent', () => {
 
     describe('loading the plans', () => {
         const deferred = () => {
-            let resolve: (plans: EmiPlansState) => void = () => {};
-            const promise = new Promise<EmiPlansState>(resolvePromise => {
+            let resolve: (issuers: EmiIssuer[]) => void = () => {};
+            const promise = new Promise<EmiIssuer[]>(resolvePromise => {
                 resolve = resolvePromise;
             });
 
@@ -257,7 +255,7 @@ describe('EMIComponent', () => {
             const { promise, resolve } = deferred();
             const { onPlansDisplayed, setMessages } = renderEmiComponent({ loadPlans: () => promise });
 
-            resolve(ready(emiPlansResponseMock.issuers));
+            resolve(emiPlansResponseMock.issuers);
 
             expect(await screen.findByLabelText('Provider')).toHaveTextContent(hdfc.issuerName);
             expect(screen.getByRole('form')).toBeInTheDocument();
@@ -266,11 +264,11 @@ describe('EMIComponent', () => {
             await waitFor(() => expect(setMessages).toHaveBeenCalledWith('Loaded'));
         });
 
-        test('should keep the spinner, and render no form, when the plans are unavailable', async () => {
+        test('should keep the spinner, and render no form, when the plans resolve empty', async () => {
             const { promise, resolve } = deferred();
             const { onPlansDisplayed } = renderEmiComponent({ loadPlans: () => promise });
 
-            resolve({ status: 'unavailable' });
+            resolve([]);
             await promise;
 
             expect(screen.getByTestId('spinner')).toBeInTheDocument();
@@ -279,18 +277,22 @@ describe('EMIComponent', () => {
             expect(onPlansDisplayed).not.toHaveBeenCalled();
         });
 
-        test('should start from the plans it is given, without loading again', () => {
-            const { loadPlans } = renderEmiComponent({ initialPlans: ready(emiPlansResponseMock.issuers) });
+        test('should start from the issuers it is given, without loading again', () => {
+            const { loadPlans } = renderEmiComponent({ initialIssuers: emiPlansResponseMock.issuers });
 
             expect(loadPlans).not.toHaveBeenCalled();
             expect(screen.getByLabelText('Provider')).toHaveTextContent(hdfc.issuerName);
         });
 
-        test('should keep the spinner when it is given unavailable plans, without loading again', () => {
-            const { loadPlans } = renderEmiComponent({ initialPlans: { status: 'unavailable' } });
+        test('should keep the spinner when it is given no issuers and the plans stay empty', async () => {
+            const loadPlans = jest.fn(() => Promise.resolve<EmiIssuer[]>([]));
+            const { onPlansDisplayed } = renderEmiComponent({ loadPlans, initialIssuers: [] });
 
-            expect(loadPlans).not.toHaveBeenCalled();
+            await waitFor(() => expect(loadPlans).toHaveBeenCalledTimes(1));
+
             expect(screen.getByTestId('spinner')).toBeInTheDocument();
+            expect(screen.queryByRole('form')).toBeNull();
+            expect(onPlansDisplayed).not.toHaveBeenCalled();
         });
     });
 });

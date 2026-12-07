@@ -110,5 +110,3 @@ export interface EMIConfiguration extends UIElementProps {
 export interface EmiPaymentMethodEntry extends Partial<RawPaymentMethod> {
     supportedPaymentMethods?: SupportedPaymentMethod[];
 }
-
-export type EmiPlansState = { status: 'ready'; issuers: EmiIssuer[] } | { status: 'unavailable' };
