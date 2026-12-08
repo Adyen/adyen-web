@@ -25,6 +25,10 @@ describe('IBAN Validations', () => {
             expect(isValidIBAN('NL86INGB0002445588')).toBe(true);
         });
 
+        test('should return true for a valid Burundi IBAN (27 characters)', () => {
+            expect(isValidIBAN('BI4210000100010000332045181')).toBe(true);
+        });
+
         test('should return true for a valid Saint-Lucia IBAN', () => {
             expect(isValidIBAN('LC55HEMM000100010012001200023015')).toBe(true);
         });

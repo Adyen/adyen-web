@@ -162,4 +162,28 @@ describe('validatePostalCode', () => {
     //     const result = validatePostalCode('12345AB', 'NL', validatorRules);
     //     expect(result).toBe(false);
     // });
+
+    // LV, MT, SK: patterns must accept every shape advertised in validate.formats.ts
+    it.each([
+        ['LV', '1050'],
+        ['LV', 'LV-1050'],
+        ['MT', 'VL11'],
+        ['MT', 'VLT11'],
+        ['MT', 'VL1117'],
+        ['MT', 'VLT1117'],
+        ['MT', 'VLT 1117'],
+        ['SK', '01001'],
+        ['SK', '010 01'],
+        ['SK', 'SK-01001']
+    ])('should return true for a valid %s postal code "%s"', (country, value) => {
+        expect(validatePostalCode(value, country, validatorRules)).toBe(true);
+    });
+
+    it.each([
+        ['LV', 'LV-10'],
+        ['MT', 'V1117'],
+        ['SK', '0100']
+    ])('should return false for an invalid %s postal code "%s"', (country, value) => {
+        expect(validatePostalCode(value, country, validatorRules)).toBe(false);
+    });
 });

@@ -354,9 +354,9 @@ const countries: Record<string, { length: number; structure: string; example: st
         example: 'BF2312345678901234567890123'
     },
     BI: {
-        length: 16,
-        structure: 'F12',
-        example: 'BI41123456789012'
+        length: 27,
+        structure: 'F23',
+        example: 'BI4210000100010000332045181'
     },
     BJ: {
         length: 28,
