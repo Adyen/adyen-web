@@ -55,6 +55,9 @@ export const URL_MAP = {
     iris: '/iframe.html?args=&globals=&id=components-issuerlist-iris--default&viewMode=story',
     /* Open invoice */
     riverty: '/iframe.html?globals=&args=&id=components-riverty--default&viewMode=story',
+    /* EMI */
+    emi: '/iframe.html?args=&globals=&id=components-emi--card-emi&viewMode=story',
+    emiWithCustomButton: '/iframe.html?args=&globals=&id=components-emi--card-emi-with-custom-button&viewMode=story',
     /* Redirect */
     ideal: '/iframe.html?globals=&id=components-redirect--ideal&viewMode=story',
     giftcard_with_card: '/iframe.html?args=&globals=&id=components-gift-cards--default&viewMode=story',
