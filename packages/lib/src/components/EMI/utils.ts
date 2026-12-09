@@ -21,6 +21,19 @@ export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?:
     };
 };
 
+export const isValidIssuer = (issuer: unknown): issuer is EmiIssuer => {
+    if (!issuer || typeof issuer !== 'object') return false;
+
+    const { issuerCode, availablePlanTypes, plans } = issuer as Partial<EmiIssuer>;
+    if (typeof issuerCode !== 'string' || !Array.isArray(availablePlanTypes)) return false;
+    if (!Array.isArray(plans) || !plans.length) return false;
+
+    return plans.every(plan => !!plan?.transactionAmounts && !!plan.processingAmounts);
+};
+
+export const areValidIssuers = (issuers: unknown): issuers is EmiIssuer[] =>
+    Array.isArray(issuers) && issuers.length > 0 && issuers.every(isValidIssuer);
+
 export const getPlanTags = (types: EmiPlanTypeKey[], i18n: Language): TagProps[] | undefined => {
     const tags = PLAN_TAGS.filter(({ type }) => types.includes(type)).map(({ translationKey, variant }) => ({
         label: i18n.get(translationKey),
