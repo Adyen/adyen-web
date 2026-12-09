@@ -253,7 +253,7 @@
     "becs.accountNumber": "Numero di conto",
     "becs.accountNumber.invalid": "Immettere un numero di account valido",
     "becs.shopperEmail.contextualText": "Questa e-mail può essere utilizzata dall'esercente per inviare la documentazione",
-    "becs.mandate": "Con l'inserimento dei dati del proprio conto bancario e facendo clic su Conferma, l'utente dichiara di essere autorizzato a operare sul conto indicato, nonché richiede e autorizza Adyen Australia Pty Ltd (ACN %{acn}) (ID utente %{userId}) a predisporre l'addebito dei fondi dal conto indicato in conformità con il Contratto di servizio per le richieste di addebito diretto.",
+    "becs.mandate": "Con l'inserimento dei dati del proprio conto bancario e facendo clic su Conferma, l'utente dichiara di essere autorizzato a operare sul conto indicato, nonché richiede e autorizza Adyen Australia Pty Ltd (ACN %{acn}) (ID utente %{userId}) a predisporre l'addebito dei fondi dal conto indicato in conformità con il %#Contratto di servizio per le richieste di addebito diretto%#.",
     "becs.confirm": "Conferma",
     "becs.success.iconAlt": "Addebito diretto Australia",
     "becs.success.title": "Operazione riuscita.",

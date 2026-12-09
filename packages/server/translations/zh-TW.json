@@ -253,7 +253,7 @@
     "becs.accountNumber": "帳戶號碼",
     "becs.accountNumber.invalid": "請輸入一組有效的帳號",
     "becs.shopperEmail.contextualText": "商家可能會透過這組電子郵件來將文件發送給您",
-    "becs.mandate": "提供您銀行帳戶的詳細資訊並點擊「確認」即表示您已同意自己有權可以就指定帳戶進行相應的操作，並請求且授權 Adyen Australia Pty Ltd（ACN %{acn}）（使用者 ID %{userId}）能夠依據《直接扣款請求服務協議》來安排自您指定帳戶扣款的相關事宜。",
+    "becs.mandate": "提供您銀行帳戶的詳細資訊並點擊「確認」即表示您已同意自己有權可以就指定帳戶進行相應的操作，並請求且授權 Adyen Australia Pty Ltd（ACN %{acn}）（使用者 ID %{userId}）能夠依據《%#直接扣款請求服務協議%#》來安排自您指定帳戶扣款的相關事宜。",
     "becs.confirm": "確認",
     "becs.success.iconAlt": "直接扣款（澳洲）",
     "becs.success.title": "成功！",

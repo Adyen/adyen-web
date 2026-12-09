@@ -253,7 +253,7 @@
     "becs.accountNumber": "Sąskaitos numeris",
     "becs.accountNumber.invalid": "Įveskite tinkamą sąskaitos numerį",
     "becs.shopperEmail.contextualText": "Prekybininkas gali naudoti šį el. pašto adresą, kad siųstų jums dokumentus",
-    "becs.mandate": "Pateikdami savo banko sąskaitos duomenis ir spustelėdami patvirtinimo mygtuką, patvirtinate, kad esate įgalioti disponuoti nurodyta sąskaita, ir prašote bei įgaliojate „Adyen Australia Pty Ltd“ (ACN %{acn}) (naudotojo identifikatorius %{userId}) organizuoti lėšų nurašymą iš savo nurodytos sąskaitos pagal Sutartį dėl tiesioginio debeto prašymo paslaugų.",
+    "becs.mandate": "Pateikdami savo banko sąskaitos duomenis ir spustelėdami patvirtinimo mygtuką, patvirtinate, kad esate įgalioti disponuoti nurodyta sąskaita, ir prašote bei įgaliojate „Adyen Australia Pty Ltd“ (ACN %{acn}) (naudotojo identifikatorius %{userId}) organizuoti lėšų nurašymą iš savo nurodytos sąskaitos pagal %#Sutartį dėl tiesioginio debeto prašymo paslaugų%#.",
     "becs.confirm": "Patvirtinkite",
     "becs.success.iconAlt": "Tiesioginis debetas Australijoje",
     "becs.success.title": "Pavyko!",

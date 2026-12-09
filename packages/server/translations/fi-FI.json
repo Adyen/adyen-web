@@ -253,7 +253,7 @@
     "becs.accountNumber": "Tilinumero",
     "becs.accountNumber.invalid": "Anna kelvollinen tilinumero",
     "becs.shopperEmail.contextualText": "Kauppias voi käyttää tätä sähköpostiosoitetta asiakirjojen lähettämiseen sinulle",
-    "becs.mandate": "Antamalla pankkitilisi tiedot ja klikkaamalla Vahvista hyväksyt, että sinulla on valtuudet toimia ilmoittamasi tilin puolesta, ja pyydät ja valtuutat Adyen Australia Pty Ltd:n (ACN %{acn}) (käyttäjätunnus %{userId}) järjestämään varojen veloituksen ilmoittamaltasi tililtä suoraveloituspyyntöpalvelusopimuksen mukaisesti.",
+    "becs.mandate": "Antamalla pankkitilisi tiedot ja klikkaamalla Vahvista hyväksyt, että sinulla on valtuudet toimia ilmoittamasi tilin puolesta, ja pyydät ja valtuutat Adyen Australia Pty Ltd:n (ACN %{acn}) (käyttäjätunnus %{userId}) järjestämään varojen veloituksen ilmoittamaltasi tililtä %#suoraveloituspyyntöpalvelusopimuksen%# mukaisesti.",
     "becs.confirm": "Vahvista",
     "becs.success.iconAlt": "Australian suoraveloitus",
     "becs.success.title": "Onnistui!",

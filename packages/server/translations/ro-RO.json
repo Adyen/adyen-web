@@ -253,7 +253,7 @@
     "becs.accountNumber": "Număr de cont",
     "becs.accountNumber.invalid": "Completați un număr de cont valabil",
     "becs.shopperEmail.contextualText": "Acest e-mail poate fi utilizat de comerciant pentru a vă trimite documentație",
-    "becs.mandate": "Prin furnizarea detaliilor contului bancar și apăsarea butonului de confirmare, sunteți de acord că aveți autoritatea de a acționa pentru contul desemnat, solicitați și autorizați Adyen Australia Pty Ltd (ACN %{acn}) (ID utilizator %{userId}) să dispună debitarea fondurilor din cont desemnat, în conformitate cu Acordul privind serviciile de solicitare a debitului direct.",
+    "becs.mandate": "Prin furnizarea detaliilor contului bancar și apăsarea butonului de confirmare, sunteți de acord că aveți autoritatea de a acționa pentru contul desemnat, solicitați și autorizați Adyen Australia Pty Ltd (ACN %{acn}) (ID utilizator %{userId}) să dispună debitarea fondurilor din cont desemnat, în conformitate cu %#Acordul privind serviciile de solicitare a debitului direct%#.",
     "becs.confirm": "Confirmați",
     "becs.success.iconAlt": "Debit direct Australia",
     "becs.success.title": "Ați reușit!",

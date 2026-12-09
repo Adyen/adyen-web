@@ -7,9 +7,10 @@ import Field from '../../internal/FormFields/Field';
 import InputEmail from '../../internal/FormFields/InputEmail';
 import InputText from '../../internal/FormFields/InputText';
 import FormInstruction from '../../internal/FormInstruction';
+import { LabelOnlyDisclaimerMessage } from '../../internal/DisclaimerMessage';
 import { getErrorMessage } from '../../../utils/getErrorMessage';
 import { becsFormatters, becsValidationRules } from './validate';
-import { BECS_MANDATE_ACN, BECS_MANDATE_USER_ID } from '../constants';
+import { BECS_MANDATE_ACN, BECS_MANDATE_USER_ID, BECS_SERVICE_AGREEMENT_URL } from '../constants';
 
 import type { ComponentMethodsRef } from '../../internal/UIElement/types';
 import type { PayButtonProps } from '../../internal/PayButton/PayButton';
@@ -134,7 +135,12 @@ export function BECSComponent({ data: defaultData, onChange, payButton, placehol
                 />
             </Field>
 
-            <p className={styles.mandate}>{i18n.get('becs.mandate', { values: { acn: BECS_MANDATE_ACN, userId: BECS_MANDATE_USER_ID } })}</p>
+            <p className={styles.mandate}>
+                <LabelOnlyDisclaimerMessage
+                    message={i18n.get('becs.mandate', { values: { acn: BECS_MANDATE_ACN, userId: BECS_MANDATE_USER_ID } })}
+                    urls={[BECS_SERVICE_AGREEMENT_URL]}
+                />
+            </p>
 
             {payButton({ status, label: i18n.get('becs.confirm') })}
         </div>

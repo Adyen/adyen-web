@@ -253,7 +253,7 @@
     "becs.accountNumber": "계좌 번호",
     "becs.accountNumber.invalid": "유효한 계좌 번호를 입력하세요.",
     "becs.shopperEmail.contextualText": "판매자가 이 이메일 주소로 관련 문서를 보낼 수 있습니다.",
-    "becs.mandate": "은행 계좌 정보를 입력하고 확인을 클릭함으로써 귀하는 지정된 계좌에 대한 조치를 취할 권한이 있으며, Adyen Australia Pty Ltd(ACN %{acn})(사용자 ID %{userId})가 자동 이체 요청 서비스 계약에 따라 지정된 계좌에서 자금을 인출하도록 요청하고 승인하는 데 동의하는 것입니다.",
+    "becs.mandate": "은행 계좌 정보를 입력하고 확인을 클릭함으로써 귀하는 지정된 계좌에 대한 조치를 취할 권한이 있으며, Adyen Australia Pty Ltd(ACN %{acn})(사용자 ID %{userId})가 %#자동 이체 요청 서비스 계약%#에 따라 지정된 계좌에서 자금을 인출하도록 요청하고 승인하는 데 동의하는 것입니다.",
     "becs.confirm": "확인",
     "becs.success.iconAlt": "호주 자동 이체",
     "becs.success.title": "완료!",

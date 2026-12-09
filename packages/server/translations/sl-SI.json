@@ -253,7 +253,7 @@
     "becs.accountNumber": "Številka računa",
     "becs.accountNumber.invalid": "Vnesite veljavno številko računa",
     "becs.shopperEmail.contextualText": "Ta e-poštni naslov lahko trgovec uporabi, da vam pošlje dokumentacijo",
-    "becs.mandate": "S posredovanjem podatkov o svojem bančnem računu in klikom potrditvenega gumba se strinjate, da ste pooblaščeni za ravnanje z navedenim računom, ter zahtevate in pooblaščate družbo Adyen Australia Pty Ltd (ACN %{acn}) (ID uporabnika %{userId}), da uredi bremenitev vašega navedenega računa v skladu s Pogodbo o storitvi za zahtevo za neposredno obremenitev.",
+    "becs.mandate": "S posredovanjem podatkov o svojem bančnem računu in klikom potrditvenega gumba se strinjate, da ste pooblaščeni za ravnanje z navedenim računom, ter zahtevate in pooblaščate družbo Adyen Australia Pty Ltd (ACN %{acn}) (ID uporabnika %{userId}), da uredi bremenitev vašega navedenega računa v skladu s %#Pogodbo o storitvi za zahtevo za neposredno obremenitev%#.",
     "becs.confirm": "Potrdite",
     "becs.success.iconAlt": "Neposredna obremenitev v Avstraliji",
     "becs.success.title": "Uspelo je!",

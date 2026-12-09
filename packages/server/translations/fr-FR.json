@@ -253,7 +253,7 @@
     "becs.accountNumber": "Numéro du compte",
     "becs.accountNumber.invalid": "Saisissez un numéro de compte valide",
     "becs.shopperEmail.contextualText": "Cet e-mail peut être utilisé par le marchand pour vous envoyer de la documentation",
-    "becs.mandate": "En renseignant vos coordonnées bancaires et en cliquant sur « Confirmer », vous déclarez être autorisé(e) à agir sur le compte désigné, et demandez et autorisez Adyen Australia Pty Ltd (ACN %{acn}) (ID d'utilisateur %{userId}) à prélever des fonds sur ce compte conformément à l'Accord de service de demande de prélèvement.",
+    "becs.mandate": "En renseignant vos coordonnées bancaires et en cliquant sur « Confirmer », vous déclarez être autorisé(e) à agir sur le compte désigné, et demandez et autorisez Adyen Australia Pty Ltd (ACN %{acn}) (ID d'utilisateur %{userId}) à prélever des fonds sur ce compte conformément à l'%#Accord de service de demande de prélèvement%#.",
     "becs.confirm": "Confirmer",
     "becs.success.iconAlt": "Prélèvement en Australie",
     "becs.success.title": "Opération réussie !",

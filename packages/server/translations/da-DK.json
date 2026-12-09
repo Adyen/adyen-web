@@ -253,7 +253,7 @@
     "becs.accountNumber": "Kontonummer",
     "becs.accountNumber.invalid": "Angiv et gyldigt kontonummer",
     "becs.shopperEmail.contextualText": "Denne e-mail kan bruges af sælgeren til at sende dig dokumentation",
-    "becs.mandate": "Ved at give os dine bankkontooplysninger og klikke på Bekræft accepterer du, at du er bemyndiget til at handle på den angivne konto, og anmoder og bemyndiger Adyen Australia Pty Ltd (ACN %{acn}) (bruger-id %{userId}) til at sørge for, at midler trækkes fra din angivne konto i overensstemmelse med aftalen om tjenesten til anmodning om direkte debitering.",
+    "becs.mandate": "Ved at give os dine bankkontooplysninger og klikke på Bekræft accepterer du, at du er bemyndiget til at handle på den angivne konto, og anmoder og bemyndiger Adyen Australia Pty Ltd (ACN %{acn}) (bruger-id %{userId}) til at sørge for, at midler trækkes fra din angivne konto i overensstemmelse med %#aftalen om tjenesten til anmodning om direkte debitering%#.",
     "becs.confirm": "Bekræft",
     "becs.success.iconAlt": "Direkte debitering i Australien",
     "becs.success.title": "Fuldført!",

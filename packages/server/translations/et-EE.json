@@ -253,7 +253,7 @@
     "becs.accountNumber": "Kontonumber",
     "becs.accountNumber.invalid": "Sisestage õige kontonumber",
     "becs.shopperEmail.contextualText": "Kaupmees võib seda e-posti aadressi kasutada teile dokumentatsiooni saatmiseks",
-    "becs.mandate": "Esitades oma pangakonto andmed ja klõpsates nupul „Kinnita“, nõustute, et teil on volitus määratud kontol tegutseda, ning taotlete ja annate Adyen Australia Pty Ltd-le (ACN %{acn}) (User ID %{userId}) loa korraldada raha debiteerimist teie määratud kontolt vastavalt otsekorralduse taotluse teenuselepingule.",
+    "becs.mandate": "Esitades oma pangakonto andmed ja klõpsates nupul „Kinnita“, nõustute, et teil on volitus määratud kontol tegutseda, ning taotlete ja annate Adyen Australia Pty Ltd-le (ACN %{acn}) (User ID %{userId}) loa korraldada raha debiteerimist teie määratud kontolt vastavalt %#otsekorralduse taotluse teenuselepingule%#.",
     "becs.confirm": "Kinnita",
     "becs.success.iconAlt": "Austraalia otsekorraldus",
     "becs.success.title": "Tehtud!",

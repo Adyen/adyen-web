@@ -253,7 +253,7 @@
     "becs.accountNumber": "Kontonummer",
     "becs.accountNumber.invalid": "Geben Sie eine gültige Kontonummer ein",
     "becs.shopperEmail.contextualText": "Diese E-Mail kann vom Händler verwendet werden, um Ihnen Unterlagen zuzusenden",
-    "becs.mandate": "Indem Sie Ihre Bankverbindung angeben und auf „Bestätigen“ klicken, bestätigen Sie, dass Sie berechtigt sind, über das angegebene Konto zu verfügen. Zugleich beauftragen und ermächtigen Sie Adyen Australia Pty Ltd (ACN %{acn}) (Benutzer-ID %{userId}), gemäß der Servicevereinbarung für Lastschriftaufträge Abbuchungen von diesem Konto zu veranlassen.",
+    "becs.mandate": "Indem Sie Ihre Bankverbindung angeben und auf „Bestätigen“ klicken, bestätigen Sie, dass Sie berechtigt sind, über das angegebene Konto zu verfügen. Zugleich beauftragen und ermächtigen Sie Adyen Australia Pty Ltd (ACN %{acn}) (Benutzer-ID %{userId}), gemäß der %#Servicevereinbarung für Lastschriftaufträge%# Abbuchungen von diesem Konto zu veranlassen.",
     "becs.confirm": "Bestätigen",
     "becs.success.iconAlt": "Australische Lastschrift",
     "becs.success.title": "Vorgang erfolgreich!",

@@ -1,3 +1,3 @@
-export { default } from './DisclaimerMessage';
+export { default, LabelOnlyDisclaimerMessage } from './DisclaimerMessage';
 export { formatDisclaimerMessage } from './utils';
 export type { DisclaimerMsgObject } from './DisclaimerMessage';

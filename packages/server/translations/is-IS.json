@@ -253,7 +253,7 @@
     "becs.accountNumber": "Reikningsnúmer",
     "becs.accountNumber.invalid": "Sláðu inn gilt reikningsnúmer",
     "becs.shopperEmail.contextualText": "Söluaðilinn kann að nota þetta netfang til að senda þér skjöl",
-    "becs.mandate": "Með því að gefa upp bankareikningsupplýsingar þínar og smella á staðfesta samþykkir þú að þú hafir heimild til að ráðstafa tilnefndum reikningi og biður Adyen Australia Pty Ltd (ACN %{acn}) (notandaauðkenni %{userId}) jafnframt um að sjá til þess að fjármunir verði skuldfærðir af tilnefndum reikningi þínum í samræmi við þjónustusamning um beingreiðslubeiðni.",
+    "becs.mandate": "Með því að gefa upp bankareikningsupplýsingar þínar og smella á staðfesta samþykkir þú að þú hafir heimild til að ráðstafa tilnefndum reikningi og biður Adyen Australia Pty Ltd (ACN %{acn}) (notandaauðkenni %{userId}) jafnframt um að sjá til þess að fjármunir verði skuldfærðir af tilnefndum reikningi þínum í samræmi við %#þjónustusamning um beingreiðslubeiðni%#.",
     "becs.confirm": "Staðfesta",
     "becs.success.iconAlt": "Beingreiðslur í Ástralíu",
     "becs.success.title": "Þetta tókst!",
