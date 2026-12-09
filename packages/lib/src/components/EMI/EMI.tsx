@@ -3,7 +3,7 @@ import UIElement from '../internal/UIElement';
 import CardElement from '../Card';
 import { EMIComponent } from './EMIComponent';
 import { TxVariants } from '../tx-variants';
-import { buildEmiPlanPayload, getEmiPlansError } from './utils';
+import { areValidIssuers, buildEmiPlanPayload, getEmiPlansError } from './utils';
 import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
@@ -112,11 +112,9 @@ class EMI extends UIElement<EMIConfiguration> {
     };
 
     private async requestPlans(): Promise<EmiIssuer[]> {
-        if (!this.core.session && Array.isArray(this.props.issuers) && this.props.issuers.length) {
-            return this.resolvePlans(this.props.issuers);
-        }
-
         if (!this.core.session) {
+            if (areValidIssuers(this.props.issuers)) return this.props.issuers;
+
             console.warn(EMI_MISSING_PLANS_MESSAGE);
             this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
             this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
@@ -137,7 +135,7 @@ class EMI extends UIElement<EMIConfiguration> {
     }
 
     private resolvePlans(issuers: EmiIssuer[]): EmiIssuer[] {
-        if (issuers.length) return issuers;
+        if (areValidIssuers(issuers)) return issuers;
         this.trackNoPlans();
         console.warn(EMI_NO_INSTALLMENT_PLANS_MESSAGE);
         this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));

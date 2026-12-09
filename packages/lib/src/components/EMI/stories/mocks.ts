@@ -1,4 +1,4 @@
-import type { EmiIssuer, EmiPaymentMethodEntry, EmiPlansResponse, EmiProcessingAmounts } from '../types';
+import type { EmiPaymentMethodEntry, EmiPlansResponse, EmiProcessingAmounts } from '../types';
 
 export const EMI_FIXTURE_CHECKOUT_AMOUNT = { value: 15499900, currency: 'INR' };
 
@@ -105,72 +105,8 @@ export const emiPlansResponseMock: EmiPlansResponse = {
                     processingAmounts: percentageProcessingAmounts
                 }
             ]
-        },
-        {
-            issuerName: 'Axis Bank',
-            issuerCode: 'AXIS',
-            fundingSource: 'credit',
-            availablePlanTypes: ['standard'],
-            plans: [
-                {
-                    type: 'standard',
-                    tenureMonths: 3,
-                    interestRateBps: 1550,
-                    planId: '2-0',
-                    transactionAmounts: {
-                        authorizationAmount: { value: 15499900, currency: 'INR' },
-                        monthlyPayableAmount: { value: 5410233, currency: 'INR' },
-                        totalPayableAmount: { value: 16230700, currency: 'INR' },
-                        totalInterestAmount: { value: 730800, currency: 'INR' }
-                    },
-                    processingAmounts,
-                    offers: []
-                }
-            ]
-        },
-        {
-            issuerName: 'Kotak Mahindra Bank',
-            issuerCode: 'KOTAK',
-            fundingSource: 'credit',
-            availablePlanTypes: ['standard'],
-            plans: [
-                {
-                    type: 'standard',
-                    tenureMonths: 12,
-                    interestRateBps: 1200,
-                    planId: '3-0',
-                    transactionAmounts: {
-                        authorizationAmount: { value: 15499900, currency: 'INR' },
-                        monthlyPayableAmount: { value: 1450000, currency: 'INR' },
-                        totalPayableAmount: { value: 17400000, currency: 'INR' },
-                        totalInterestAmount: { value: 1900100, currency: 'INR' }
-                    },
-                    processingAmounts
-                }
-            ]
         }
     ]
 };
 
 export const emiPlansEmptyResponseMock: EmiPlansResponse = { issuers: [] };
-
-export const emiDebitIssuerMock: EmiIssuer = {
-    issuerName: 'Axis Bank',
-    issuerCode: 'AXIS',
-    fundingSource: 'debit',
-    availablePlanTypes: ['standard'],
-    plans: [
-        {
-            type: 'standard',
-            tenureMonths: 3,
-            interestRateBps: 1550,
-            transactionAmounts: {
-                authorizationAmount: { value: 15499900, currency: 'INR' },
-                monthlyPayableAmount: { value: 5410233, currency: 'INR' },
-                totalPayableAmount: { value: 16230700, currency: 'INR' },
-                totalInterestAmount: { value: 730800, currency: 'INR' }
-            },
-            processingAmounts
-        }
-    ]
-};

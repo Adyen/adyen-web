@@ -11,10 +11,10 @@ import type { PaymentAmount } from '../../../../types/global-types';
 const core = setupCoreMock();
 const i18n = core.modules.i18n;
 
-const [hdfc, icici, axis] = emiPlansResponseMock.issuers;
+const [hdfc, icici] = emiPlansResponseMock.issuers;
 const noCostPlanWithDiscount = hdfc.plans[0];
 const lowCostPlanWithDiscount = icici.plans[0];
-const standardPlanWithInterest = axis.plans[0];
+const standardPlanWithInterest = hdfc.plans[1];
 
 const requireAmount = (amount: PaymentAmount | undefined, field: string, plan: EmiPlan): PaymentAmount => {
     if (!amount) throw new Error(`The ${plan.type} fixture carries no ${field}`);

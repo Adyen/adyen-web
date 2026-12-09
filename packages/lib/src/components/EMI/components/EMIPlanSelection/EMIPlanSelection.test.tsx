@@ -11,7 +11,14 @@ import type { EmiIssuer, EmiSelection } from '../../types';
 const core = setupCoreMock();
 const i18n = core.modules.i18n;
 
-const [hdfc, icici, , kotak] = emiPlansResponseMock.issuers;
+const [hdfc, icici] = emiPlansResponseMock.issuers;
+
+const issuerWithStandardPlansOnly: EmiIssuer = {
+    ...hdfc,
+    availablePlanTypes: ['standard'],
+    bestOffer: undefined,
+    plans: [hdfc.plans[1]]
+};
 
 const issuerWithSimilarPlans: EmiIssuer = {
     ...hdfc,
@@ -142,7 +149,7 @@ describe('EMIPlanSelection', () => {
     test('should identify a provider by the issuer and funding source the payment is made for', () => {
         renderPlanSelection(emiPlansResponseMock.issuers);
 
-        expect(getProviderOptionValues()).toEqual(['issuer:HDFC:credit', 'issuer:ICICI:credit', 'issuer:AXIS:credit', 'issuer:KOTAK:credit']);
+        expect(getProviderOptionValues()).toEqual(['issuer:HDFC:credit', 'issuer:ICICI:credit']);
     });
 
     test('should identify a plan by the provider, type and tenure the payment is made for', () => {
@@ -224,10 +231,10 @@ describe('EMIPlanSelection', () => {
         });
 
         test('should leave a provider offering only standard plans untagged', () => {
-            renderPlanSelection([kotak]);
+            renderPlanSelection([issuerWithStandardPlansOnly]);
 
             expect(within(getProviderSelect()).queryByText(TAG_LABEL)).not.toBeInTheDocument();
-            expect(within(getProviderOption(kotak.issuerName)).queryByText(TAG_LABEL)).not.toBeInTheDocument();
+            expect(within(getProviderOption(issuerWithStandardPlansOnly.issuerName)).queryByText(TAG_LABEL)).not.toBeInTheDocument();
         });
 
         test('should offer the largest discount of the provider as supporting text, whichever plan is selected', () => {
@@ -243,9 +250,9 @@ describe('EMIPlanSelection', () => {
         });
 
         test('should offer no supporting text for a provider without a discount', () => {
-            renderPlanSelection([kotak]);
+            renderPlanSelection([issuerWithStandardPlansOnly]);
 
-            expect(getProviderOption(kotak.issuerName)).not.toHaveTextContent('discount available');
+            expect(getProviderOption(issuerWithStandardPlansOnly.issuerName)).not.toHaveTextContent('discount available');
         });
     });
 });
