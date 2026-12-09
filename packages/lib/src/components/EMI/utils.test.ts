@@ -2,20 +2,27 @@ import AdyenCheckoutError, { NETWORK_ERROR } from '../../core/Errors/AdyenChecko
 import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { TagVariant } from '../internal/Tag/types';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
-import { buildEmiPlanPayload, formatInterestRate, getEmiPlansError, getPlanLabel, getPlanTags, getSelectionAnnouncement } from './utils';
+import {
+    buildEmiPlanPayload,
+    formatInterestRate,
+    getEmiPlansError,
+    getPlanLabel,
+    getPlanTags,
+    getSelectionAnnouncement,
+    isValidIssuer,
+    areValidIssuers
+} from './utils';
 import { EMI_PLANS_ERROR_PREFIX } from './constants';
-import { emiDebitIssuerMock, emiPlansResponseMock } from './stories/mocks';
+import { emiPlansResponseMock } from './stories/mocks';
 import type { EmiIssuer, EmiPlan, EmiPlanPayload } from './types';
 
 const buildPlanPayload = (issuer: EmiIssuer, plan: EmiPlan) => buildEmiPlanPayload(issuer, plan) as EmiPlanPayload;
 
 describe('buildEmiPlanPayload', () => {
-    const [hdfc, icici, axis, kotak] = emiPlansResponseMock.issuers;
+    const [hdfc, icici] = emiPlansResponseMock.issuers;
 
     const [hdfcNoCost, hdfcStandard] = hdfc.plans;
     const [iciciLowCost, iciciStandard] = icici.plans;
-    const [axisWithEmptyOffers] = axis.plans;
-    const [kotakWithoutOffers] = kotak.plans;
 
     test('should build the payment request object of the selected plan', () => {
         expect(buildPlanPayload(hdfc, hdfcNoCost)).toEqual({
@@ -36,7 +43,7 @@ describe('buildEmiPlanPayload', () => {
 
     test('should echo the funding source of the issuer as the response spells it', () => {
         expect(buildPlanPayload(hdfc, hdfcNoCost).fundingSource).toBe(hdfc.fundingSource);
-        expect(buildPlanPayload(emiDebitIssuerMock, emiDebitIssuerMock.plans[0]).fundingSource).toBe('debit');
+        expect(buildPlanPayload({ ...hdfc, fundingSource: 'debit' }, hdfcNoCost).fundingSource).toBe('debit');
     });
 
     test('should send the issuer code, not the name the provider row displays', () => {
@@ -70,15 +77,15 @@ describe('buildEmiPlanPayload', () => {
     });
 
     test('should omit the offer ids, rather than send an empty list, for a plan with an empty offers array', () => {
-        const payload = buildPlanPayload(axis, axisWithEmptyOffers);
+        const payload = buildPlanPayload(hdfc, { ...hdfcStandard, offers: [] });
 
-        expect(axisWithEmptyOffers.offers).toEqual([]);
         expect(payload).not.toHaveProperty('appliedOfferIds');
         expect(JSON.stringify(payload)).not.toContain('appliedOfferIds');
     });
 
     test('should omit the offer ids for a plan carrying no offers field at all', () => {
-        expect(buildPlanPayload(kotak, kotakWithoutOffers)).not.toHaveProperty('appliedOfferIds');
+        expect(hdfcStandard).not.toHaveProperty('offers');
+        expect(buildPlanPayload(hdfc, hdfcStandard)).not.toHaveProperty('appliedOfferIds');
     });
 
     test('should send only the plans token and the plan id when a token is given', () => {
@@ -90,10 +97,9 @@ describe('buildEmiPlanPayload', () => {
     });
 
     test('should never send a token without a plan id', () => {
-        const [planWithoutId] = emiDebitIssuerMock.plans;
+        const planWithoutId: EmiPlan = { ...hdfcStandard, planId: undefined };
 
-        expect(planWithoutId.planId).toBeUndefined();
-        expect(buildEmiPlanPayload(emiDebitIssuerMock, planWithoutId, 'test-emi-token')).not.toHaveProperty('token');
+        expect(buildEmiPlanPayload(hdfc, planWithoutId, 'test-emi-token')).not.toHaveProperty('token');
     });
 
     test('should carry nothing beyond the fields the payment request defines', () => {
@@ -212,6 +218,44 @@ describe('getEmiPlansError', () => {
         test('should name only the endpoint when there is no error at all', () => {
             expect(getEmiPlansError(undefined).message).toBe(EMI_PLANS_ERROR_PREFIX);
         });
+    });
+});
+
+describe('isValidIssuer', () => {
+    const [issuer] = emiPlansResponseMock.issuers;
+    const [plan] = issuer.plans;
+
+    test('should accept an issuer of the /emi/plans response', () => {
+        expect(isValidIssuer(issuer)).toBe(true);
+    });
+
+    test.each<[string, unknown]>([
+        ['null', null],
+        ['a string', 'HDFC'],
+        ['an empty object', {}],
+        ['an issuer without issuerCode', { ...issuer, issuerCode: undefined }],
+        ['an issuer without availablePlanTypes', { ...issuer, availablePlanTypes: undefined }],
+        ['an issuer without plans', { ...issuer, plans: [] }],
+        ['a plan without transactionAmounts', { ...issuer, plans: [{ ...plan, transactionAmounts: undefined }] }],
+        ['a plan without processingAmounts', { ...issuer, plans: [{ ...plan, processingAmounts: undefined }] }]
+    ])('should reject %s', (_case, candidate) => {
+        expect(isValidIssuer(candidate)).toBe(false);
+    });
+});
+
+describe('areValidIssuers', () => {
+    const [hdfc, icici] = emiPlansResponseMock.issuers;
+
+    test('should accept a list of valid issuers', () => {
+        expect(areValidIssuers([hdfc, icici])).toBe(true);
+    });
+
+    test.each<[string, unknown]>([
+        ['an empty list', []],
+        ['a list with one malformed issuer', [hdfc, { ...icici, plans: [] }]],
+        ['something that is not a list', { issuers: [hdfc] }]
+    ])('should reject %s', (_case, candidate) => {
+        expect(areValidIssuers(candidate)).toBe(false);
     });
 });
 

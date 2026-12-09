@@ -350,6 +350,18 @@ describe('EMI', () => {
 
             warn.mockRestore();
         });
+
+        test('should treat a response with any malformed issuer as no plans', async () => {
+            mockedGetEmiPlans.mockResolvedValue({ ...sessionPlansResponse, issuers: [{ ...hdfc, plans: [] }, icici] });
+            const onError = jest.fn();
+            const { emi } = createEmi({ onError });
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: ERROR, message: EMI_NO_INSTALLMENT_PLANS_MESSAGE });
+            expect(screen.getByTestId('spinner')).toBeInTheDocument();
+        });
     });
 
     describe('advanced flow', () => {
@@ -430,6 +442,16 @@ describe('EMI', () => {
             expect(sendAnalytics).toHaveBeenCalledWith(
                 expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
             );
+        });
+
+        test('should treat issuers with any malformed issuer as missing plans', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError, issuers: [hdfc, {} as EmiIssuer] });
+
+            render(emi.render());
+
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
         });
 
         test.each<[string, Partial<EMIConfiguration>]>([
