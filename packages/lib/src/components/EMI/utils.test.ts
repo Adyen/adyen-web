@@ -155,6 +155,12 @@ describe('getEmiPlansError', () => {
     });
 
     describe('message', () => {
+        test('should not print undefined when the backend answer has a status but no title', () => {
+            const error = new AdyenCheckoutError(NETWORK_ERROR, 'Service is not available', { cause: { status: 500 } });
+
+            expect(getEmiPlansError(error).message).toBe(`${EMI_PLANS_ERROR_PREFIX} (500)`);
+        });
+
         test('should name the endpoint and forward the status and title of the backend answer', () => {
             const error = apiError({
                 type: 'https://docs.adyen.com/errors/internal',
