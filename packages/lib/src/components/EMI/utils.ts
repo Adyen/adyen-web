@@ -31,8 +31,7 @@ export const isValidIssuer = (issuer: unknown): issuer is EmiIssuer => {
     return plans.every(plan => !!plan?.transactionAmounts && !!plan.processingAmounts);
 };
 
-export const areValidIssuers = (issuers: unknown): issuers is EmiIssuer[] =>
-    Array.isArray(issuers) && issuers.length > 0 && issuers.every(isValidIssuer);
+export const areValidIssuers = (issuers: unknown): issuers is EmiIssuer[] => Array.isArray(issuers) && issuers.every(isValidIssuer);
 
 export const getPlanTags = (types: EmiPlanTypeKey[], i18n: Language): TagProps[] | undefined => {
     const tags = PLAN_TAGS.filter(({ type }) => types.includes(type)).map(({ translationKey, variant }) => ({

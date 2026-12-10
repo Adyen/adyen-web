@@ -402,49 +402,36 @@ describe('EMI', () => {
             expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
         });
 
-        test('should send one implementation error event when no plans are passed', async () => {
-            const emi = createAdvancedEmi();
+        test('should send no error or no-plans event when no plans are passed', async () => {
+            const onError = jest.fn();
+            const emi = createAdvancedEmi({ onError });
             const sendAnalytics = sendAnalyticsOf(emi);
 
             render(emi.render());
 
-            await waitFor(() => expect(errorEvents(sendAnalytics)).toHaveLength(1));
-            expect(sendAnalytics).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    component: TxVariants.emi,
-                    errorType: ErrorEventType.implementation,
-                    code: ErrorEventCode.EMI_MISSING_PLANS,
-                    message: EMI_MISSING_PLANS_MESSAGE
-                })
-            );
+            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+            expect(errorEvents(sendAnalytics)).toHaveLength(0);
+            expect(validationErrorEvents(sendAnalytics)).toHaveLength(0);
         });
 
         test('should treat issuers that are not an array as missing plans', async () => {
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError, issuers: emiPlansResponseMock as unknown as EmiIssuer[] });
-            const sendAnalytics = sendAnalyticsOf(emi);
 
             render(emi.render());
 
             await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
             expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
-            expect(sendAnalytics).toHaveBeenCalledWith(
-                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
-            );
         });
 
         test('should treat issuers that have a length but are not an array as missing plans', async () => {
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError, issuers: 'HDFC' as unknown as EmiIssuer[] });
-            const sendAnalytics = sendAnalyticsOf(emi);
 
             render(emi.render());
 
             await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
             expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
-            expect(sendAnalytics).toHaveBeenCalledWith(
-                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
-            );
         });
 
         test('should treat issuers with any malformed issuer as missing plans', async () => {
@@ -459,7 +446,6 @@ describe('EMI', () => {
 
         test.each<[string, Partial<EMIConfiguration>]>([
             ['no issuers are passed', {}],
-            ['an empty issuers list is passed', { issuers: [] }],
             ['issuers that are not an array are passed', { issuers: 'HDFC' as unknown as EmiIssuer[] }]
         ])('should warn once in the console when %s', async (_case, props) => {
             const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -475,7 +461,8 @@ describe('EMI', () => {
             warn.mockRestore();
         });
 
-        test('should treat an empty issuers list as missing plans, with no no-plans info event', async () => {
+        test('should treat an empty issuers list as no plans to offer, as in the sessions flow', async () => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError, issuers: [] });
             const sendAnalytics = sendAnalyticsOf(emi);
@@ -483,11 +470,20 @@ describe('EMI', () => {
             render(emi.render());
 
             await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
-            expect(onError.mock.calls[0][0]).toMatchObject({ name: IMPLEMENTATION_ERROR, message: EMI_MISSING_PLANS_MESSAGE });
-            expect(errorEvents(sendAnalytics)).toEqual([
-                expect.objectContaining({ errorType: ErrorEventType.implementation, code: ErrorEventCode.EMI_MISSING_PLANS })
+            expect(onError.mock.calls[0][0]).toMatchObject({ name: ERROR, message: EMI_NO_INSTALLMENT_PLANS_MESSAGE });
+            expect(validationErrorEvents(sendAnalytics)).toEqual([
+                expect.objectContaining({
+                    component: TxVariants.emi,
+                    type: InfoEventType.validationError,
+                    validationErrorCode: EMI_NO_INSTALLMENT_PLANS,
+                    validationErrorMessage: EMI_NO_INSTALLMENT_PLANS_MESSAGE
+                })
             ]);
-            expect(eventsOfType(sendAnalytics, InfoEventType.validationError)).toHaveLength(0);
+            expect(errorEvents(sendAnalytics)).toHaveLength(0);
+            expect(warn).toHaveBeenCalledTimes(1);
+            expect(warn).toHaveBeenCalledWith(EMI_NO_INSTALLMENT_PLANS_MESSAGE);
+
+            warn.mockRestore();
         });
 
         test('should send no error event when plans are passed', async () => {
