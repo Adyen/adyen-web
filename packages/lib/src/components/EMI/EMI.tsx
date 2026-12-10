@@ -8,6 +8,7 @@ import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import type { ICore } from '../../core/types';
+import type { CheckoutSessionEmiPlansResponse } from '../../core/CheckoutSession/types';
 import type { UIElementStatus } from '../internal/UIElement/types';
 import { EMIConfiguration, EMISupportedPaymentMethod } from './types';
 import type {
@@ -121,10 +122,9 @@ class EMI extends UIElement<EMIConfiguration> {
             return [];
         }
 
+        let response: CheckoutSessionEmiPlansResponse;
         try {
-            const response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
-            this.emiToken = response.emiToken;
-            return this.resolvePlans(response.issuers);
+            response = await this.core.session.fetchEmiPlans(EMI_PLANS_TIMEOUT_MS);
         } catch (error) {
             const { code, message } = getEmiPlansError(error);
             this.trackError(code, message);
@@ -132,10 +132,13 @@ class EMI extends UIElement<EMIConfiguration> {
             this.handleError(new AdyenCheckoutError(NETWORK_ERROR, message));
             return [];
         }
+
+        this.emiToken = response.emiToken;
+        return this.resolvePlans(response.issuers);
     }
 
     private resolvePlans(issuers: EmiIssuer[]): EmiIssuer[] {
-        if (areValidIssuers(issuers)) return issuers;
+        if (issuers.length) return issuers;
         this.trackNoPlans();
         console.warn(EMI_NO_INSTALLMENT_PLANS_MESSAGE);
         this.handleError(new AdyenCheckoutError(ERROR, EMI_NO_INSTALLMENT_PLANS_MESSAGE));

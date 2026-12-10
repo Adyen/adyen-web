@@ -339,13 +339,16 @@ arrived it starts from them without a spinner, and after a failure it neither re
 With sessions, the request posts `{ "sessionData": "..." }`, with the client key as a query parameter, to
 `v1/sessions/{id}/emi/plans` on checkoutShopper, and stores the `sessionData` the response returns. It times
 out after 10 seconds rather than the 60-second default, because the shopper is watching a spinner while it
-runs. In the advanced flow nothing is requested: the plans come from the `issuers` prop, and a missing or empty
-prop, or one that is not an array, logs a `console.warn`, calls `onError` with an `IMPLEMENTATION_ERROR` carrying
-the same message, keeps the spinner, and sends an implementation error event with code 629. The warning reaches
-a merchant who has not implemented `onError`, who would otherwise see only the spinner while building the
-integration. An empty list is treated as a configuration error rather than as
-no plans, because the merchant can check the `/emi/plans` response before rendering the component, so 949
-counts only the sessions responses that came back empty.
+runs. The sessions response is the backend contract and is not validated: the SDK only tells an empty `issuers`
+list, which means no plans, from a list with issuers.
+
+In the advanced flow nothing is requested: the plans come from the `issuers` prop. That prop is merchant input,
+so it is validated: a missing or empty prop, one that is not an array, or one with any malformed issuer logs a
+`console.warn`, calls `onError` with an `IMPLEMENTATION_ERROR` carrying the same message, keeps the spinner, and
+sends an implementation error event with code 629. The warning reaches a merchant who has not implemented `onError`, who would otherwise
+see only the spinner while building the integration. An empty list is treated as a configuration error rather
+than as no plans, because the merchant can check the `/emi/plans` response before rendering the component, so
+949 counts only the sessions responses that came back empty.
 
 ### Why not in `isAvailable()`
 
@@ -358,12 +361,12 @@ with code 631, typed `ApiError`, and rejects with an `ERROR` carrying the same m
 
 ### Outcomes
 
-| Outcome                                           | Screen                               | Analytics                                    | `onError`                                                  |
-| ------------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- |
-| At least one issuer                               | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
-| Sessions: an empty `issuers` list                 | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
-| Advanced flow: `issuers` missing or empty         | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`, and a `console.warn`               |
-| Any failure of the request, including the timeout | The spinner stays                    | Error event, `ApiError`, code 630            | `NETWORK_ERROR`, the event message                         |
+| Outcome                                              | Screen                               | Analytics                                    | `onError`                                                  |
+| ---------------------------------------------------- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- |
+| At least one issuer                                  | The plan selection and the card form | `selected` and `displayed` events, unchanged | Not called                                                 |
+| Sessions: an empty `issuers` list                    | The spinner stays                    | Info event `validationError`, code 949       | `ERROR`, `EMI: /emi/plans: No installment plans available` |
+| Advanced flow: `issuers` missing, empty or malformed | The spinner stays                    | Error event, implementation, code 629        | `IMPLEMENTATION_ERROR`, and a `console.warn`               |
+| Any failure of the request, including the timeout    | The spinner stays                    | Error event, `ApiError`, code 630            | `NETWORK_ERROR`, the event message                         |
 
 The 630 event is typed `ApiError` whatever the request failed with, a timeout or a network failure included, the
 same type `UIElement.handleError` gives the error events of other failed API calls. The kind of failure is told
@@ -376,12 +379,13 @@ merchant logs matches the analytics event one to one, whatever the request faile
 The error event's `message` always names the lookup, `EMI: /emi/plans`, followed by what is known about the
 failure. The session id is left out of it, so that events group by message:
 
-| Failure                        | Message                                             |
-| ------------------------------ | --------------------------------------------------- |
-| A backend answer               | `EMI: /emi/plans (500): An internal error happened` |
-| The 10-second timeout          | `EMI: /emi/plans: signal timed out`                 |
-| A network or CORS failure      | `EMI: /emi/plans: Failed to fetch`                  |
-| An error page that is not JSON | `EMI: /emi/plans: Unexpected token '<', ...`        |
+| Failure                           | Message                                             |
+| --------------------------------- | --------------------------------------------------- |
+| A backend answer                  | `EMI: /emi/plans (500): An internal error happened` |
+| A backend answer with status only | `EMI: /emi/plans (500)`                             |
+| The 10-second timeout             | `EMI: /emi/plans: signal timed out`                 |
+| A network or CORS failure         | `EMI: /emi/plans: Failed to fetch`                  |
+| An error page that is not JSON    | `EMI: /emi/plans: Unexpected token '<', ...`        |
 
 The status and `title` come from the backend answer. The status tells a backend failure (5xx) from a rejected
 request (4xx) within code 630. An error page that is not JSON carries no readable status, because `http` does

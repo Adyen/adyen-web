@@ -8,7 +8,6 @@ import type { EMIConfiguration } from './types';
 
 type EMIStory = StoryConfiguration<EMIConfiguration>;
 
-// TODO: revert to the default Storybook amount after the backend test
 const EMI_STORY_AMOUNT = 15499900;
 
 const meta: MetaConfiguration<EMIConfiguration> = {

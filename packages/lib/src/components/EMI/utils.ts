@@ -77,7 +77,7 @@ const getEmiPlansErrorCause = (error: unknown): EmiPlansErrorCause => {
 
 export const getEmiPlansError = (error: unknown): { code: ErrorEventCode; message: string } => {
     const { status, title, message } = getEmiPlansErrorCause(error);
-    const detail = status ? ` (${status}): ${title}` : message && `: ${message}`;
+    const detail = status ? ` (${status})${title ? `: ${title}` : ''}` : message && `: ${message}`;
 
     return {
         code: ErrorEventCode.EMI_PLANS_FETCH_FAILED,
