@@ -351,16 +351,19 @@ describe('EMI', () => {
             warn.mockRestore();
         });
 
-        test('should treat a response with any malformed issuer as no plans', async () => {
-            mockedGetEmiPlans.mockResolvedValue({ ...sessionPlansResponse, issuers: [{ ...hdfc, plans: [] }, icici] });
-            const onError = jest.fn();
-            const { emi } = createEmi({ onError });
+        test('should call onError once and send no failed fetch event when the merchant onError throws', async () => {
+            mockedGetEmiPlans.mockResolvedValue(sessionEmptyPlansResponse);
+            const merchantError = new AdyenCheckoutError(ERROR, 'Merchant callback failed');
+            const onError = jest.fn(() => {
+                throw merchantError;
+            });
+            const { emi, sendAnalytics } = createEmi({ onError });
 
-            render(emi.render());
+            await expect(emi['requestPlans']()).rejects.toBe(merchantError);
 
-            await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
-            expect(onError.mock.calls[0][0]).toMatchObject({ name: ERROR, message: EMI_NO_INSTALLMENT_PLANS_MESSAGE });
-            expect(screen.getByTestId('spinner')).toBeInTheDocument();
+            expect(onError).toHaveBeenCalledTimes(1);
+            expect(errorEvents(sendAnalytics)).toHaveLength(0);
+            expect(validationErrorEvents(sendAnalytics)).toHaveLength(1);
         });
     });
 
