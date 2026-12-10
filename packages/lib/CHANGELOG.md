@@ -1,5 +1,13 @@
 # @adyen/adyen-web
 
+## 6.50.1
+
+### Patch Changes
+
+- Improved: Updating stylelint package (17.16.0 to 18.0.0). This also meant stylelint-config-standard-scss needed updating. Fieldset.scss update to fix new linting issues. ([#4366](https://github.com/Adyen/adyen-web/pull/4366))
+
+- Improved: The BECS Direct Debit (AU) mandate text links the Direct Debit Request Service Agreement to the agreement document. ([#4369](https://github.com/Adyen/adyen-web/pull/4369))
+
 ## 6.50.0
 
 ### Minor Changes
