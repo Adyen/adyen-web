@@ -256,8 +256,11 @@ describe('areValidIssuers', () => {
         expect(areValidIssuers([hdfc, icici])).toBe(true);
     });
 
+    test('should accept an empty list, which is left to the no-plans handling', () => {
+        expect(areValidIssuers([])).toBe(true);
+    });
+
     test.each<[string, unknown]>([
-        ['an empty list', []],
         ['a list with one malformed issuer', [hdfc, { ...icici, plans: [] }]],
         ['something that is not a list', { issuers: [hdfc] }]
     ])('should reject %s', (_case, candidate) => {

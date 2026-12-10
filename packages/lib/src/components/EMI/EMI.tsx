@@ -96,10 +96,10 @@ class EMI extends UIElement<EMIConfiguration> {
         return Promise.reject(new AdyenCheckoutError(ERROR, EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE));
     }
 
-    private trackError(code: ErrorEventCode, message: string, errorType = ErrorEventType.apiError): void {
+    private trackError(code: ErrorEventCode, message: string): void {
         const event = new AnalyticsErrorEvent({
             component: this.type,
-            errorType,
+            errorType: ErrorEventType.apiError,
             code,
             message
         });
@@ -114,10 +114,9 @@ class EMI extends UIElement<EMIConfiguration> {
 
     private async requestPlans(): Promise<EmiIssuer[]> {
         if (!this.core.session) {
-            if (areValidIssuers(this.props.issuers)) return this.props.issuers;
+            if (areValidIssuers(this.props.issuers)) return this.resolvePlans(this.props.issuers);
 
             console.warn(EMI_MISSING_PLANS_MESSAGE);
-            this.trackError(ErrorEventCode.EMI_MISSING_PLANS, EMI_MISSING_PLANS_MESSAGE, ErrorEventType.implementation);
             this.handleError(new AdyenCheckoutError(IMPLEMENTATION_ERROR, EMI_MISSING_PLANS_MESSAGE));
             return [];
         }

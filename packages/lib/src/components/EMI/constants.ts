@@ -23,7 +23,7 @@ export const EMI_NO_INSTALLMENT_PLANS_MESSAGE = `${EMI_PLANS_ERROR_PREFIX}: No i
 export const EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE = 'EMI: No valid supported payment methods available';
 
 export const EMI_MISSING_PLANS_MESSAGE =
-    'EMI: The issuers property is required when not using sessions and must be a non-empty issuers array of the /emi/plans response';
+    'EMI: The issuers property is required when not using sessions and must be the issuers array of the /emi/plans response';
 
 export const EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE =
     'EMI: The issuers property is not supported with sessions and will be ignored, the plans are fetched from the session';
