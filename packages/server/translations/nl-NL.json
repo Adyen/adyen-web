@@ -253,7 +253,7 @@
     "becs.accountNumber": "Rekeningnummer",
     "becs.accountNumber.invalid": "Voer een geldig rekeningnummer in",
     "becs.shopperEmail.contextualText": "Dit e-mailadres kan door de winkelier worden gebruikt om u documentatie toe te sturen.",
-    "becs.mandate": "Door uw bankrekeninggegevens te verstrekken en op bevestigen te klikken, gaat u ermee akkoord dat u bevoegd bent om over de aangewezen rekening te beschikken, en verzoekt en machtigt u Adyen Australia Pty Ltd (ACN %{acn}) (gebruikers-ID %{userId}) om bedragen van uw aangewezen rekening af te schrijven overeenkomstig de serviceovereenkomst voor verzoeken tot automatische incasso.",
+    "becs.mandate": "Door uw bankrekeninggegevens te verstrekken en op bevestigen te klikken, gaat u ermee akkoord dat u bevoegd bent om over de aangewezen rekening te beschikken, en verzoekt en machtigt u Adyen Australia Pty Ltd (ACN %{acn}) (gebruikers-ID %{userId}) om bedragen van uw aangewezen rekening af te schrijven overeenkomstig de %#serviceovereenkomst voor verzoeken tot automatische incasso%#.",
     "becs.confirm": "Bevestigen",
     "becs.success.iconAlt": "Automatische incasso Australië",
     "becs.success.title": "Gelukt!",

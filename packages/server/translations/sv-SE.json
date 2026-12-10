@@ -253,7 +253,7 @@
     "becs.accountNumber": "Kontonummer",
     "becs.accountNumber.invalid": "Bekräfta ett giltigt kontonummer",
     "becs.shopperEmail.contextualText": "Den här e-postadressen kan användas av handlaren för att skicka dokumentation till dig",
-    "becs.mandate": "Genom att uppge dina bankkontouppgifter och klicka på bekräfta intygar du att du är behörig att agera för det angivna kontot, samt begär och auktoriserar Adyen Australia Pty Ltd (ACN %{acn}) (användar-ID %{userId}) att ordna så att medel debiteras från ditt angivna konto i enlighet med Avtal om tjänsten för begäran om direktdebitering.",
+    "becs.mandate": "Genom att uppge dina bankkontouppgifter och klicka på bekräfta intygar du att du är behörig att agera för det angivna kontot, samt begär och auktoriserar Adyen Australia Pty Ltd (ACN %{acn}) (användar-ID %{userId}) att ordna så att medel debiteras från ditt angivna konto i enlighet med %#Avtal om tjänsten för begäran om direktdebitering%#.",
     "becs.confirm": "Bekräfta",
     "becs.success.iconAlt": "Direktdebitering i Australien",
     "becs.success.title": "Klart!",

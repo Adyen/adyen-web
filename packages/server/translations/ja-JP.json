@@ -253,7 +253,7 @@
     "becs.accountNumber": "口座番号",
     "becs.accountNumber.invalid": "有効な口座番号を入力してください",
     "becs.shopperEmail.contextualText": "加盟店が書類を送付するためにこのメールアドレスを使用する場合があります",
-    "becs.mandate": "銀行口座情報を提供して「確認」をクリックすることにより、お客様は、指定した口座について操作する権限を有することに同意し、Adyen Australia Pty Ltd（ACN %{acn}）（ユーザーID %{userId}）に対し、自動引き落とし依頼サービス契約に従って、指定した口座から資金を引き落とすための手配を依頼し、承認するものとします。",
+    "becs.mandate": "銀行口座情報を提供して「確認」をクリックすることにより、お客様は、指定した口座について操作する権限を有することに同意し、Adyen Australia Pty Ltd（ACN %{acn}）（ユーザーID %{userId}）に対し、%#自動引き落とし依頼サービス契約%#に従って、指定した口座から資金を引き落とすための手配を依頼し、承認するものとします。",
     "becs.confirm": "確認",
     "becs.success.iconAlt": "オーストラリアの自動引き落とし",
     "becs.success.title": "成功しました！",

@@ -253,7 +253,7 @@
     "becs.accountNumber": "Konta numurs",
     "becs.accountNumber.invalid": "Ievadiet derīgu konta numuru",
     "becs.shopperEmail.contextualText": "Šo e-pasta adresi tirgotājs var izmantot, lai nosūtītu jums dokumentāciju",
-    "becs.mandate": "Norādot sava bankas konta datus un noklikšķinot uz pogas “Apstiprināt”, jūs piekrītat, ka esat pilnvarots(-a) rīkoties ar norādīto kontu, un lūdzat un pilnvarojat Adyen Australia Pty Ltd (ACN %{acn}) (lietotāja ID %{userId}) nodrošināt līdzekļu pārvedumu no jūsu norādītā konta saskaņā ar Tiešā debeta pieprasījuma pakalpojuma līgumu.",
+    "becs.mandate": "Norādot sava bankas konta datus un noklikšķinot uz pogas “Apstiprināt”, jūs piekrītat, ka esat pilnvarots(-a) rīkoties ar norādīto kontu, un lūdzat un pilnvarojat Adyen Australia Pty Ltd (ACN %{acn}) (lietotāja ID %{userId}) nodrošināt līdzekļu pārvedumu no jūsu norādītā konta saskaņā ar %#Tiešā debeta pieprasījuma pakalpojuma līgumu%#.",
     "becs.confirm": "Apstiprināt",
     "becs.success.iconAlt": "Tiešais debets Austrālijā",
     "becs.success.title": "Veiksme!",

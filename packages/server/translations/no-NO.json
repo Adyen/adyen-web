@@ -253,7 +253,7 @@
     "becs.accountNumber": "Kontonummer",
     "becs.accountNumber.invalid": "Skriv inn et gyldig kontonummer",
     "becs.shopperEmail.contextualText": "Denne e-postadressen kan brukes av forhandleren til å sende deg dokumentasjon",
-    "becs.mandate": "Ved å oppgi kontoinformasjonen din og klikke på «Bekreft» bekrefter du at du har fullmakt til å disponere den angitte kontoen, og du ber Adyen Australia Pty Ltd (ACN %{acn}) (bruker-ID %{userId}) om å sørge for at beløp trekkes fra den angitte kontoen i samsvar med avtalen om direktebelastning.",
+    "becs.mandate": "Ved å oppgi kontoinformasjonen din og klikke på «Bekreft» bekrefter du at du har fullmakt til å disponere den angitte kontoen, og du ber Adyen Australia Pty Ltd (ACN %{acn}) (bruker-ID %{userId}) om å sørge for at beløp trekkes fra den angitte kontoen i samsvar med %#avtalen om direktebelastning%#.",
     "becs.confirm": "Bekreft",
     "becs.success.iconAlt": "Direktebelastning Australia",
     "becs.success.title": "Suksess!",

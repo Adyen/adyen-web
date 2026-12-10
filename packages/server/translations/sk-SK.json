@@ -253,7 +253,7 @@
     "becs.accountNumber": "Číslo účtu",
     "becs.accountNumber.invalid": "Vstúpte platné číslo účtu",
     "becs.shopperEmail.contextualText": "Tento e-mail môže predajca použiť na zaslanie dokumentácie",
-    "becs.mandate": "Poskytnutím údajov o svojom bankovom účte a kliknutím na potvrdenie súhlasíte s tým, že ste oprávnení konať v mene určeného účtu, a žiadate a splnomocňujete spoločnosť Adyen Australia Pty Ltd (ACN %{acn}) (ID používateľa %{userId}), aby zabezpečila odpísanie finančných prostriedkov z vášho určeného účtu v súlade so Zmluvou o službe žiadosti o inkaso (Direct Debit Request Service Agreement).",
+    "becs.mandate": "Poskytnutím údajov o svojom bankovom účte a kliknutím na potvrdenie súhlasíte s tým, že ste oprávnení konať v mene určeného účtu, a žiadate a splnomocňujete spoločnosť Adyen Australia Pty Ltd (ACN %{acn}) (ID používateľa %{userId}), aby zabezpečila odpísanie finančných prostriedkov z vášho určeného účtu v súlade so %#Zmluvou o službe žiadosti o inkaso (Direct Debit Request Service Agreement)%#.",
     "becs.confirm": "Potvrdiť",
     "becs.success.iconAlt": "Inkaso v Austrálii",
     "becs.success.title": "Podarilo sa to!",

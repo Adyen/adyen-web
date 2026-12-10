@@ -67,6 +67,14 @@ describe('BECS Direct Debit', () => {
         expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();
     });
 
+    test('should link the Direct Debit Request Service Agreement in the mandate text', async () => {
+        renderBECS();
+        expect(await screen.findByRole('link', { name: 'Direct Debit Request Service Agreement' })).toHaveAttribute(
+            'href',
+            'https://www.adyen.com/en_AU/legal/direct-debit-request-service-agreement'
+        );
+    });
+
     test('should render the result with caller-composed download actions', () => {
         renderBECS({ url: RESULT_URL });
 

@@ -253,7 +253,7 @@
     "becs.accountNumber": "账号",
     "becs.accountNumber.invalid": "输入有效的账户号码",
     "becs.shopperEmail.contextualText": "商家可能会使用此电子邮件地址向您发送相关文件",
-    "becs.mandate": "提供您的银行账户详情并点击确认，即表示您同意您已获授权对指定账户进行操作，并请求且授权 Adyen Australia Pty Ltd (ACN %{acn})（用户 ID %{userId}）根据《直接借记申请服务协议》安排从您的指定账户扣除资金。",
+    "becs.mandate": "提供您的银行账户详情并点击确认，即表示您同意您已获授权对指定账户进行操作，并请求且授权 Adyen Australia Pty Ltd (ACN %{acn})（用户 ID %{userId}）根据《%#直接借记申请服务协议%#》安排从您的指定账户扣除资金。",
     "becs.confirm": "确认",
     "becs.success.iconAlt": "澳大利亚直接借记",
     "becs.success.title": "成功！",

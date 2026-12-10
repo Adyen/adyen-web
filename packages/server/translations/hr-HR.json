@@ -253,7 +253,7 @@
     "becs.accountNumber": "Broj računa",
     "becs.accountNumber.invalid": "Unesite valjani broj računa",
     "becs.shopperEmail.contextualText": "Trgovac vam na tu e-adresu može poslati dokumentaciju",
-    "becs.mandate": "Dostavljanjem podataka o svom bankovnom računu i klikom gumba za potvrdu pristajete na to da ste ovlašteni postupati u vezi s naznačenim računom te tražite i ovlašćujete društvo Adyen Australia Pty Ltd (ACN %{acn}) (korisnički ID %{userId}) da organizira terećenje sredstava s naznačenog računa u skladu s Ugovorom o usluzi zahtjeva za izravno zaduženje.",
+    "becs.mandate": "Dostavljanjem podataka o svom bankovnom računu i klikom gumba za potvrdu pristajete na to da ste ovlašteni postupati u vezi s naznačenim računom te tražite i ovlašćujete društvo Adyen Australia Pty Ltd (ACN %{acn}) (korisnički ID %{userId}) da organizira terećenje sredstava s naznačenog računa u skladu s %#Ugovorom o usluzi zahtjeva za izravno zaduženje%#.",
     "becs.confirm": "Potvrdi",
     "becs.success.iconAlt": "Izravno zaduženje Australija",
     "becs.success.title": "Uspjeh!",

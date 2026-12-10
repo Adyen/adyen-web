@@ -253,7 +253,7 @@
     "becs.accountNumber": "Numer rachunku",
     "becs.accountNumber.invalid": "Wprowadź prawidłowy numer rachunku",
     "becs.shopperEmail.contextualText": "Sprzedający może użyć tego adresu e-mail, aby przesłać Państwu dokumentację",
-    "becs.mandate": "Podając dane rachunku bankowego i klikając „Potwierdź”, potwierdzają Państwo, że są upoważnieni do dysponowania wskazanym rachunkiem, oraz zlecają spółce Adyen Australia Pty Ltd (ACN %{acn}) (identyfikator użytkownika %{userId}) realizację obciążeń tego rachunku i upoważniają ją do tego zgodnie z Umową o obsługę dyspozycji polecenia zapłaty.",
+    "becs.mandate": "Podając dane rachunku bankowego i klikając „Potwierdź”, potwierdzają Państwo, że są upoważnieni do dysponowania wskazanym rachunkiem, oraz zlecają spółce Adyen Australia Pty Ltd (ACN %{acn}) (identyfikator użytkownika %{userId}) realizację obciążeń tego rachunku i upoważniają ją do tego zgodnie z %#Umową o obsługę dyspozycji polecenia zapłaty%#.",
     "becs.confirm": "Potwierdź",
     "becs.success.iconAlt": "Polecenie zapłaty w Australii",
     "becs.success.title": "Powodzenie!",

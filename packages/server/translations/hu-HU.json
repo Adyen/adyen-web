@@ -253,7 +253,7 @@
     "becs.accountNumber": "Számlaszám",
     "becs.accountNumber.invalid": "Adjon meg egy érvényes számlaszámot",
     "becs.shopperEmail.contextualText": "A kereskedő ezen az e-mail-címen dokumentumokat küldhet Önnek",
-    "becs.mandate": "Bankszámlaadatainak megadásával és a megerősítési lehetőségre kattintással elfogadja, hogy jogosult eljárni a megjelölt számla felett, továbbá felkéri és felhatalmazza az Adyen Australia Pty Ltd-t (ACN %{acn}) (felhasználói azonosító: %{userId}) arra, hogy a csoportos beszedési megbízásra vonatkozó szolgáltatási szerződésnek megfelelően gondoskodjon pénzösszegek levonásáról a számláról.",
+    "becs.mandate": "Bankszámlaadatainak megadásával és a megerősítési lehetőségre kattintással elfogadja, hogy jogosult eljárni a megjelölt számla felett, továbbá felkéri és felhatalmazza az Adyen Australia Pty Ltd-t (ACN %{acn}) (felhasználói azonosító: %{userId}) arra, hogy a %#csoportos beszedési megbízásra vonatkozó szolgáltatási szerződésnek%# megfelelően gondoskodjon pénzösszegek levonásáról a számláról.",
     "becs.confirm": "Megerősítés",
     "becs.success.iconAlt": "Csoportos beszedés Ausztráliában",
     "becs.success.title": "Siker!",
