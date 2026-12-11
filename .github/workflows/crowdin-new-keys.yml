@@ -1,0 +1,89 @@
+name: Crowdin new keys
+
+on:
+    pull_request:
+        paths:
+            - packages/server/translations/en-US.json
+
+# Crowdin returns 409 on parallel builds
+concurrency:
+    group: crowdin-${{ github.event.pull_request.number }}
+
+jobs:
+    new-keys:
+        # Fork PRs have no secrets and a read-only token
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        env:
+            DIR: packages/server/translations
+            BASE_REF: ${{ github.base_ref }}
+        steps:
+            - name: Checkout PR head
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.head_ref }}
+                  fetch-depth: 0
+                  # A PAT or GitHub App token is needed for the push to retrigger other checks
+                  token: ${{ secrets.CROWDIN_PUSH_TOKEN }}
+
+            - name: Detect keys introduced by the PR
+              id: keys
+              run: |
+                  git show "origin/$BASE_REF:$DIR/en-US.json" > "$RUNNER_TEMP/base.json"
+                  jq -c --slurpfile base "$RUNNER_TEMP/base.json" '(keys) - ($base[0] | keys)' \
+                      "$DIR/en-US.json" > "$RUNNER_TEMP/new-keys.json"
+                  echo "count=$(jq length "$RUNNER_TEMP/new-keys.json")" >> "$GITHUB_OUTPUT"
+                  cat "$RUNNER_TEMP/new-keys.json"
+
+            # Native: sources and translations come from Crowdin; nothing is uploaded
+            - name: Download from Crowdin
+              if: steps.keys.outputs.count != '0'
+              uses: crowdin/github-action@v3 # pin to a commit SHA like the other workflows
+              with:
+                  upload_sources: false
+                  download_sources: true
+                  download_translations: true
+                  skip_untranslated_strings: true
+                  skip_ref_checkout: true
+                  push_sources: false
+                  push_translations: false
+                  create_pull_request: false
+              env:
+                  CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+                  CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+            # Owned: the download rewrote every locale file, so keep only the new keys
+            - name: Write only the new keys and fail if any is untranslated
+              if: steps.keys.outputs.count != '0'
+              run: |
+                  NEW=$(cat "$RUNNER_TEMP/new-keys.json")
+                  mkdir -p "$RUNNER_TEMP/out"
+                  missing=0
+                  for f in "$DIR"/*.json; do
+                      name=$(basename "$f")
+                      git show "HEAD:$f" > "$RUNNER_TEMP/orig.json"
+                      miss=$(jq -r --argjson keys "$NEW" '. as $d | $keys[] | select(($d[.] // "") == "")' "$f")
+                      if [ -n "$miss" ]; then
+                          echo "::error::$name is missing translations for: $(echo $miss)"
+                          missing=1
+                      fi
+                      # Repo locale files have no trailing newline; $(...) strips the one jq adds
+                      printf '%s' "$(jq --indent 4 --argjson keys "$NEW" --slurpfile orig "$RUNNER_TEMP/orig.json" \
+                          '$orig[0] + with_entries(select(.key as $k | $keys | index($k)))' "$f")" \
+                          > "$RUNNER_TEMP/out/$name"
+                  done
+                  [ "$missing" -eq 0 ] || exit 1
+                  cp "$RUNNER_TEMP"/out/*.json "$DIR/"
+
+            - name: Commit and push
+              if: steps.keys.outputs.count != '0'
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add "$DIR"
+                  if ! git diff --cached --quiet; then
+                      git commit -m "chore: add translations for new keys"
+                      git push
+                  fi
