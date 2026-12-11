@@ -9,8 +9,8 @@ export const hasDisclaimerMessage = (disclaimer?: DisclaimerMsgObject): disclaim
 /**
  * Maps the flat disclaimer keys of the `configuration` object to a DisclaimerMsgObject.
  */
-export function getDisclaimerMessageFromConfiguration(configuration: object = {}): DisclaimerMsgObject | undefined {
-    const { disclaimerMessage: message, disclaimerLinkText: linkText, disclaimerLink: link } = configuration as Record<string, unknown>;
+export function getDisclaimerMessageFromConfiguration(configuration?: object | null): DisclaimerMsgObject | undefined {
+    const { disclaimerMessage: message, disclaimerLinkText: linkText, disclaimerLink: link } = (configuration ?? {}) as Record<string, unknown>;
     if (typeof message !== 'string' || !message.trim()) return undefined;
 
     return { message, ...(typeof linkText === 'string' && { linkText }), ...(typeof link === 'string' && { link }) };

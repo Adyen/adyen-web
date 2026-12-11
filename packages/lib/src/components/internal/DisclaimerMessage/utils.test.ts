@@ -95,6 +95,7 @@ describe('getDisclaimerMessageFromConfiguration', () => {
     test('should return undefined when configuration is missing', () => {
         expect(getDisclaimerMessageFromConfiguration()).toBeUndefined();
         expect(getDisclaimerMessageFromConfiguration(undefined)).toBeUndefined();
+        expect(getDisclaimerMessageFromConfiguration(null)).toBeUndefined();
     });
 
     test('should return undefined when message is missing, blank or not a string', () => {
