@@ -1,4 +1,4 @@
-name: Crowdin new keys
+name: Crowdin changed keys
 
 on:
     pull_request:
@@ -10,7 +10,7 @@ concurrency:
     group: crowdin-${{ github.event.pull_request.number }}
 
 jobs:
-    new-keys:
+    changed-keys:
         # Fork PRs have no secrets and a read-only token
         if: github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ubuntu-latest
@@ -25,17 +25,20 @@ jobs:
               with:
                   ref: ${{ github.head_ref }}
                   fetch-depth: 0
-                  # A PAT or GitHub App token is needed for the push to retrigger other checks
-                  token: ${{ secrets.CROWDIN_PUSH_TOKEN }}
+                  # A push made with the default token does not trigger the PR's other checks.
+                  # Set CROWDIN_PUSH_TOKEN (PAT or GitHub App token) to make it do so.
+                  token: ${{ secrets.CROWDIN_PUSH_TOKEN || github.token }}
 
-            - name: Detect keys introduced by the PR
+            # Keys added or whose English text changed, compared with where the PR branched off
+            - name: Detect keys changed by the PR
               id: keys
               run: |
-                  git show "origin/$BASE_REF:$DIR/en-US.json" > "$RUNNER_TEMP/base.json"
-                  jq -c --slurpfile base "$RUNNER_TEMP/base.json" '(keys) - ($base[0] | keys)' \
-                      "$DIR/en-US.json" > "$RUNNER_TEMP/new-keys.json"
-                  echo "count=$(jq length "$RUNNER_TEMP/new-keys.json")" >> "$GITHUB_OUTPUT"
-                  cat "$RUNNER_TEMP/new-keys.json"
+                  git show "$(git merge-base "origin/$BASE_REF" HEAD):$DIR/en-US.json" > "$RUNNER_TEMP/base.json"
+                  jq -c --slurpfile base "$RUNNER_TEMP/base.json" \
+                      '. as $head | $base[0] as $base | [$head | keys[] | select($head[.] != $base[.])]' \
+                      "$DIR/en-US.json" > "$RUNNER_TEMP/changed-keys.json"
+                  echo "count=$(jq length "$RUNNER_TEMP/changed-keys.json")" >> "$GITHUB_OUTPUT"
+                  cat "$RUNNER_TEMP/changed-keys.json"
 
             # Native: sources and translations come from Crowdin; nothing is uploaded
             - name: Download from Crowdin
@@ -54,11 +57,11 @@ jobs:
                   CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
                   CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
-            # Owned: the download rewrote every locale file, so keep only the new keys
-            - name: Write only the new keys and fail if any is untranslated
+            # Owned: the download rewrote every locale file, so keep only the changed keys
+            - name: Write only the changed keys and fail if any is untranslated
               if: steps.keys.outputs.count != '0'
               run: |
-                  NEW=$(cat "$RUNNER_TEMP/new-keys.json")
+                  NEW=$(cat "$RUNNER_TEMP/changed-keys.json")
                   mkdir -p "$RUNNER_TEMP/out"
                   missing=0
                   for f in "$DIR"/*.json; do
@@ -84,6 +87,6 @@ jobs:
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git add "$DIR"
                   if ! git diff --cached --quiet; then
-                      git commit -m "chore: add translations for new keys"
+                      git commit -m "chore: add translations for changed keys"
                       git push
                   fi
