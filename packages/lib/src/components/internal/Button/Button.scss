@@ -63,6 +63,13 @@ $button-primary-background-active: variable-generator.component-token(color-back
         gap: variable-generator.token(spacer-020);
         justify-content: center;
         align-items: center;
+        height: auto;
+        min-height: variable-generator.token(spacer-120);
+
+        .adyen-checkout__button__text {
+            white-space: normal;
+            text-align: center;
+        }
 
         &:disabled {
             opacity: 0.4;
@@ -194,6 +201,7 @@ $button-primary-background-active: variable-generator.component-token(color-back
 
     &__content {
         height: 100%;
+        min-width: 0;
         align-items: center;
         display: flex;
         justify-content: center;
