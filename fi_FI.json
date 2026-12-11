@@ -1,0 +1,26 @@
+[
+    {
+        "identifier": "payto-mandate-frequency-quarterly",
+        "source_string": "%{count} payment(s) every quarter",
+        "translation": "%{count} maksu(a) neljännesvuosittain",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "payto.instructions.steps",
+        "source_string": "Log in to your PayTo banking app@Authorize the PayTo agreement@Approve the payment terms@Complete the transaction",
+        "translation": "Kirjaudu PayTo-pankkisovellukseesi@Hyväksy PayTo-sopimus@Hyväksy maksuehdot@Viimeistele maksutapahtuma",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "card.fastlane.consentText",
+        "source_string": "By saving your info, you agree to get codes by text to use Fastlane everywhere it's available. Fastlane will text the number provided. You also agree to these %#terms%# and the %#privacy statement%#.",
+        "translation": "Kun tallennat tietosi, suostut vastaanottamaan koodeja tekstiviestillä Fastlanen käyttöä varten kaikkialla, missä se on käytettävissä. Fastlane lähettää tekstiviestin annettuun numeroon. Hyväksyt myös seuraavat: %#terms%# ja %#privacy statement%#.",
+        "context": "null",
+        "labels": "unassigned",
+        "max_length": null
+    }
+]

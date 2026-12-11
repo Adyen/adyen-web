@@ -1,0 +1,26 @@
+[
+    {
+        "identifier": "payto-mandate-frequency-quarterly",
+        "source_string": "%{count} payment(s) every quarter",
+        "translation": "每季 %{count} 筆付款",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "payto.instructions.steps",
+        "source_string": "Log in to your PayTo banking app@Authorize the PayTo agreement@Approve the payment terms@Complete the transaction",
+        "translation": "登入您的 PayTo 銀行應用程式@授權《PayTo 協議》@核准付款條款@完成交易",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "card.fastlane.consentText",
+        "source_string": "By saving your info, you agree to get codes by text to use Fastlane everywhere it's available. Fastlane will text the number provided. You also agree to these %#terms%# and the %#privacy statement%#.",
+        "translation": "儲存您的資訊即表示您同意透過簡訊接收驗證碼，以便在所有支援 Fastlane 的地方使用該服務。Fastlane 將傳送簡訊至所提供的號碼。您亦同意這些%#條款%#與%#隱私權聲明%#。",
+        "context": "null",
+        "labels": "unassigned",
+        "max_length": null
+    }
+]
