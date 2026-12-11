@@ -40,15 +40,25 @@ jobs:
                   echo "count=$(jq length "$RUNNER_TEMP/changed-keys.json")" >> "$GITHUB_OUTPUT"
                   cat "$RUNNER_TEMP/changed-keys.json"
 
-            # Native: sources and translations come from Crowdin; nothing is uploaded
-            - name: Download from Crowdin
+            - name: Require the bundle ID
+              if: steps.keys.outputs.count != '0' && vars.CROWDIN_BUNDLE_ID == ''
+              run: |
+                  echo "::error::Set the CROWDIN_BUNDLE_ID repository variable to the ID of the Crowdin bundle"
+                  exit 1
+
+            # Only what Crowdin delivers should be in the folder afterwards. The originals stay in git.
+            - name: Remove local locale files
+              if: steps.keys.outputs.count != '0'
+              run: rm -f "$DIR"/*.json
+
+            # Native: the string-based project exports through a bundle; nothing is uploaded
+            - name: Download the bundle from Crowdin
               if: steps.keys.outputs.count != '0'
               uses: crowdin/github-action@v3 # pin to a commit SHA like the other workflows
               with:
                   upload_sources: false
-                  download_sources: true
-                  download_translations: true
-                  skip_untranslated_strings: true
+                  download_translations: false
+                  download_bundle: ${{ vars.CROWDIN_BUNDLE_ID }}
                   skip_ref_checkout: true
                   push_sources: false
                   push_translations: false
@@ -58,15 +68,20 @@ jobs:
                   CROWDIN_API_TOKEN: ${{ secrets.CROWDIN_API_TOKEN }}
                   CROWDIN_API_URL: ${{ secrets.CROWDIN_API_URL }}
 
-            # Owned: the download rewrote every locale file, so keep only the changed keys
+            # Owned: the bundle holds every key, so keep only the changed ones
             - name: Write only the changed keys and fail if any is untranslated
               if: steps.keys.outputs.count != '0'
               run: |
                   NEW=$(cat "$RUNNER_TEMP/changed-keys.json")
                   mkdir -p "$RUNNER_TEMP/out"
                   missing=0
-                  for f in "$DIR"/*.json; do
+                  for f in $(git ls-files "$DIR/*.json"); do
                       name=$(basename "$f")
+                      if [ ! -f "$f" ]; then
+                          echo "::error::Crowdin did not deliver $name"
+                          missing=1
+                          continue
+                      fi
                       git show "HEAD:$f" > "$RUNNER_TEMP/orig.json"
                       miss=$(jq -r --argjson keys "$NEW" '. as $d | $keys[] | select(($d[.] // "") == "")' "$f")
                       if [ -n "$miss" ]; then
@@ -78,7 +93,11 @@ jobs:
                           '$orig[0] + with_entries(select(.key as $k | $keys | index($k)))' "$f")" \
                           > "$RUNNER_TEMP/out/$name"
                   done
+                  for extra in $(git ls-files --others --exclude-standard "$DIR"); do
+                      echo "::warning::Crowdin delivered $extra, which is not in the repo. Check the bundle's export pattern."
+                  done
                   [ "$missing" -eq 0 ] || exit 1
+                  git clean -fq -- "$DIR"
                   cp "$RUNNER_TEMP"/out/*.json "$DIR/"
 
             - name: Commit and push
