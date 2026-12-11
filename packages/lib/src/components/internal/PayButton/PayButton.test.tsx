@@ -68,6 +68,25 @@ describe('PayButton', () => {
         expect(button).toHaveAttribute('aria-describedby', expect.stringMatching(disclaimerIdPattern));
     });
 
+    test('should mark the disclaimer as standalone when the pay button is standalone', () => {
+        renderPayButton({
+            payButtonProps: {
+                classNameModifiers: ['standalone'],
+                disclaimerMessage: { message: 'Payments are processed securely.' }
+            }
+        });
+        expect(screen.getByText('Payments are processed securely.')).toHaveClass('adyen-checkout-disclaimer__label--standalone');
+    });
+
+    test('should not mark the disclaimer as standalone when the pay button is not standalone', () => {
+        renderPayButton({
+            payButtonProps: {
+                disclaimerMessage: { message: 'Payments are processed securely.' }
+            }
+        });
+        expect(screen.getByText('Payments are processed securely.')).not.toHaveClass('adyen-checkout-disclaimer__label--standalone');
+    });
+
     test('should not render a disclaimer message when none is configured', () => {
         renderPayButton();
         expect(screen.queryByRole('link')).toBeNull();
