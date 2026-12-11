@@ -1,1 +1,26 @@
-[]
+[
+    {
+        "identifier": "payto-mandate-frequency-quarterly",
+        "source_string": "%{count} payment(s) every quarter",
+        "translation": "%{count} greiðsla/greiðslur á hverjum ársfjórðungi",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "payto.instructions.steps",
+        "source_string": "Log in to your PayTo banking app@Authorize the PayTo agreement@Approve the payment terms@Complete the transaction",
+        "translation": "Skráðu þig inn á PayTo-bankaforritið@Samþykktu PayTo-samninginn@Samþykktu greiðsluskilmálana@Ljúktu við færsluna",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "card.fastlane.consentText",
+        "source_string": "By saving your info, you agree to get codes by text to use Fastlane everywhere it's available. Fastlane will text the number provided. You also agree to these %#terms%# and the %#privacy statement%#.",
+        "translation": "Með því að vista upplýsingarnar þínar samþykkir þú að fá kóða með textaskilaboðum til að nota Fastlane þar sem það er í boði. Fastlane mun senda SMS á númerið sem var gefið upp. Þú samþykkir einnig þessa %#skilmála%# og %#persónuverndaryfirlýsinguna%#.",
+        "context": "null",
+        "labels": "unassigned",
+        "max_length": null
+    }
+]
