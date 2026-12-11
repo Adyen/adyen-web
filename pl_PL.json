@@ -1,1 +1,26 @@
-[]
+[
+    {
+        "identifier": "payto-mandate-frequency-quarterly",
+        "source_string": "%{count} payment(s) every quarter",
+        "translation": "%{count} płatność(i) co kwartał",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "payto.instructions.steps",
+        "source_string": "Log in to your PayTo banking app@Authorize the PayTo agreement@Approve the payment terms@Complete the transaction",
+        "translation": "Zaloguj się do aplikacji bankowej PayTo@Autoryzuj umowę PayTo@Zatwierdź warunki płatności@Dokończ transakcję",
+        "context": "null",
+        "labels": "manual, unassigned",
+        "max_length": null
+    },
+    {
+        "identifier": "card.fastlane.consentText",
+        "source_string": "By saving your info, you agree to get codes by text to use Fastlane everywhere it's available. Fastlane will text the number provided. You also agree to these %#terms%# and the %#privacy statement%#.",
+        "translation": "Zapisując swoje dane, wyrażają Państwo zgodę na otrzymywanie kodów w wiadomościach tekstowych, aby korzystać z Fastlane wszędzie tam, gdzie usługa jest dostępna. Fastlane wyśle wiadomość tekstową na podany numer. Wyrażają Państwo również zgodę na niniejsze %#warunki%# i %#politykę prywatności%#.",
+        "context": "null",
+        "labels": "unassigned",
+        "max_length": null
+    }
+]
