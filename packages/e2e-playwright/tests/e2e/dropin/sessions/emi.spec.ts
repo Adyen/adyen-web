@@ -4,9 +4,8 @@ import { EMI } from '../../../../models/emi';
 import LANG from '../../../../../server/translations/en-US.json';
 import {
     API_VERSION,
-    EMI_ELIGIBLE_PLAN,
-    EMI_INELIGIBLE_PLAN,
     EMI_MIN_API_VERSION,
+    EMI_OTHER_PROVIDER,
     EMI_PLANS_URL,
     EMI_TEST_CARD,
     EMI_TEST_CARD_PROVIDER,
@@ -39,7 +38,7 @@ test.describe('Dropin - Sessions - EMI', () => {
         await expect(dropinWithSession.paymentResult).toContainText(PAYMENT_RESULT.success);
     });
 
-    test('should show the card error for an ineligible plan, clear it on an eligible plan and complete the payment', async ({
+    test('should show the card error for another provider, clear it on the card provider and complete the payment', async ({
         dropinWithSession,
         page
     }) => {
@@ -51,8 +50,7 @@ test.describe('Dropin - Sessions - EMI', () => {
         const emi = new EMI(page, paymentMethodDetailsLocator);
         await emi.isComponentVisible();
 
-        await emi.planSelection.selectProvider(EMI_TEST_CARD_PROVIDER);
-        await emi.planSelection.selectPlan(EMI_INELIGIBLE_PLAN);
+        await emi.planSelection.selectProvider(EMI_OTHER_PROVIDER);
 
         const ineligibleResponsePromise = page.waitForResponse(EMI_VALIDATE_URL);
         await emi.typeCardNumber(EMI_TEST_CARD);
@@ -63,7 +61,7 @@ test.describe('Dropin - Sessions - EMI', () => {
         await expect(emi.card.cardNumberErrorElement).toHaveText(LANG['cc.num.904']);
 
         const eligibleResponsePromise = page.waitForResponse(EMI_VALIDATE_URL);
-        await emi.planSelection.selectPlan(EMI_ELIGIBLE_PLAN);
+        await emi.planSelection.selectProvider(EMI_TEST_CARD_PROVIDER);
         expect((await eligibleResponsePromise).status()).toBe(200);
 
         await expect(emi.card.cardNumberErrorElement).toBeHidden();
