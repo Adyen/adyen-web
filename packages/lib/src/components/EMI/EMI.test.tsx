@@ -392,6 +392,22 @@ describe('EMI', () => {
             });
         });
 
+        test('should not render or send card installments configured on the nested card', async () => {
+            const emi = createAdvancedEmi({
+                // The installments select only renders for a non-zero amount
+                amount: { value: 15499900, currency: 'INR' },
+                issuers: emiPlansResponseMock.issuers,
+                supportedPaymentMethodsConfiguration: {
+                    card: { installmentOptions: { card: { values: [3, 6] } } }
+                }
+            });
+
+            await renderWithPlans(emi);
+
+            expect(screen.queryByText('Number of installments')).not.toBeInTheDocument();
+            expect(emi.formatData()).not.toHaveProperty('installments');
+        });
+
         test('should call onError with an implementation error when no plans are passed', async () => {
             const onError = jest.fn();
             const emi = createAdvancedEmi({ onError });

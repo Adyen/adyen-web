@@ -68,6 +68,7 @@ class EMI extends UIElement<EMIConfiguration> {
             ...(firstMethod.brands && { brands: firstMethod.brands }),
             ...this.props.supportedPaymentMethodsConfiguration?.card,
             fundingSource: undefined,
+            installmentOptions: {},
             modules: this.props.modules,
             i18n: this.props.i18n,
             _disableClickToPay: true,
