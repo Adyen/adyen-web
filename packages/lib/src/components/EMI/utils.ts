@@ -2,10 +2,11 @@ import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { getLocalisedPercentageFromBasisPoints } from '../../utils/percentage-util';
 import { TxVariants } from '../tx-variants';
-import { EMI_PLANS_ERROR_PREFIX, PLAN_TAGS } from './constants';
+import { EMI_PLANS_ERROR_PREFIX, EMI_VALIDATION_STATUS, PLAN_TAGS } from './constants';
 import type Language from '../../language/Language';
 import type { TagProps } from '../internal/Tag/types';
 import type {
+    EmiCardData,
     EmiIssuer,
     EmiIssuerInstallment,
     EmiPlan,
@@ -39,13 +40,6 @@ export const buildEmiIssuerInstallment = (issuer: EmiIssuer, plan: EmiPlan): Emi
     fundingSource: issuer.fundingSource
 });
 
-interface EmiCardData {
-    encryptedCardNumber?: string;
-    encryptedExpiryMonth?: string;
-    encryptedExpiryYear?: string;
-    holderName?: string;
-}
-
 export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValidatePaymentMethod | null => {
     const { encryptedCardNumber, encryptedExpiryMonth, encryptedExpiryYear, holderName } = cardData ?? {};
     if (!encryptedCardNumber || !encryptedExpiryMonth || !encryptedExpiryYear) return null;
@@ -59,8 +53,17 @@ export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValida
     };
 };
 
+export const isEmiValidateResponse = (response: unknown): response is EmiValidateResponse => {
+    if (!response || typeof response !== 'object') return false;
+
+    const { status, offers } = response as Partial<EmiValidateResponse>;
+    const isKnownStatus = status === EMI_VALIDATION_STATUS.ELIGIBLE || status === EMI_VALIDATION_STATUS.INELIGIBLE;
+
+    return isKnownStatus && (offers === undefined || Array.isArray(offers));
+};
+
 export const isEmiValidationIneligible = ({ status, offers }: EmiValidateResponse): boolean =>
-    status === 'INELIGIBLE' || !!offers?.some(offer => offer.status === 'INELIGIBLE');
+    status === EMI_VALIDATION_STATUS.INELIGIBLE || !!offers?.some(offer => offer?.status === EMI_VALIDATION_STATUS.INELIGIBLE);
 
 export const isValidIssuer = (issuer: unknown): issuer is EmiIssuer => {
     if (!issuer || typeof issuer !== 'object') return false;

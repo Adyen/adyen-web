@@ -155,6 +155,27 @@ describe('CheckoutSession', () => {
             await session.validateEmi(validateRequestData);
             expect(session.data).toBe(rawSessionMock.sessionData);
         });
+
+        test('should resolve an empty response without touching the session data', async () => {
+            httpPostMock.mockImplementationOnce(() => Promise.resolve(undefined));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await expect(session.validateEmi(validateRequestData)).resolves.toBeUndefined();
+            expect(session.data).toBe(rawSessionMock.sessionData);
+        });
+
+        test('should not roll back session data that a payment replaced while the validation was in flight', async () => {
+            let resolveValidate: (response: { status: string; sessionData: string }) => void = () => {};
+            httpPostMock.mockImplementationOnce(() => new Promise(resolve => (resolveValidate = resolve)));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+
+            const validation = session.validateEmi(validateRequestData);
+            httpPostMock.mockImplementationOnce(() => Promise.resolve({ sessionData: 'sessionDataAfterPayment', resultCode: 'Authorised' }));
+            await session.submitPayment({});
+            resolveValidate({ status: 'ELIGIBLE', sessionData: 'sessionDataBeforePayment' });
+            await validation;
+
+            expect(session.data).toBe('sessionDataAfterPayment');
+        });
     });
 
     describe('donations', () => {

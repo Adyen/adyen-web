@@ -9,6 +9,7 @@ import {
     buildEmiPlanPayload,
     buildEmiValidatePaymentMethod,
     getEmiPlansError,
+    isEmiValidateResponse,
     isEmiValidationIneligible
 } from './utils';
 import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
@@ -369,7 +370,7 @@ class EMI extends UIElement<EMIConfiguration> {
             return;
         }
 
-        if (requestId !== this.validationRequestId) return;
+        if (requestId !== this.validationRequestId || !isEmiValidateResponse(response)) return;
 
         if (isEmiValidationIneligible(response)) {
             this.showIneligibleCardError();

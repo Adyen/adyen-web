@@ -163,8 +163,10 @@ class Session {
      * Call EMI validate endpoint
      */
     validateEmi(data: CheckoutSessionEmiValidateRequestData, timeout?: number): Promise<CheckoutSessionEmiValidateResponse> {
+        const sentSessionData = this.data;
+
         return validateEmi(data, this, timeout).then(response => {
-            if (response.sessionData) {
+            if (response?.sessionData && this.data === sentSessionData) {
                 this.updateSessionData(response.sessionData);
             }
 
