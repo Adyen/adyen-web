@@ -3,7 +3,10 @@ import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent'
 import { TagVariant } from '../internal/Tag/types';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import {
+    buildEmiIssuerInstallment,
     buildEmiPlanPayload,
+    buildEmiValidatePaymentMethod,
+    isEmiValidationIneligible,
     formatInterestRate,
     getEmiPlansError,
     getPlanLabel,
@@ -312,5 +315,108 @@ describe('getSelectionAnnouncement', () => {
         expect(getSelectionAnnouncement(hdfcNoCost, i18n)).toBe(
             '₹46,499.70 x 3 months. Amount reserved on card: ₹135,416.45. Total amount to be paid over time: ₹139,499.10'
         );
+    });
+});
+
+describe('buildEmiIssuerInstallment', () => {
+    const [hdfc] = emiPlansResponseMock.issuers;
+    const [hdfcNoCost, hdfcStandard] = hdfc.plans;
+
+    test('should build exactly the documented fields, with every offer of the plan', () => {
+        const issuerInstallment = buildEmiIssuerInstallment(hdfc, hdfcNoCost);
+
+        expect(issuerInstallment).toEqual({
+            issuerCode: 'HDFC',
+            tenureMonths: 3,
+            planType: 'noCost',
+            appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost'],
+            fundingSource: 'credit'
+        });
+        expect(Object.keys(issuerInstallment)).toEqual(['issuerCode', 'tenureMonths', 'planType', 'appliedOfferIds', 'fundingSource']);
+    });
+
+    test('should send empty applied offers when the plan has no offers', () => {
+        expect(buildEmiIssuerInstallment(hdfc, hdfcStandard).appliedOfferIds).toEqual([]);
+    });
+
+    test('should take the plan type from the plan type field', () => {
+        expect(buildEmiIssuerInstallment(hdfc, hdfcStandard).planType).toBe(hdfcStandard.type);
+    });
+
+    test('should leave out the rate, the plan id and the issuer name', () => {
+        const issuerInstallment = buildEmiIssuerInstallment(hdfc, hdfcNoCost);
+
+        expect(issuerInstallment).not.toHaveProperty('interestRateBps');
+        expect(issuerInstallment).not.toHaveProperty('planId');
+        expect(issuerInstallment).not.toHaveProperty('issuerName');
+    });
+});
+
+describe('buildEmiValidatePaymentMethod', () => {
+    const cardData = {
+        encryptedCardNumber: 'test-encrypted-number',
+        encryptedExpiryMonth: 'test-encrypted-month',
+        encryptedExpiryYear: 'test-encrypted-year'
+    };
+
+    test('should build exactly the documented fields from the encrypted card', () => {
+        const paymentMethod = buildEmiValidatePaymentMethod({ ...cardData, holderName: 'J. Smith' });
+
+        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData, holderName: 'J. Smith' });
+        expect(Object.keys(paymentMethod ?? {})).toEqual([
+            'type',
+            'encryptedCardNumber',
+            'encryptedExpiryMonth',
+            'encryptedExpiryYear',
+            'holderName'
+        ]);
+    });
+
+    test('should pick only the documented fields from the card data', () => {
+        const paymentMethod = buildEmiValidatePaymentMethod({
+            ...cardData,
+            encryptedSecurityCode: 'test-encrypted-cvc',
+            brand: 'visa'
+        } as Parameters<typeof buildEmiValidatePaymentMethod>[0]);
+
+        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData });
+    });
+
+    test.each(['', '   ', undefined])('should leave the holder name out when it is %p', holderName => {
+        expect(buildEmiValidatePaymentMethod({ ...cardData, holderName })).not.toHaveProperty('holderName');
+    });
+
+    test.each(['encryptedCardNumber', 'encryptedExpiryMonth', 'encryptedExpiryYear'])('should build nothing without %s', field => {
+        expect(buildEmiValidatePaymentMethod({ ...cardData, [field]: undefined })).toBeNull();
+    });
+
+    test('should build nothing without card data', () => {
+        expect(buildEmiValidatePaymentMethod(undefined)).toBeNull();
+    });
+});
+
+describe('isEmiValidationIneligible', () => {
+    test('should be false when the card and every offer are eligible', () => {
+        expect(isEmiValidationIneligible({ status: 'ELIGIBLE', offers: [{ offerId: 'offer-1', status: 'ELIGIBLE' }] })).toBe(false);
+    });
+
+    test('should be false when the card is eligible and the plan has no offers', () => {
+        expect(isEmiValidationIneligible({ status: 'ELIGIBLE' })).toBe(false);
+    });
+
+    test('should be true when the card is ineligible', () => {
+        expect(isEmiValidationIneligible({ status: 'INELIGIBLE', offers: [] })).toBe(true);
+    });
+
+    test('should be true when the card is eligible but an offer is not', () => {
+        expect(
+            isEmiValidationIneligible({
+                status: 'ELIGIBLE',
+                offers: [
+                    { offerId: 'offer-1', status: 'ELIGIBLE' },
+                    { offerId: 'offer-2', status: 'INELIGIBLE' }
+                ]
+            })
+        ).toBe(true);
     });
 });
