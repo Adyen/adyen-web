@@ -2,7 +2,7 @@ import type { InstallmentOptions } from '../../components/Card/components/CardIn
 import type { BrowserInfo, Order, PaymentAction, PaymentAmount, PaymentMethodsResponse, ResultCode } from '../../types/global-types';
 import type { DonationCampaign } from '../../components/Donation/types';
 import type { DonationType } from '../../components/Donation/components/types';
-import type { EmiPlansResponse } from '../../components/EMI/types';
+import type { EmiIssuerInstallment, EmiPlansResponse, EmiValidatePaymentMethod, EmiValidateResponse } from '../../components/EMI/types';
 
 export type CheckoutSession = {
     id: string;
@@ -68,6 +68,15 @@ export type CheckoutSessionDonationCampaignsResponse = {
 
 export type CheckoutSessionEmiPlansResponse = EmiPlansResponse & {
     emiToken: string;
+    sessionData?: string;
+};
+
+export type CheckoutSessionEmiValidateRequestData = {
+    paymentMethod: EmiValidatePaymentMethod;
+    issuerInstallment: EmiIssuerInstallment;
+};
+
+export type CheckoutSessionEmiValidateResponse = EmiValidateResponse & {
     sessionData?: string;
 };
 

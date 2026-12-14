@@ -4,6 +4,7 @@ import fetchDonationCampaigns from '../Services/sessions/fetch-donation-campaign
 import makeDonation from '../Services/sessions/make-donation';
 import cancelDonation from '../Services/sessions/cancel-donation';
 import fetchEmiPlans from '../Services/sessions/fetch-emi-plans';
+import validateEmi from '../Services/sessions/validate-emi';
 import setupSession from '../Services/sessions/setup-session';
 import checkBalance from '../Services/sessions/check-balance';
 import Storage from '../../utils/Storage';
@@ -18,6 +19,8 @@ import {
     CheckoutSessionDonationsRequestData,
     CheckoutSessionDonationsResponse,
     CheckoutSessionEmiPlansResponse,
+    CheckoutSessionEmiValidateRequestData,
+    CheckoutSessionEmiValidateResponse,
     CheckoutSessionOrdersResponse,
     CheckoutSessionPaymentResponse,
     CheckoutSessionSetupResponse,
@@ -148,6 +151,19 @@ class Session {
      */
     fetchEmiPlans(timeout?: number): Promise<CheckoutSessionEmiPlansResponse> {
         return fetchEmiPlans(this, timeout).then(response => {
+            if (response.sessionData) {
+                this.updateSessionData(response.sessionData);
+            }
+
+            return response;
+        });
+    }
+
+    /**
+     * Call EMI validate endpoint
+     */
+    validateEmi(data: CheckoutSessionEmiValidateRequestData, timeout?: number): Promise<CheckoutSessionEmiValidateResponse> {
+        return validateEmi(data, this, timeout).then(response => {
             if (response.sessionData) {
                 this.updateSessionData(response.sessionData);
             }

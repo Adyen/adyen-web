@@ -98,6 +98,36 @@ export interface EMIPaymentData extends PaymentData {
     emiPlan?: EmiPlanPayload | EmiSessionsPlanPayload;
 }
 
+export type EmiValidationStatus = 'ELIGIBLE' | 'INELIGIBLE';
+
+/** The plan part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
+export interface EmiIssuerInstallment {
+    issuerCode: string;
+    tenureMonths: number;
+    planType: EmiPlanTypeKey;
+    appliedOfferIds: string[];
+    fundingSource: EmiIssuerFundingSource;
+}
+
+/** The card part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
+export interface EmiValidatePaymentMethod {
+    type: 'scheme';
+    encryptedCardNumber: string;
+    encryptedExpiryMonth: string;
+    encryptedExpiryYear: string;
+    holderName?: string;
+}
+
+export interface EmiValidateOffer {
+    offerId: string;
+    status: EmiValidationStatus;
+}
+
+export interface EmiValidateResponse {
+    status: EmiValidationStatus;
+    offers?: EmiValidateOffer[];
+}
+
 type EMICardOverrides = 'showPayButton' | '_disableClickToPay' | 'fundingSource';
 
 export interface EMIConfiguration extends UIElementProps {

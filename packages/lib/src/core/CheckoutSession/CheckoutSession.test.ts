@@ -112,6 +112,51 @@ describe('CheckoutSession', () => {
         });
     });
 
+    describe('emiValidate', () => {
+        const validateRequestData = {
+            paymentMethod: {
+                type: 'scheme' as const,
+                encryptedCardNumber: 'test-encrypted-number',
+                encryptedExpiryMonth: 'test-encrypted-month',
+                encryptedExpiryYear: 'test-encrypted-year'
+            },
+            issuerInstallment: {
+                issuerCode: 'HDFC',
+                tenureMonths: 6,
+                planType: 'standard' as const,
+                appliedOfferIds: [],
+                fundingSource: 'credit' as const
+            }
+        };
+
+        test('should call the emi validate endpoint with the session data, the request data and the timeout', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData, 10000);
+            expect(httpPostMock).toHaveBeenCalledWith(
+                {
+                    loadingContext: 'test',
+                    path: `v1/sessions/${rawSessionMock.id}/emi/validate?clientKey=${clientKeyMock}`,
+                    timeout: 10000,
+                    errorLevel: 'fatal'
+                },
+                { sessionData: rawSessionMock.sessionData, ...validateRequestData }
+            );
+        });
+
+        test('should update the session data if the response contains new session data', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData);
+            expect(session.data).toBe(successResponseMock.sessionData);
+        });
+
+        test('should keep the session data if the response has none', async () => {
+            httpPostMock.mockImplementationOnce(() => Promise.resolve({ status: 'ELIGIBLE' }));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData);
+            expect(session.data).toBe(rawSessionMock.sessionData);
+        });
+    });
+
     describe('donations', () => {
         const donationsRequestData = {
             donationCampaignId: 'campaign123',
