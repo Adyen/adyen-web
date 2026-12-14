@@ -21,7 +21,8 @@ import {
     EMI_PLANS_TIMEOUT_MS,
     EMI_INELIGIBLE_CARD_ERROR,
     EMI_VALIDATE_DEBOUNCE_MS,
-    EMI_VALIDATE_TIMEOUT_MS
+    EMI_VALIDATE_TIMEOUT_MS,
+    EMI_VALIDATION_STATUS
 } from './constants';
 import { emiPaymentMethodMock, emiPlansEmptyResponseMock, emiPlansResponseMock } from './stories/mocks';
 import type { PaymentActionsType, PaymentData, RawPaymentMethod } from '../../types/global-types';
@@ -802,7 +803,7 @@ describe('EMI', () => {
         test('should handle fingerprint action via elementRef propagation', async () => {
             const fingerprintAction = {
                 paymentData: 'Ab02b4c0!BQABAgCUeRP+3La4...',
-                authorisationToken: '************************',
+                authorisationToken: 'string',
                 paymentMethodType: 'scheme',
                 subtype: 'fingerprint',
                 token: 'eyJ0aHJlZURTTWV0aG9kTm90a...',
@@ -825,7 +826,7 @@ describe('EMI', () => {
         test('should handle challenge action via elementRef propagation', async () => {
             const challengeAction = {
                 paymentData: 'Ab02b4c0!BQABAgCUeRP+3La4...',
-                authorisationToken: '************************',
+                authorisationToken: 'string',
                 subtype: 'challenge',
                 token: 'xxx',
                 paymentMethodType: 'scheme',
@@ -1392,8 +1393,8 @@ describe('EMI', () => {
             fundingSource: 'credit'
         };
 
-        const eligible: CheckoutSessionEmiValidateResponse = { status: 'ELIGIBLE', offers: [] };
-        const ineligible: CheckoutSessionEmiValidateResponse = { status: 'INELIGIBLE', offers: [] };
+        const eligible: CheckoutSessionEmiValidateResponse = { status: EMI_VALIDATION_STATUS.ELIGIBLE, offers: [] };
+        const ineligible: CheckoutSessionEmiValidateResponse = { status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] };
 
         const unsupportedCardError = (error: string) => ({ type: 'card', fieldType: 'encryptedCardNumber', error });
 
@@ -1524,10 +1525,10 @@ describe('EMI', () => {
 
         test('should show the error when the card is eligible but an offer is not', async () => {
             mockedValidateEmi.mockResolvedValue({
-                status: 'ELIGIBLE',
+                status: EMI_VALIDATION_STATUS.ELIGIBLE,
                 offers: [
-                    { offerId: 'offer-hdfc-cashback', status: 'ELIGIBLE' },
-                    { offerId: 'offer-hdfc-nocost', status: 'INELIGIBLE' }
+                    { offerId: 'offer-hdfc-cashback', status: EMI_VALIDATION_STATUS.ELIGIBLE },
+                    { offerId: 'offer-hdfc-nocost', status: EMI_VALIDATION_STATUS.INELIGIBLE }
                 ]
             });
             const { emi, handleUnsupportedCard } = await mountEmi();
@@ -1689,6 +1690,35 @@ describe('EMI', () => {
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
+        test('should keep the error when only spaces are typed in the holder name', async () => {
+            const { emi, handleUnsupportedCard } = await mountEmi();
+            await showIneligibleError(emi, handleUnsupportedCard);
+
+            fillCard(emi, { encryptedExpiryMonth: 'test-encrypted-month', encryptedExpiryYear: 'test-encrypted-year', holderName: '   ' });
+            await waitForDebounce();
+
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
+            expect(mockedValidateEmi).not.toHaveBeenCalled();
+        });
+
+        test.each<[string, unknown]>([
+            ['an empty response', undefined],
+            ['an unknown status', { status: 'ERROR', offers: [] }],
+            ['offers that are not a list', { status: EMI_VALIDATION_STATUS.ELIGIBLE, offers: {} }]
+        ])('should ignore %s and keep the error that shows', async (_case, response) => {
+            const { emi, handleUnsupportedCard } = await mountEmi();
+            await showIneligibleError(emi, handleUnsupportedCard);
+            mockedValidateEmi.mockResolvedValue(response as CheckoutSessionEmiValidateResponse);
+
+            await selectPlan(/6 months/i);
+            handleUnsupportedCard.mockClear();
+            fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent' });
+            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
+            await waitForDebounce();
+
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
+        });
+
         test('should apply only the response of the latest request', async () => {
             let resolveStale: (response: CheckoutSessionEmiValidateResponse) => void = () => {};
             mockedValidateEmi.mockReturnValueOnce(new Promise(resolve => (resolveStale = resolve)));
@@ -1749,6 +1779,19 @@ describe('EMI', () => {
             await waitForDebounce();
 
             expect(mockedValidateEmi).not.toHaveBeenCalled();
+        });
+
+        test('should keep validating when the shopper presses pay with an incomplete form', async () => {
+            const { emi } = await mountEmi();
+            const card = cardOf(emi);
+            jest.spyOn(card, 'isValid', 'get').mockReturnValue(false);
+            // The card form's own state holds no encrypted fields in this test, so keep it from reporting it
+            jest.spyOn(card, 'showValidation').mockReturnValue(card);
+
+            fillCard(emi);
+            emi.submit();
+
+            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
         });
 
         test('should not block submit while a request is in flight', async () => {

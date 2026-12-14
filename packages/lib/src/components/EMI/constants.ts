@@ -16,6 +16,12 @@ export const EMI_PLANS_TIMEOUT_MS = 10000;
 
 export const EMI_VALIDATE_TIMEOUT_MS = 10000;
 
+/** Eligibility of the card, and of each offer, in the /emi/validate response */
+export const EMI_VALIDATION_STATUS = {
+    ELIGIBLE: 'ELIGIBLE',
+    INELIGIBLE: 'INELIGIBLE'
+} as const;
+
 /** Gives the shopper time to finish typing the holder name before the card is validated */
 export const EMI_VALIDATE_DEBOUNCE_MS = 300;
 
