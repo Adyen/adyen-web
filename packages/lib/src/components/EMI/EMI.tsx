@@ -20,6 +20,7 @@ import type {
     CheckoutSessionEmiValidateRequestData,
     CheckoutSessionEmiValidateResponse
 } from '../../core/CheckoutSession/types';
+import { ENCRYPTED_CARD_NUMBER } from '../internal/SecuredFields/lib/constants';
 import type { CardBinValueData } from '../internal/SecuredFields/lib/types';
 import type { UIElementStatus } from '../internal/UIElement/types';
 import { EMIConfiguration, EMISupportedPaymentMethod } from './types';
@@ -197,6 +198,17 @@ class EMI extends UIElement<EMIConfiguration> {
         };
     }
 
+    public override submit(): void {
+        // A response that arrives once the payment has started must not flag the card being paid with
+        if (this.isValid) this.cancelValidation();
+        super.submit();
+    }
+
+    public override unmount(): this {
+        this.cancelValidation();
+        return super.unmount();
+    }
+
     public override showValidation(): this {
         super.showValidation();
         this.activeSupportedPaymentMethodElement?.showValidation();
@@ -257,15 +269,15 @@ class EMI extends UIElement<EMIConfiguration> {
     };
 
     private get hasIneligibleCardError(): boolean {
-        return this.card?.state.errors?.encryptedCardNumber?.error === EMI_INELIGIBLE_CARD_ERROR;
+        return this.card?.state.errors?.[ENCRYPTED_CARD_NUMBER]?.error === EMI_INELIGIBLE_CARD_ERROR;
     }
 
     private showIneligibleCardError(): void {
-        this.card?.handleUnsupportedCard({ type: 'card', fieldType: 'encryptedCardNumber', error: EMI_INELIGIBLE_CARD_ERROR });
+        this.card?.handleUnsupportedCard({ type: 'card', fieldType: ENCRYPTED_CARD_NUMBER, error: EMI_INELIGIBLE_CARD_ERROR });
     }
 
     private clearIneligibleCardError(): void {
-        this.card?.handleUnsupportedCard({ type: 'card', fieldType: 'encryptedCardNumber', error: '' });
+        this.card?.handleUnsupportedCard({ type: 'card', fieldType: ENCRYPTED_CARD_NUMBER, error: '' });
     }
 
     private readonly onCardChange = (): void => {

@@ -111,7 +111,7 @@ export interface EmiIssuerInstallment {
 
 /** The card part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
 export interface EmiValidatePaymentMethod {
-    type: 'scheme';
+    type: `${TxVariants.scheme}`;
     encryptedCardNumber: string;
     encryptedExpiryMonth: string;
     encryptedExpiryYear: string;
