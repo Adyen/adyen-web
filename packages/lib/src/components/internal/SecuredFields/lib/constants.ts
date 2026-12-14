@@ -15,7 +15,7 @@ export const ENCRYPTED_SECURITY_CODE_4_DIGITS = 'encryptedSecurityCode4digits';
 
 export const GIFT_CARD = 'giftcard';
 
-export const SF_VERSION = '6.5.1';
+export const SF_VERSION = '6.5.2';
 
 export const STALLED_CONFIG_NUMKEY = 999999;
 
