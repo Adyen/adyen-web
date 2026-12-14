@@ -1,5 +1,5 @@
 import { httpPost } from '../http';
-import Session from '../../CheckoutSession';
+import type Session from '../../CheckoutSession';
 import { API_VERSION } from './constants';
 import type { CheckoutSessionEmiValidateRequestData, CheckoutSessionEmiValidateResponse } from '../../CheckoutSession/types';
 

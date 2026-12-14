@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/preact';
+import { act, render, screen, waitFor, within } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import EMI from './EMI';
 import CardElement from '../Card';
@@ -1398,7 +1398,7 @@ describe('EMI', () => {
 
         const unsupportedCardError = (error: string) => ({ type: 'card', fieldType: 'encryptedCardNumber', error });
 
-        const waitForDebounce = () => new Promise(resolve => setTimeout(resolve, EMI_VALIDATE_DEBOUNCE_MS + 50));
+        const waitForDebounce = () => act(() => jest.advanceTimersByTimeAsync(EMI_VALIDATE_DEBOUNCE_MS + 50));
 
         /** The card form reports its own (empty) state once its effects run after mounting */
         const settleCard = waitForDebounce;
@@ -1445,9 +1445,14 @@ describe('EMI', () => {
         };
 
         beforeEach(() => {
+            jest.useFakeTimers({ advanceTimers: true });
             mockedValidateEmi.mockReset();
             mockedValidateEmi.mockResolvedValue(eligible);
             httpPostMock.mockClear();
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
         });
 
         test('should send exactly the documented request once the card number and expiry date are complete', async () => {
@@ -1779,6 +1784,21 @@ describe('EMI', () => {
             await waitForDebounce();
 
             expect(mockedValidateEmi).not.toHaveBeenCalled();
+        });
+
+        test('should ignore a response that arrives after the component is unmounted', async () => {
+            let resolveLate: (response: CheckoutSessionEmiValidateResponse) => void = () => {};
+            mockedValidateEmi.mockReturnValueOnce(new Promise(resolve => (resolveLate = resolve)));
+            const { emi, handleUnsupportedCard } = await mountEmi();
+
+            fillCard(emi);
+            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
+            emi.unmount();
+
+            resolveLate(ineligible);
+            await waitForDebounce();
+
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
         test('should keep validating when the shopper presses pay with an incomplete form', async () => {

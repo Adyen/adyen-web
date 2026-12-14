@@ -3,26 +3,13 @@ import UIElement from '../internal/UIElement';
 import CardElement from '../Card';
 import { EMIComponent } from './EMIComponent';
 import { TxVariants } from '../tx-variants';
-import {
-    areValidIssuers,
-    buildEmiIssuerInstallment,
-    buildEmiPlanPayload,
-    buildEmiValidatePaymentMethod,
-    getEmiPlansError,
-    isEmiValidateResponse,
-    isEmiValidationIneligible
-} from './utils';
+import { EmiCardValidation } from './EmiCardValidation';
+import { areValidIssuers, buildEmiPlanPayload, getEmiPlansError } from './utils';
 import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import type { ICore } from '../../core/types';
-import type {
-    CheckoutSessionEmiPlansResponse,
-    CheckoutSessionEmiValidateRequestData,
-    CheckoutSessionEmiValidateResponse
-} from '../../core/CheckoutSession/types';
-import { ENCRYPTED_CARD_NUMBER } from '../internal/SecuredFields/lib/constants';
-import type { CardBinValueData } from '../internal/SecuredFields/lib/types';
+import type { CheckoutSessionEmiPlansResponse } from '../../core/CheckoutSession/types';
 import type { UIElementStatus } from '../internal/UIElement/types';
 import { EMIConfiguration, EMISupportedPaymentMethod } from './types';
 import type {
@@ -31,7 +18,6 @@ import type {
     EMIPaymentData,
     EmiSelection,
     EmiSelectTarget,
-    EmiValidatePaymentMethod,
     EMISupportedPaymentMethodElement,
     EMISupportedPaymentMethodElements
 } from './types';
@@ -41,10 +27,7 @@ import {
     EMI_NO_INSTALLMENT_PLANS_MESSAGE,
     EMI_NO_SUPPORTED_PAYMENT_METHOD_MESSAGE,
     EMI_PLANS_NOT_SUPPORTED_WITH_SESSIONS_MESSAGE,
-    EMI_INELIGIBLE_CARD_ERROR,
     EMI_PLANS_TIMEOUT_MS,
-    EMI_VALIDATE_DEBOUNCE_MS,
-    EMI_VALIDATE_TIMEOUT_MS,
     SUPPORTED_PAYMENT_METHODS
 } from './constants';
 
@@ -58,10 +41,11 @@ class EMI extends UIElement<EMIConfiguration> {
     private issuersPromise?: Promise<EmiIssuer[]>;
     private emiToken?: string;
 
-    private validationKey?: string;
-    private validationTimer?: ReturnType<typeof setTimeout>;
-    private validationRequestId = 0;
-    private lastValidatedPaymentMethod?: EmiValidatePaymentMethod;
+    private readonly cardValidation = new EmiCardValidation({
+        getSession: () => this.core.session,
+        getCard: () => this.card,
+        getSelection: () => this.state.emiSelection
+    });
 
     constructor(checkout: ICore, props?: EMIConfiguration) {
         super(checkout, props);
@@ -99,9 +83,12 @@ class EMI extends UIElement<EMIConfiguration> {
             elementRef: this.elementRef,
             onChange: () => {
                 this.onChange();
-                this.onCardChange();
+                this.cardValidation.onCardChange();
             },
-            onBinValue: this.onCardBinValue
+            onBinValue: event => {
+                this.props.supportedPaymentMethodsConfiguration?.card?.onBinValue?.(event);
+                this.cardValidation.onBinValue(event);
+            }
         });
     }
 
@@ -201,12 +188,12 @@ class EMI extends UIElement<EMIConfiguration> {
 
     public override submit(): void {
         // A response that arrives once the payment has started must not flag the card being paid with
-        if (this.isValid) this.cancelValidation();
+        if (this.isValid) this.cardValidation.cancel();
         super.submit();
     }
 
     public override unmount(): this {
-        this.cancelValidation();
+        this.cardValidation.cancel();
         return super.unmount();
     }
 
@@ -263,112 +250,8 @@ class EMI extends UIElement<EMIConfiguration> {
 
         if (target === UiTarget.emiProvider) this.trackPlansDisplayed(emiSelection);
 
-        // Showing the error removes the encrypted number from the card state. Clearing it makes the
-        // secured field send the number again, which then validates the card against the new plan.
-        if (this.hasIneligibleCardError) this.clearIneligibleCardError();
-        this.validateCard();
+        this.cardValidation.onPlanChange();
     };
-
-    private get hasIneligibleCardError(): boolean {
-        return this.card?.state.errors?.[ENCRYPTED_CARD_NUMBER]?.error === EMI_INELIGIBLE_CARD_ERROR;
-    }
-
-    private showIneligibleCardError(): void {
-        this.card?.handleUnsupportedCard({ type: 'card', fieldType: ENCRYPTED_CARD_NUMBER, error: EMI_INELIGIBLE_CARD_ERROR });
-    }
-
-    private clearIneligibleCardError(): void {
-        this.card?.handleUnsupportedCard({ type: 'card', fieldType: ENCRYPTED_CARD_NUMBER, error: '' });
-    }
-
-    private readonly onCardChange = (): void => {
-        if (this.hasIneligibleCardError && this.hasCardDetailsChangedSinceValidation()) {
-            this.clearIneligibleCardError();
-            return;
-        }
-
-        this.validateCard();
-    };
-
-    /**
-     * While the error shows, the secured field holds back the card number, so a corrected expiry date
-     * or holder name can only be validated once the error is cleared.
-     */
-    private hasCardDetailsChangedSinceValidation(): boolean {
-        const lastValidated = this.lastValidatedPaymentMethod;
-        const { encryptedExpiryMonth, encryptedExpiryYear, holderName } = this.card?.state.data ?? {};
-        if (!lastValidated || !encryptedExpiryMonth || !encryptedExpiryYear) return false;
-
-        return (
-            encryptedExpiryMonth !== lastValidated.encryptedExpiryMonth ||
-            encryptedExpiryYear !== lastValidated.encryptedExpiryYear ||
-            (holderName?.trim() ? holderName : undefined) !== lastValidated.holderName
-        );
-    }
-
-    /**
-     * The secured field holds back the card number while the shopper's number is flagged as unsupported,
-     * and a new BIN does not clear an error that the bin lookup did not set.
-     */
-    private readonly onCardBinValue = (event: CardBinValueData): void => {
-        this.props.supportedPaymentMethodsConfiguration?.card?.onBinValue?.(event);
-
-        if (event.encryptedBin && this.hasIneligibleCardError) this.clearIneligibleCardError();
-    };
-
-    private cancelValidation(): void {
-        clearTimeout(this.validationTimer);
-        this.validationTimer = undefined;
-        this.validationKey = undefined;
-        this.validationRequestId++;
-    }
-
-    private validateCard(): void {
-        if (!this.core.session) return;
-
-        const selection: EmiSelection | undefined = this.state.emiSelection;
-        const paymentMethod = buildEmiValidatePaymentMethod(this.card?.state.data);
-
-        if (!selection || !paymentMethod) {
-            this.cancelValidation();
-            return;
-        }
-
-        const data: CheckoutSessionEmiValidateRequestData = {
-            paymentMethod,
-            issuerInstallment: buildEmiIssuerInstallment(selection.issuer, selection.plan)
-        };
-        const key = JSON.stringify(data);
-        if (key === this.validationKey) return;
-
-        this.cancelValidation();
-        this.validationKey = key;
-        this.validationTimer = setTimeout(() => void this.requestValidation(data), EMI_VALIDATE_DEBOUNCE_MS);
-    }
-
-    private async requestValidation(data: CheckoutSessionEmiValidateRequestData): Promise<void> {
-        const { session } = this.core;
-        if (!session) return;
-
-        const requestId = ++this.validationRequestId;
-        this.lastValidatedPaymentMethod = data.paymentMethod;
-
-        let response: CheckoutSessionEmiValidateResponse;
-        try {
-            response = await session.validateEmi(data, EMI_VALIDATE_TIMEOUT_MS);
-        } catch {
-            // Validation is advisory: on any failure the payment goes ahead and authorisation does the real check
-            return;
-        }
-
-        if (requestId !== this.validationRequestId || !isEmiValidateResponse(response)) return;
-
-        if (isEmiValidationIneligible(response)) {
-            this.showIneligibleCardError();
-        } else if (this.hasIneligibleCardError) {
-            this.clearIneligibleCardError();
-        }
-    }
 
     private trackPlansDisplayed({ issuer, plan }: EmiSelection): void {
         this.trackSelectDisplayed(
