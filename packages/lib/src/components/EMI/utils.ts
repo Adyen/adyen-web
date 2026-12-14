@@ -1,6 +1,7 @@
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { getLocalisedPercentageFromBasisPoints } from '../../utils/percentage-util';
+import { TxVariants } from '../tx-variants';
 import { EMI_PLANS_ERROR_PREFIX, PLAN_TAGS } from './constants';
 import type Language from '../../language/Language';
 import type { TagProps } from '../internal/Tag/types';
@@ -50,7 +51,7 @@ export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValida
     if (!encryptedCardNumber || !encryptedExpiryMonth || !encryptedExpiryYear) return null;
 
     return {
-        type: 'scheme',
+        type: TxVariants.scheme,
         encryptedCardNumber,
         encryptedExpiryMonth,
         encryptedExpiryYear,
