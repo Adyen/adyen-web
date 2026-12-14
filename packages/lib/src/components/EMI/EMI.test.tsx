@@ -1547,17 +1547,24 @@ describe('EMI', () => {
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
-        test('should send no analytics and call no onError for an ineligible card', async () => {
+        test('should report the ineligible card like any other card field error, with no error event and no onError', async () => {
             mockedValidateEmi.mockResolvedValue(ineligible);
             const onError = jest.fn();
-            const { emi, sendAnalytics, handleUnsupportedCard } = await mountEmi({ onError });
+            const { emi, sendAnalytics } = createEmi({ onError });
+            await renderWithPlans(emi);
+            await settleCard();
             sendAnalytics.mockClear();
 
             fillCard(emi);
-            await waitFor(() => expect(handleUnsupportedCard).toHaveBeenCalled());
 
+            expect(await screen.findByText('This card type is not supported')).toBeInTheDocument();
+            await waitFor(() =>
+                expect(validationErrorEvents(sendAnalytics)).toEqual([
+                    expect.objectContaining({ component: TxVariants.scheme, target: 'card_number', validationErrorCode: '904' })
+                ])
+            );
+            expect(errorEvents(sendAnalytics)).toHaveLength(0);
             expect(onError).not.toHaveBeenCalled();
-            expect(sendAnalytics).not.toHaveBeenCalled();
         });
 
         test('should clear the error and validate the new plan when the shopper switches plan', async () => {
@@ -1636,13 +1643,27 @@ describe('EMI', () => {
             const { emi, handleUnsupportedCard } = await mountEmi();
             await showIneligibleError(emi, handleUnsupportedCard);
 
-            const { encryptedCardNumber, ...dataWithoutNumber } = encryptedCard;
-            fillCard(emi, { ...dataWithoutNumber, encryptedSecurityCode: 'test-encrypted-cvc' });
+            fillCard(emi, {
+                encryptedExpiryMonth: 'test-encrypted-month',
+                encryptedExpiryYear: 'test-encrypted-year',
+                encryptedSecurityCode: 'test-encrypted-cvc'
+            });
             await waitForDebounce();
 
-            expect(encryptedCardNumber).toBeDefined();
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
             expect(mockedValidateEmi).not.toHaveBeenCalled();
+        });
+
+        test('should clear the error and validate again when the holder name changes', async () => {
+            const { emi, handleUnsupportedCard } = await mountEmi();
+            await showIneligibleError(emi, handleUnsupportedCard);
+
+            fillCard(emi, { encryptedExpiryMonth: 'test-encrypted-month', encryptedExpiryYear: 'test-encrypted-year', holderName: 'J. Smith' });
+
+            expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(''));
+            fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent', holderName: 'J. Smith' });
+            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
+            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).toHaveProperty('holderName', 'J. Smith');
         });
 
         test('should clear the error when the shopper enters a card with another BIN, and still call the merchant onBinValue', async () => {
@@ -1655,6 +1676,17 @@ describe('EMI', () => {
 
             expect(onBinValue).toHaveBeenCalledWith(binValue);
             expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(''));
+        });
+
+        test('should keep the error when the bin value carries no encrypted bin', async () => {
+            const onBinValue = jest.fn();
+            const { emi, handleUnsupportedCard } = await mountEmi({ supportedPaymentMethodsConfiguration: { card: { onBinValue } } });
+            await showIneligibleError(emi, handleUnsupportedCard);
+
+            cardOf(emi).props.onBinValue?.({ type: 'card', binValue: '' });
+
+            expect(onBinValue).toHaveBeenCalled();
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
         test('should apply only the response of the latest request', async () => {
@@ -1687,6 +1719,36 @@ describe('EMI', () => {
             await waitForDebounce();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
+        });
+
+        test('should ignore a response that arrives after the shopper paid', async () => {
+            let resolveLate: (response: CheckoutSessionEmiValidateResponse) => void = () => {};
+            mockedValidateEmi.mockReturnValueOnce(new Promise(resolve => (resolveLate = resolve)));
+            const { emi, handleUnsupportedCard } = await mountEmi();
+            jest.spyOn(cardOf(emi), 'isValid', 'get').mockReturnValue(true);
+            const executePaymentsCall = jest
+                .spyOn(emi as unknown as { executePaymentsCall: () => void }, 'executePaymentsCall')
+                .mockImplementation(() => {});
+
+            fillCard(emi);
+            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
+            emi.submit();
+
+            resolveLate(ineligible);
+            await waitForDebounce();
+
+            expect(executePaymentsCall).toHaveBeenCalled();
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
+        });
+
+        test('should not send a pending validation once the component is unmounted', async () => {
+            const { emi } = await mountEmi();
+
+            fillCard(emi);
+            emi.unmount();
+            await waitForDebounce();
+
+            expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
 
         test('should not block submit while a request is in flight', async () => {

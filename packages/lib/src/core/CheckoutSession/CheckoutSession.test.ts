@@ -112,7 +112,7 @@ describe('CheckoutSession', () => {
         });
     });
 
-    describe('emiValidate', () => {
+    describe('validateEmi', () => {
         const validateRequestData = {
             paymentMethod: {
                 type: 'scheme' as const,
