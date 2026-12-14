@@ -6,6 +6,7 @@ import {
     buildEmiIssuerInstallment,
     buildEmiPlanPayload,
     buildEmiValidatePaymentMethod,
+    isEmiValidateResponse,
     isEmiValidationIneligible,
     formatInterestRate,
     getEmiPlansError,
@@ -15,7 +16,7 @@ import {
     isValidIssuer,
     areValidIssuers
 } from './utils';
-import { EMI_PLANS_ERROR_PREFIX } from './constants';
+import { EMI_PLANS_ERROR_PREFIX, EMI_VALIDATION_STATUS } from './constants';
 import { emiPlansResponseMock } from './stories/mocks';
 import type { EmiIssuer, EmiPlan, EmiPlanPayload } from './types';
 
@@ -397,26 +398,57 @@ describe('buildEmiValidatePaymentMethod', () => {
 
 describe('isEmiValidationIneligible', () => {
     test('should be false when the card and every offer are eligible', () => {
-        expect(isEmiValidationIneligible({ status: 'ELIGIBLE', offers: [{ offerId: 'offer-1', status: 'ELIGIBLE' }] })).toBe(false);
+        expect(
+            isEmiValidationIneligible({
+                status: EMI_VALIDATION_STATUS.ELIGIBLE,
+                offers: [{ offerId: 'offer-1', status: EMI_VALIDATION_STATUS.ELIGIBLE }]
+            })
+        ).toBe(false);
     });
 
     test('should be false when the card is eligible and the plan has no offers', () => {
-        expect(isEmiValidationIneligible({ status: 'ELIGIBLE' })).toBe(false);
+        expect(isEmiValidationIneligible({ status: EMI_VALIDATION_STATUS.ELIGIBLE })).toBe(false);
     });
 
     test('should be true when the card is ineligible', () => {
-        expect(isEmiValidationIneligible({ status: 'INELIGIBLE', offers: [] })).toBe(true);
+        expect(isEmiValidationIneligible({ status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] })).toBe(true);
     });
 
     test('should be true when the card is eligible but an offer is not', () => {
         expect(
             isEmiValidationIneligible({
-                status: 'ELIGIBLE',
+                status: EMI_VALIDATION_STATUS.ELIGIBLE,
                 offers: [
-                    { offerId: 'offer-1', status: 'ELIGIBLE' },
-                    { offerId: 'offer-2', status: 'INELIGIBLE' }
+                    { offerId: 'offer-1', status: EMI_VALIDATION_STATUS.ELIGIBLE },
+                    { offerId: 'offer-2', status: EMI_VALIDATION_STATUS.INELIGIBLE }
                 ]
             })
         ).toBe(true);
+    });
+});
+
+describe('isEmiValidateResponse', () => {
+    test.each([
+        { status: EMI_VALIDATION_STATUS.ELIGIBLE },
+        { status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] },
+        {
+            status: EMI_VALIDATION_STATUS.ELIGIBLE,
+            offers: [{ offerId: 'offer-1', status: EMI_VALIDATION_STATUS.INELIGIBLE }],
+            sessionData: 'test-session-data'
+        }
+    ])('should accept %p', response => {
+        expect(isEmiValidateResponse(response)).toBe(true);
+    });
+
+    test.each([
+        undefined,
+        null,
+        EMI_VALIDATION_STATUS.ELIGIBLE,
+        {},
+        { status: 'ERROR' },
+        { status: 'eligible' },
+        { status: EMI_VALIDATION_STATUS.ELIGIBLE, offers: {} }
+    ])('should reject %p', response => {
+        expect(isEmiValidateResponse(response)).toBe(false);
     });
 });
