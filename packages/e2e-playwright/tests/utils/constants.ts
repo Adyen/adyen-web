@@ -25,9 +25,7 @@ export const MULTI_LUHN_MAESTRO = '6771830999991239343'; // maestro that passes 
 export const THREEDS2_MAESTRO_CARD = '5000550000000029';
 export const EMI_TEST_CARD = '5548370000000013'; // HDFC-issued; /payments rejects other test cards with 1086_101 (issuer mismatch)
 export const EMI_TEST_CARD_PROVIDER = 'HDFC Bank';
-// Placeholders until QA confirms which HDFC plans the test card is (not) eligible for on /emi/validate
-export const EMI_INELIGIBLE_PLAN = /6 months/;
-export const EMI_ELIGIBLE_PLAN = /3 months/;
+export const EMI_OTHER_PROVIDER = 'ICICI Bank'; // Any plan of a provider other than the card's is ineligible on /emi/validate
 
 export const UNKNOWN_BIN_CARD = '135410014004955'; // card that is not in the test DBs (uatp)
 export const UNKNOWN_BIN_CARD_REGEX_VISA = '4354100140049554'; // card that is not in the test DBs but which our regEx will recognise as Visa
