@@ -22,7 +22,6 @@ export const EMI_VALIDATION_STATUS = {
     INELIGIBLE: 'INELIGIBLE'
 } as const;
 
-/** Gives the shopper time to finish typing the holder name before the card is validated */
 export const EMI_VALIDATE_DEBOUNCE_MS = 300;
 
 /** 'This card type is not supported'. Not the bin lookup error (cc.num.903), so EMI only ever clears the error it set */
