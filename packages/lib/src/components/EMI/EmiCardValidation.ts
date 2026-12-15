@@ -14,15 +14,14 @@ interface EmiCardValidationOptions {
 }
 
 export class EmiCardValidation {
-    private key?: string;
-    private timer?: ReturnType<typeof setTimeout>;
-    private requestId = 0;
+    private requestKey?: string;
+    private debounceTimer?: ReturnType<typeof setTimeout>;
     private lastValidatedPaymentMethod?: EmiValidatePaymentMethod;
 
     constructor(private readonly options: EmiCardValidationOptions) {}
 
     public onCardChange(): void {
-        if (this.hasIneligibleCardError && this.hasCardDetailsChangedSinceValidation()) {
+        if (this.hasIneligibleCardError && this.hasExpiryDateChangedSinceValidation()) {
             this.clearIneligibleCardError();
             return;
         }
@@ -42,10 +41,8 @@ export class EmiCardValidation {
     }
 
     public cancel(): void {
-        clearTimeout(this.timer);
-        this.timer = undefined;
-        this.key = undefined;
-        this.requestId++;
+        clearTimeout(this.debounceTimer);
+        this.requestKey = undefined;
     }
 
     private get card(): CardElement | undefined {
@@ -64,20 +61,21 @@ export class EmiCardValidation {
         this.card?.handleUnsupportedCard({ type: 'card', fieldType: ENCRYPTED_CARD_NUMBER, error: '' });
     }
 
-    private hasCardDetailsChangedSinceValidation(): boolean {
+    private isCurrentRequest(key: string): boolean {
+        return key === this.requestKey;
+    }
+
+    private hasExpiryDateChangedSinceValidation(): boolean {
         const lastValidated = this.lastValidatedPaymentMethod;
-        const { encryptedExpiryMonth, encryptedExpiryYear, holderName } = this.card?.state.data ?? {};
+        const { encryptedExpiryMonth, encryptedExpiryYear } = this.card?.state.data ?? {};
         if (!lastValidated || !encryptedExpiryMonth || !encryptedExpiryYear) return false;
 
-        return (
-            encryptedExpiryMonth !== lastValidated.encryptedExpiryMonth ||
-            encryptedExpiryYear !== lastValidated.encryptedExpiryYear ||
-            (holderName?.trim() ? holderName : undefined) !== lastValidated.holderName
-        );
+        return encryptedExpiryMonth !== lastValidated.encryptedExpiryMonth || encryptedExpiryYear !== lastValidated.encryptedExpiryYear;
     }
 
     private validate(): void {
-        if (!this.options.getSession()) return;
+        const session = this.options.getSession();
+        if (!session) return;
 
         const selection = this.options.getSelection();
         const paymentMethod = buildEmiValidatePaymentMethod(this.card?.state.data);
@@ -91,19 +89,19 @@ export class EmiCardValidation {
             paymentMethod,
             issuerInstallment: buildEmiIssuerInstallment(selection.issuer, selection.plan)
         };
-        const key = JSON.stringify(data);
-        if (key === this.key) return;
 
-        this.cancel();
-        this.key = key;
-        this.timer = setTimeout(() => void this.request(data), EMI_VALIDATE_DEBOUNCE_MS);
+        this.debounceRequest(session, data, JSON.stringify(data));
     }
 
-    private async request(data: CheckoutSessionEmiValidateRequestData): Promise<void> {
-        const session = this.options.getSession();
-        if (!session) return;
+    private debounceRequest(session: NonNullable<ICore['session']>, data: CheckoutSessionEmiValidateRequestData, key: string): void {
+        if (this.isCurrentRequest(key)) return;
 
-        const requestId = ++this.requestId;
+        clearTimeout(this.debounceTimer);
+        this.requestKey = key;
+        this.debounceTimer = setTimeout(() => void this.request(session, data, key), EMI_VALIDATE_DEBOUNCE_MS);
+    }
+
+    private async request(session: NonNullable<ICore['session']>, data: CheckoutSessionEmiValidateRequestData, key: string): Promise<void> {
         this.lastValidatedPaymentMethod = data.paymentMethod;
 
         let response: CheckoutSessionEmiValidateResponse;
@@ -114,7 +112,7 @@ export class EmiCardValidation {
             return;
         }
 
-        if (requestId !== this.requestId || !isEmiValidateResponse(response)) return;
+        if (!this.isCurrentRequest(key) || !isEmiValidateResponse(response)) return;
 
         if (isEmiValidationIneligible(response)) {
             this.showIneligibleCardError();

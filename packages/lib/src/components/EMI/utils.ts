@@ -41,15 +41,14 @@ export const buildEmiIssuerInstallment = (issuer: EmiIssuer, plan: EmiPlan): Emi
 });
 
 export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValidatePaymentMethod | null => {
-    const { encryptedCardNumber, encryptedExpiryMonth, encryptedExpiryYear, holderName } = cardData ?? {};
+    const { encryptedCardNumber, encryptedExpiryMonth, encryptedExpiryYear } = cardData ?? {};
     if (!encryptedCardNumber || !encryptedExpiryMonth || !encryptedExpiryYear) return null;
 
     return {
         type: TxVariants.scheme,
         encryptedCardNumber,
         encryptedExpiryMonth,
-        encryptedExpiryYear,
-        ...(holderName?.trim() && { holderName })
+        encryptedExpiryYear
     };
 };
 

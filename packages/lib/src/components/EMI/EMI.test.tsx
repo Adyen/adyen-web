@@ -1398,10 +1398,8 @@ describe('EMI', () => {
 
         const unsupportedCardError = (error: string) => ({ type: 'card', fieldType: 'encryptedCardNumber', error });
 
-        const waitForDebounce = () => act(() => jest.advanceTimersByTimeAsync(EMI_VALIDATE_DEBOUNCE_MS + 50));
-
-        /** The card form reports its own (empty) state once its effects run after mounting */
-        const settleCard = waitForDebounce;
+        /** Lets the card form's effects (it reports its own state after mounting), the delay and pending responses run */
+        const settle = () => act(() => jest.advanceTimersByTimeAsync(EMI_VALIDATE_DEBOUNCE_MS + 50));
 
         const fillCard = (emi: EMI, data: Record<string, string | undefined> = encryptedCard) => cardOf(emi).setState({ data: { ...data } });
 
@@ -1421,7 +1419,7 @@ describe('EMI', () => {
         const mountEmi = async (props: Partial<EMIConfiguration> = {}) => {
             const { emi, sendAnalytics } = createEmi(props);
             await renderWithPlans(emi);
-            await settleCard();
+            await settle();
             const handleUnsupportedCard = mockUnsupportedCardHandling(emi);
             return { emi, sendAnalytics, handleUnsupportedCard };
         };
@@ -1471,27 +1469,28 @@ describe('EMI', () => {
             );
         });
 
-        test('should send the holder name when filled in, and validate again when it changes', async () => {
+        test('should not send the holder name, nor validate again when it changes', async () => {
             const { emi } = await mountEmi();
 
             fillCard(emi, { ...encryptedCard, holderName: 'J. Smith' });
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).toHaveProperty('holderName', 'J. Smith');
+            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).not.toHaveProperty('holderName');
 
             fillCard(emi, { ...encryptedCard, holderName: 'J. Smithson' });
-            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(2));
-            expect(mockedValidateEmi.mock.calls[1][0].paymentMethod).toHaveProperty('holderName', 'J. Smithson');
+            await settle();
+
+            expect(mockedValidateEmi).toHaveBeenCalledTimes(1);
         });
 
-        test('should send one request for a holder name typed letter by letter', async () => {
+        test('should send one request when the card number is encrypted twice in quick succession', async () => {
             const { emi } = await mountEmi();
 
-            ['J', 'J.', 'J. S', 'J. Sm'].forEach(holderName => fillCard(emi, { ...encryptedCard, holderName }));
+            fillCard(emi);
+            fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-again' });
+            await settle();
 
-            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            await waitForDebounce();
             expect(mockedValidateEmi).toHaveBeenCalledTimes(1);
-            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).toHaveProperty('holderName', 'J. Sm');
+            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).toHaveProperty('encryptedCardNumber', 'test-encrypted-number-again');
         });
 
         test('should not validate before the expiry date is complete', async () => {
@@ -1499,7 +1498,7 @@ describe('EMI', () => {
 
             fillCard(emi, { encryptedCardNumber: 'test-encrypted-number' });
             fillCard(emi, { encryptedCardNumber: 'test-encrypted-number', encryptedExpiryMonth: 'test-encrypted-month' });
-            await waitForDebounce();
+            await settle();
 
             expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
@@ -1511,7 +1510,7 @@ describe('EMI', () => {
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
 
             fillCard(emi, { ...encryptedCard, encryptedSecurityCode: 'test-encrypted-cvc' });
-            await waitForDebounce();
+            await settle();
 
             expect(mockedValidateEmi).toHaveBeenCalledTimes(1);
         });
@@ -1520,7 +1519,7 @@ describe('EMI', () => {
             mockedValidateEmi.mockResolvedValue(ineligible);
             const { emi } = createEmi();
             await renderWithPlans(emi);
-            await settleCard();
+            await settle();
 
             fillCard(emi);
 
@@ -1548,7 +1547,7 @@ describe('EMI', () => {
 
             fillCard(emi);
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalled());
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
@@ -1558,7 +1557,7 @@ describe('EMI', () => {
             const onError = jest.fn();
             const { emi, sendAnalytics } = createEmi({ onError });
             await renderWithPlans(emi);
-            await settleCard();
+            await settle();
             sendAnalytics.mockClear();
 
             fillCard(emi);
@@ -1623,7 +1622,7 @@ describe('EMI', () => {
 
             await selectPlan(/6 months/i);
             cardOf(emi).props.onBinValue?.({ type: 'card', binValue: '', encryptedBin: 'test-encrypted-bin' });
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
             expect(mockedValidateEmi).not.toHaveBeenCalled();
@@ -1654,22 +1653,21 @@ describe('EMI', () => {
                 encryptedExpiryYear: 'test-encrypted-year',
                 encryptedSecurityCode: 'test-encrypted-cvc'
             });
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
             expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
 
-        test('should clear the error and validate again when the holder name changes', async () => {
+        test('should keep the error when the holder name changes', async () => {
             const { emi, handleUnsupportedCard } = await mountEmi();
             await showIneligibleError(emi, handleUnsupportedCard);
 
             fillCard(emi, { encryptedExpiryMonth: 'test-encrypted-month', encryptedExpiryYear: 'test-encrypted-year', holderName: 'J. Smith' });
+            await settle();
 
-            expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(''));
-            fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent', holderName: 'J. Smith' });
-            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            expect(mockedValidateEmi.mock.calls[0][0].paymentMethod).toHaveProperty('holderName', 'J. Smith');
+            expect(handleUnsupportedCard).not.toHaveBeenCalled();
+            expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
 
         test('should clear the error when the shopper enters a card with another BIN, and still call the merchant onBinValue', async () => {
@@ -1695,17 +1693,6 @@ describe('EMI', () => {
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
-        test('should keep the error when only spaces are typed in the holder name', async () => {
-            const { emi, handleUnsupportedCard } = await mountEmi();
-            await showIneligibleError(emi, handleUnsupportedCard);
-
-            fillCard(emi, { encryptedExpiryMonth: 'test-encrypted-month', encryptedExpiryYear: 'test-encrypted-year', holderName: '   ' });
-            await waitForDebounce();
-
-            expect(handleUnsupportedCard).not.toHaveBeenCalled();
-            expect(mockedValidateEmi).not.toHaveBeenCalled();
-        });
-
         test.each<[string, unknown]>([
             ['an empty response', undefined],
             ['an unknown status', { status: 'ERROR', offers: [] }],
@@ -1719,7 +1706,7 @@ describe('EMI', () => {
             handleUnsupportedCard.mockClear();
             fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent' });
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
@@ -1733,10 +1720,10 @@ describe('EMI', () => {
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
             await selectPlan(/6 months/i);
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(2));
-            await waitForDebounce();
+            await settle();
 
             resolveStale(ineligible);
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
@@ -1751,7 +1738,7 @@ describe('EMI', () => {
             fillCard(emi, { encryptedExpiryMonth: 'test-encrypted-month', encryptedExpiryYear: 'test-encrypted-year' });
 
             resolveStale(ineligible);
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
@@ -1770,7 +1757,7 @@ describe('EMI', () => {
             emi.submit();
 
             resolveLate(ineligible);
-            await waitForDebounce();
+            await settle();
 
             expect(executePaymentsCall).toHaveBeenCalled();
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
@@ -1781,7 +1768,7 @@ describe('EMI', () => {
 
             fillCard(emi);
             emi.unmount();
-            await waitForDebounce();
+            await settle();
 
             expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
@@ -1796,13 +1783,15 @@ describe('EMI', () => {
             emi.unmount();
 
             resolveLate(ineligible);
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
-        test('should keep validating when the shopper presses pay with an incomplete form', async () => {
-            const { emi } = await mountEmi();
+        test('should still apply the response when the shopper presses pay with an incomplete form', async () => {
+            let resolvePending: (response: CheckoutSessionEmiValidateResponse) => void = () => {};
+            mockedValidateEmi.mockReturnValueOnce(new Promise(resolve => (resolvePending = resolve)));
+            const { emi, handleUnsupportedCard } = await mountEmi();
             const card = cardOf(emi);
             jest.spyOn(card, 'isValid', 'get').mockReturnValue(false);
             // The card form's own state holds no encrypted fields in this test, so keep it from reporting it
@@ -1810,8 +1799,9 @@ describe('EMI', () => {
 
             fillCard(emi);
             emi.submit();
+            resolvePending(ineligible);
 
-            await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
+            await waitFor(() => expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(EMI_INELIGIBLE_CARD_ERROR)));
         });
 
         test('should not block submit while a request is in flight', async () => {
@@ -1844,7 +1834,7 @@ describe('EMI', () => {
 
             fillCard(emi);
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalled());
-            await waitForDebounce();
+            await settle();
 
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
             expect(onError).not.toHaveBeenCalled();
@@ -1861,10 +1851,10 @@ describe('EMI', () => {
             coreWithEmi.session = undefined;
             const emi = new EMI(coreWithEmi, { ...baseProps, issuers: emiPlansResponseMock.issuers });
             await renderWithPlans(emi);
-            await settleCard();
+            await settle();
 
             fillCard(emi);
-            await waitForDebounce();
+            await settle();
 
             expect(httpPostMock).not.toHaveBeenCalledWith(
                 expect.objectContaining({ path: expect.stringContaining('emi/validate') }),
