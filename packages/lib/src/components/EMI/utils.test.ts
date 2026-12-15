@@ -361,30 +361,21 @@ describe('buildEmiValidatePaymentMethod', () => {
     };
 
     test('should build exactly the documented fields from the encrypted card', () => {
-        const paymentMethod = buildEmiValidatePaymentMethod({ ...cardData, holderName: 'J. Smith' });
+        const paymentMethod = buildEmiValidatePaymentMethod(cardData);
 
-        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData, holderName: 'J. Smith' });
-        expect(Object.keys(paymentMethod ?? {})).toEqual([
-            'type',
-            'encryptedCardNumber',
-            'encryptedExpiryMonth',
-            'encryptedExpiryYear',
-            'holderName'
-        ]);
+        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData });
+        expect(Object.keys(paymentMethod ?? {})).toEqual(['type', 'encryptedCardNumber', 'encryptedExpiryMonth', 'encryptedExpiryYear']);
     });
 
-    test('should pick only the documented fields from the card data', () => {
+    test('should pick only the documented fields from the card data, never the holder name', () => {
         const paymentMethod = buildEmiValidatePaymentMethod({
             ...cardData,
+            holderName: 'J. Smith',
             encryptedSecurityCode: 'test-encrypted-cvc',
             brand: 'visa'
         } as Parameters<typeof buildEmiValidatePaymentMethod>[0]);
 
         expect(paymentMethod).toEqual({ type: 'scheme', ...cardData });
-    });
-
-    test.each(['', '   ', undefined])('should leave the holder name out when it is %p', holderName => {
-        expect(buildEmiValidatePaymentMethod({ ...cardData, holderName })).not.toHaveProperty('holderName');
     });
 
     test.each(['encryptedCardNumber', 'encryptedExpiryMonth', 'encryptedExpiryYear'])('should build nothing without %s', field => {

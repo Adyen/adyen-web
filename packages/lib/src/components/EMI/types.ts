@@ -116,7 +116,6 @@ export interface EmiValidatePaymentMethod {
     encryptedCardNumber: string;
     encryptedExpiryMonth: string;
     encryptedExpiryYear: string;
-    holderName?: string;
 }
 
 /** The encrypted card fields the /emi/validate request is built from */
@@ -124,7 +123,6 @@ export interface EmiCardData {
     encryptedCardNumber?: string;
     encryptedExpiryMonth?: string;
     encryptedExpiryYear?: string;
-    holderName?: string;
 }
 
 export interface EmiValidateOffer {
