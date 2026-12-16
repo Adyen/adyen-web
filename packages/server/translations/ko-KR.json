@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "주별 결제 %{count}건",
     "payto.mandate.frequency.biWeekly": "2주마다 결제 %{count}건",
     "payto.mandate.frequency.monthly": "월별 결제 %{count}건",
-    "payto.mandate.frequency.quarterly": "분기별 결제 %{count}건",
+    "payto.mandate.frequency.quarterly": "매 분기 결제 %{count}건",
     "payto.mandate.frequency.halfYearly": "반년마다 결제 %{count}건",
     "payto.mandate.frequency.yearly": "연간 결제 %{count}건",
     "payto.label.firstName": "계좌 소유자 이름(이름)",

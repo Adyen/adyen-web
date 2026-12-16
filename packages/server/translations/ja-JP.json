@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "%{count}件の支払を毎週",
     "payto.mandate.frequency.biWeekly": "%{count}件の支払を隔週",
     "payto.mandate.frequency.monthly": "%{count}件の支払を毎月",
-    "payto.mandate.frequency.quarterly": "%{count}件の支払を毎四半期",
+    "payto.mandate.frequency.quarterly": "四半期ごとに%{count}件の支払い",
     "payto.mandate.frequency.halfYearly": "%{count}件の支払を半年毎",
     "payto.mandate.frequency.yearly": "%{count}件の支払を毎年",
     "payto.label.firstName": "口座名義人の名",

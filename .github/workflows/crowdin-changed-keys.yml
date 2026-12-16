@@ -1,0 +1,154 @@
+name: Crowdin changed keys
+
+on:
+    pull_request:
+        paths:
+            - packages/server/translations/en-US.json
+    # Runs the workflow file from the default branch, so it only works once this file is on main
+    issue_comment:
+        types: [created]
+
+jobs:
+    changed-keys:
+        # Fork PRs have no secrets and a read-only token. A comment only counts from someone with write-level access.
+        if: >-
+            (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+            (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+            startsWith(github.event.comment.body, '/sync-translations') &&
+            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+        # Crowdin returns 409 on parallel builds. Set on the job so that unrelated comments do not take the slot.
+        concurrency:
+            group: crowdin-${{ github.event.pull_request.number || github.event.issue.number }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            pull-requests: write
+        env:
+            DIR: packages/server/translations
+            PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        steps:
+            - name: Acknowledge the comment
+              if: github.event_name == 'issue_comment'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes
+
+            # A comment event carries no branch information
+            - name: Find the PR branches
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+                      --jq '"head_ref=\(.head.ref)", "base_ref=\(.base.ref)", "same_repo=\(.head.repo.full_name == "'"$GITHUB_REPOSITORY"'")"' >> "$GITHUB_OUTPUT"
+                  if ! grep -qx 'same_repo=true' "$GITHUB_OUTPUT"; then
+                      echo "::error::Fork PRs have no access to the Crowdin secrets"
+                      exit 1
+                  fi
+
+            - name: Checkout PR head
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ steps.pr.outputs.head_ref }}
+                  fetch-depth: 0
+                  # A push made with the default token does not trigger the PR's other checks.
+                  # Set CROWDIN_PUSH_TOKEN (PAT or GitHub App token) to make it do so.
+                  token: ${{ secrets.CROWDIN_PUSH_TOKEN || github.token }}
+
+            # Keys added or whose English text changed, compared with where the PR branched off
+            - name: Detect keys changed by the PR
+              id: keys
+              env:
+                  BASE_REF: ${{ steps.pr.outputs.base_ref }}
+              run: |
+                  git show "$(git merge-base "origin/$BASE_REF" HEAD):$DIR/en-US.json" > "$RUNNER_TEMP/base.json"
+                  jq -c --slurpfile base "$RUNNER_TEMP/base.json" \
+                      '. as $head | $base[0] as $base | [$head | keys[] | select($head[.] != $base[.])]' \
+                      "$DIR/en-US.json" > "$RUNNER_TEMP/changed-keys.json"
+                  echo "count=$(jq length "$RUNNER_TEMP/changed-keys.json")" >> "$GITHUB_OUTPUT"
+                  cat "$RUNNER_TEMP/changed-keys.json"
+
+            - name: Require the bundle ID
+              if: steps.keys.outputs.count != '0' && vars.CROWDIN_BUNDLE_ID == ''
+              run: |
+                  echo "::error::Set the CROWDIN_BUNDLE_ID repository variable to the ID of the Crowdin bundle"
+                  exit 1
+
+            # Only what Crowdin delivers should be in the folder afterwards. The originals stay in git.
+            - name: Remove local locale files
+              if: steps.keys.outputs.count != '0'
+              run: rm -f "$DIR"/*.json
+
+            # Native: the string-based project exports through a bundle; nothing is uploaded
+            - name: Download the bundle from Crowdin
+              if: steps.keys.outputs.count != '0'
+              uses: crowdin/github-action@v3 # pin to a commit SHA like the other workflows
+              with:
+                  upload_sources: false
+                  download_translations: false
+                  download_bundle: ${{ vars.CROWDIN_BUNDLE_ID }}
+                  skip_ref_checkout: true
+                  push_sources: false
+                  push_translations: false
+                  create_pull_request: false
+              env:
+                  CROWDIN_PROJECT_ID: ${{ vars.CROWDIN_PROJECT_ID }}
+                  CROWDIN_API_TOKEN: ${{ secrets.CROWDIN_API_TOKEN }}
+                  CROWDIN_API_URL: ${{ secrets.CROWDIN_API_URL }}
+
+            # The action runs in a container as root, so what it downloads is not writable by the runner user
+            - name: Take ownership of the downloaded files
+              if: steps.keys.outputs.count != '0'
+              run: sudo chown -R "$(id -u):$(id -g)" "$DIR"
+
+            # Owned: the bundle holds every key, so keep only the changed ones.
+            # The bundle must have Export > Skip untranslated strings on. Otherwise Crowdin fills a missing
+            # translation with the English text and the check below passes.
+            - name: Write only the changed keys and fail if any is untranslated
+              if: steps.keys.outputs.count != '0'
+              run: |
+                  NEW=$(cat "$RUNNER_TEMP/changed-keys.json")
+                  mkdir -p "$RUNNER_TEMP/out"
+                  missing=0
+                  for f in $(git ls-files "$DIR/*.json"); do
+                      name=$(basename "$f")
+                      if [ ! -f "$f" ]; then
+                          echo "::error::Crowdin did not deliver $name"
+                          missing=1
+                          continue
+                      fi
+                      git show "HEAD:$f" > "$RUNNER_TEMP/orig.json"
+                      miss=$(jq -r --argjson keys "$NEW" '. as $d | $keys[] | select(($d[.] // "") == "")' "$f")
+                      if [ -n "$miss" ]; then
+                          echo "::error::$name is missing translations for: $(echo $miss)"
+                          missing=1
+                      fi
+                      # Repo locale files have no trailing newline; $(...) strips the one jq adds
+                      printf '%s' "$(jq --indent 4 --argjson keys "$NEW" --slurpfile orig "$RUNNER_TEMP/orig.json" \
+                          '$orig[0] + with_entries(select(.key as $k | $keys | index($k)))' "$f")" \
+                          > "$RUNNER_TEMP/out/$name"
+                  done
+                  for extra in $(git ls-files --others --exclude-standard "$DIR"); do
+                      echo "::warning::Crowdin delivered $extra, which is not in the repo. Check the bundle's export pattern."
+                  done
+                  [ "$missing" -eq 0 ] || exit 1
+                  git clean -fq -- "$DIR"
+                  cp "$RUNNER_TEMP"/out/*.json "$DIR/"
+
+            - name: Commit and push
+              if: steps.keys.outputs.count != '0'
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add "$DIR"
+                  if ! git diff --cached --quiet; then
+                      git commit -m "chore: add translations for changed keys"
+                      git push
+                  fi
+
+            - name: Report a failure on the PR
+              if: failure() && github.event_name == 'issue_comment'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh pr comment "$PR_NUMBER" --body "Syncing translations failed, see $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

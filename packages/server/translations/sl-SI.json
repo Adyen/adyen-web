@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "Št. plačil na teden: %{count}",
     "payto.mandate.frequency.biWeekly": "Št. plačil na 14 dni: %{count}",
     "payto.mandate.frequency.monthly": "Št. plačil na mesec: %{count}",
-    "payto.mandate.frequency.quarterly": "Št. plačil na četrtletje: %{count}",
+    "payto.mandate.frequency.quarterly": "%{count} plačilo(-a) vsako četrtletje",
     "payto.mandate.frequency.halfYearly": "Št. plačil na polletje: %{count}",
     "payto.mandate.frequency.yearly": "Št. plačil na leto: %{count}",
     "payto.label.firstName": "Ime imetnika računa",

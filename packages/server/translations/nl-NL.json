@@ -428,7 +428,7 @@
     "card.fastlane.a11y.closeDialog": "Dialoogvenster sluiten",
     "card.fastlane.mobileInputLabel": "Telefoonnummer mobiel",
     "card.fastlane.consentToggle": "Bewaar uw gegevens bij Fastlane om sneller af te rekenen en meer",
-    "card.fastlane.consentText": "Door uw gegevens op te slaan, gaat u ermee akkoord codes per sms te ontvangen om Fastlane overal te gebruiken waar dit beschikbaar is. Fastlane stuurt een sms naar het opgegeven nummer. U gaat ook akkoord met deze %#voorwaarden%# en deze %#privacyverklaring%#.",
+    "card.fastlane.consentText": "Door uw gegevens op te slaan, gaat u ermee akkoord codes per sms te ontvangen om Fastlane overal te gebruiken waar dit beschikbaar is. Fastlane stuurt een sms naar het opgegeven nummer. U gaat ook akkoord met deze %#voorwaarden%# en de %#privacyverklaring%#.",
     "card.fastlane.modal.benefit1.header": "Gegevens automatisch invullen bij het afrekenen",
     "card.fastlane.modal.benefit1.text": "Ontvang eenmalige codes om uw opgeslagen kaarten en adressen te gebruiken.",
     "card.fastlane.modal.benefit2.header": "Bescherm uw gegevens",

@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "%{count} platba(y/ieb) týždenne",
     "payto.mandate.frequency.biWeekly": "%{count} platba(y/ieb) každé dva týždne",
     "payto.mandate.frequency.monthly": "%{count} platba(y/ieb) mesačne",
-    "payto.mandate.frequency.quarterly": "%{count} platba(y/ieb) štvrťročne",
+    "payto.mandate.frequency.quarterly": "%{count} platba(y/ieb) každý štvrťrok",
     "payto.mandate.frequency.halfYearly": "%{count} platba(y/ieb) polročne",
     "payto.mandate.frequency.yearly": "%{count} platba(y/ieb) ročne",
     "payto.label.firstName": "Krstné meno majiteľa účtu",

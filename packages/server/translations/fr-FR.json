@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "%{count} paiement(s) par semaine",
     "payto.mandate.frequency.biWeekly": "%{count} paiement(s) toutes les deux semaines",
     "payto.mandate.frequency.monthly": "%{count} paiement(s) mensuel(s)",
-    "payto.mandate.frequency.quarterly": "%{count} paiement(s) par trimestre",
+    "payto.mandate.frequency.quarterly": "%{count} paiement(s) par trimestre",
     "payto.mandate.frequency.halfYearly": "%{count} paiement(s) par semestre",
     "payto.mandate.frequency.yearly": "%{count} paiement(s) par an",
     "payto.label.firstName": "Prénom du titulaire du compte",
