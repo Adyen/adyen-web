@@ -1,0 +1,5 @@
+{
+    "payto-mandate-frequency-quarterly": "%{count} plačilo(-a) vsako četrtletje",
+    "payto.instructions.steps": "Prijavite se v bančno aplikacijo PayTo@Sprejmite pogodbo PayTo@Potrdite plačilne pogoje@Zaključite transakcijo",
+    "card.fastlane.consentText": "Če shranite svoje podatke, se strinjate, da boste prek besedilnih sporočil prejemali kode za uporabo storitve Fastlane povsod, kjer je ta na voljo. Storitev Fastlane bo besedilna sporočila pošiljala na navedeno številko. Prav tako se strinjate s temi %#pogoji%# in %#izjavo o zasebnosti%#."
+}

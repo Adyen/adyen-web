@@ -1,0 +1,5 @@
+{
+    "payto-mandate-frequency-quarterly": "%{count} maksu(a) neljännesvuosittain",
+    "payto.instructions.steps": "Kirjaudu PayTo-pankkisovellukseesi@Hyväksy PayTo-sopimus@Hyväksy maksuehdot@Viimeistele maksutapahtuma",
+    "card.fastlane.consentText": "Kun tallennat tietosi, suostut vastaanottamaan koodeja tekstiviestillä Fastlanen käyttöä varten kaikkialla, missä se on käytettävissä. Fastlane lähettää tekstiviestin annettuun numeroon. Hyväksyt myös seuraavat: %#terms%# ja %#privacy statement%#."
+}

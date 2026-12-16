@@ -1,0 +1,5 @@
+{
+    "payto-mandate-frequency-quarterly": "%{count} betalning(ar) varje kvartal",
+    "payto.instructions.steps": "Logga in på din PayTo-bankapp@Godkänn PayTo-avtalet@Godkänn betalningsvillkoren@Slutför transaktionen",
+    "card.fastlane.consentText": "Genom att spara dina uppgifter samtycker du till att få koder via sms så att du kan använda Fastlane överallt där det är tillgängligt. Fastlane kommer att skicka ett sms till det angivna numret. Du samtycker också till dessa %#villkor%# och %#integritetspolicyn%#."
+}

@@ -1,0 +1,5 @@
+{
+    "payto-mandate-frequency-quarterly": "%{count} płatność(i) co kwartał",
+    "payto.instructions.steps": "Zaloguj się do aplikacji bankowej PayTo@Autoryzuj umowę PayTo@Zatwierdź warunki płatności@Dokończ transakcję",
+    "card.fastlane.consentText": "Zapisując swoje dane, wyrażają Państwo zgodę na otrzymywanie kodów w wiadomościach tekstowych, aby korzystać z Fastlane wszędzie tam, gdzie usługa jest dostępna. Fastlane wyśle wiadomość tekstową na podany numer. Wyrażają Państwo również zgodę na niniejsze %#warunki%# i %#politykę prywatności%#."
+}
