@@ -4,26 +4,52 @@ on:
     pull_request:
         paths:
             - packages/server/translations/en-US.json
-
-# Crowdin returns 409 on parallel builds
-concurrency:
-    group: crowdin-${{ github.event.pull_request.number }}
+    # Runs the workflow file from the default branch, so it only works once this file is on main
+    issue_comment:
+        types: [created]
 
 jobs:
     changed-keys:
-        # Fork PRs have no secrets and a read-only token
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        # Fork PRs have no secrets and a read-only token. A comment only counts from someone with write-level access.
+        if: >-
+            (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+            (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+            startsWith(github.event.comment.body, '/sync-translations') &&
+            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+        # Crowdin returns 409 on parallel builds. Set on the job so that unrelated comments do not take the slot.
+        concurrency:
+            group: crowdin-${{ github.event.pull_request.number || github.event.issue.number }}
         runs-on: ubuntu-latest
         permissions:
             contents: write
+            pull-requests: write
         env:
             DIR: packages/server/translations
-            BASE_REF: ${{ github.base_ref }}
+            PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
         steps:
+            - name: Acknowledge the comment
+              if: github.event_name == 'issue_comment'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes
+
+            # A comment event carries no branch information
+            - name: Find the PR branches
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+                      --jq '"head_ref=\(.head.ref)", "base_ref=\(.base.ref)", "same_repo=\(.head.repo.full_name == "'"$GITHUB_REPOSITORY"'")"' >> "$GITHUB_OUTPUT"
+                  if ! grep -qx 'same_repo=true' "$GITHUB_OUTPUT"; then
+                      echo "::error::Fork PRs have no access to the Crowdin secrets"
+                      exit 1
+                  fi
+
             - name: Checkout PR head
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.head_ref }}
+                  ref: ${{ steps.pr.outputs.head_ref }}
                   fetch-depth: 0
                   # A push made with the default token does not trigger the PR's other checks.
                   # Set CROWDIN_PUSH_TOKEN (PAT or GitHub App token) to make it do so.
@@ -32,6 +58,8 @@ jobs:
             # Keys added or whose English text changed, compared with where the PR branched off
             - name: Detect keys changed by the PR
               id: keys
+              env:
+                  BASE_REF: ${{ steps.pr.outputs.base_ref }}
               run: |
                   git show "$(git merge-base "origin/$BASE_REF" HEAD):$DIR/en-US.json" > "$RUNNER_TEMP/base.json"
                   jq -c --slurpfile base "$RUNNER_TEMP/base.json" \
@@ -115,3 +143,10 @@ jobs:
                       git commit -m "chore: add translations for changed keys"
                       git push
                   fi
+
+            - name: Report a failure on the PR
+              if: failure() && github.event_name == 'issue_comment'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh pr comment "$PR_NUMBER" --body "Syncing translations failed, see $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
