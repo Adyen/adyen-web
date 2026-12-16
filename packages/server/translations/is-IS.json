@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} greiðsla/greiðslur á hverjum ársfjórðungi",
     "payto.instructions.steps": "Skráðu þig inn á PayTo-bankaforritið@Samþykktu PayTo-samninginn@Samþykktu greiðsluskilmálana@Ljúktu við færsluna",
-    "card.fastlane.consentText": "Með því að vista upplýsingarnar þínar samþykkir þú að fá kóða með textaskilaboðum til að nota Fastlane þar sem það er í boði. Fastlane mun senda SMS á númerið sem var gefið upp. Þú samþykkir einnig þessa %#skilmála%# og %#persónuverndaryfirlýsinguna%#."
+    "card.fastlane.consentText": "Með því að vista upplýsingarnar þínar samþykkir þú að fá kóða með textaskilaboðum til að nota Fastlane þar sem það er í boði. Fastlane mun senda SMS á númerið sem var gefið upp. Þú samþykkir einnig þessa %#skilmála%# og %#persónuverndaryfirlýsinguna%#.",
+    "payto.mandate.frequency.daily": "%{count} greiðsla/greiðslur daglega"
 }
