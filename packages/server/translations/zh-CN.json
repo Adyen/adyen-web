@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "每季度 %{count} 笔付款",
     "payto.instructions.steps": "登录您的 PayTo 银行应用程序@授权 PayTo 协议@批准支付条款@完成交易",
-    "card.fastlane.consentText": "保存您的信息，即表示您同意通过短信接收验证码，以便在任何可用的地方使用 Fastlane。Fastlane 将向您提供的号码发送短信。您还同意这些%#条款%#和%#隐私声明%#。"
+    "card.fastlane.consentText": "保存您的信息，即表示您同意通过短信接收验证码，以便在任何可用的地方使用 Fastlane。Fastlane 将向您提供的号码发送短信。您还同意这些%#条款%#和%#隐私声明%#。",
+    "payto.mandate.frequency.daily": "每日 %{count} 笔付款"
 }
