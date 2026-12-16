@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} makse(t) igas kvartalis",
     "payto.instructions.steps": "Logige sisse oma PayTo pangarakendusse@Kinnitage PayTo leping@Kinnitage maksetingimused@Lõpetage kanne",
-    "card.fastlane.consentText": "Salvestades oma andmed, nõustute saama koode tekstisõnumitega, et kasutada Fastlane'i kõikjal, kus see on saadaval. Fastlane saadab tekstisõnumi antud numbrile. Samuti nõustute tingimustega %#terms%# ja %#privacy statement%#."
+    "card.fastlane.consentText": "Salvestades oma andmed, nõustute saama koode tekstisõnumitega, et kasutada Fastlane'i kõikjal, kus see on saadaval. Fastlane saadab tekstisõnumi antud numbrile. Samuti nõustute tingimustega %#terms%# ja %#privacy statement%#.",
+    "payto.mandate.frequency.daily": "%{count} makse(t) päevas"
 }
