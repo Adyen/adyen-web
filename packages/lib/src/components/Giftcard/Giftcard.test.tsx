@@ -302,6 +302,35 @@ describe('Giftcard', () => {
             expect(onSubmit).toHaveBeenCalled();
         });
 
+        test('should report an IMPLEMENTATION_ERROR if the balance does not cover the amount and there is no onOrderRequest or session', async () => {
+            const onBalanceCheck = jest.fn(resolve =>
+                resolve({
+                    balance: { value: 500, currency: 'EUR' }
+                })
+            );
+            const onError = jest.fn();
+            const onSubmit = jest.fn();
+
+            const giftcard = new Giftcard(core, {
+                ...baseProps,
+                onBalanceCheck,
+                onError,
+                onSubmit
+            });
+            render(giftcard.render());
+            giftcard.setState({ isValid: true });
+            giftcard.balanceCheck();
+
+            await flushPromises();
+
+            expect(onError).toHaveBeenCalledTimes(1);
+            const error = onError.mock.calls[0][0];
+            expect(error).toBeInstanceOf(AdyenCheckoutError);
+            expect(error.name).toBe('IMPLEMENTATION_ERROR');
+            expect(error.message).toBe('onOrderRequest must be provided to pay a partial amount with a gift card');
+            expect(onSubmit).not.toHaveBeenCalled();
+        });
+
         test('should not create new order if one already exists', async () => {
             const onBalanceCheck = jest.fn(resolve =>
                 resolve({
