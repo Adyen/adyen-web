@@ -68,9 +68,10 @@ jobs:
                   CROWDIN_API_TOKEN: ${{ secrets.CROWDIN_API_TOKEN }}
                   CROWDIN_API_URL: ${{ secrets.CROWDIN_API_URL }}
 
-            - name: Show where Crowdin put the files
+            # The action runs in a container as root, so what it downloads is not writable by the runner user
+            - name: Take ownership of the downloaded files
               if: steps.keys.outputs.count != '0'
-              run: git status --short --untracked-files=all | grep -v '^ D' | head -50
+              run: sudo chown -R "$(id -u):$(id -g)" "$DIR"
 
             # Owned: the bundle holds every key, so keep only the changed ones
             - name: Write only the changed keys and fail if any is untranslated
