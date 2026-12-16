@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "%{count} payment(s) Weekly",
     "payto.mandate.frequency.biWeekly": "%{count} payment(s) Fortnightly",
     "payto.mandate.frequency.monthly": "%{count} payment(s) Monthly",
-    "payto.mandate.frequency.quarterly": "%{count} payment(s) every quarter",
+    "payto.mandate.frequency.quarterly": "%{count} payment(s) CROWDIN-ENGLISH-TEST",
     "payto.mandate.frequency.halfYearly": "%{count} payment(s) Bi-Annual",
     "payto.mandate.frequency.yearly": "%{count} payment(s) Yearly",
     "payto.label.firstName": "Account holder first name",
