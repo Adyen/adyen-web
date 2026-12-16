@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} maksājums(-i) katru ceturksni",
     "payto.instructions.steps": "Pierakstieties PayTo bankas lietotnē@Autorizējiet PayTo līgumu@Apstipriniet maksājuma noteikumus@Pabeidziet transakciju",
-    "card.fastlane.consentText": "Saglabājot savu informāciju, jūs piekrītat saņemt kodus īsziņā, lai izmantotu Fastlane visur, kur tas ir pieejams. Fastlane nosūtīs īsziņu uz norādīto numuru. Jūs arī piekrītat šiem %#noteikumiem%# un %#privātuma paziņojumam%#."
+    "card.fastlane.consentText": "Saglabājot savu informāciju, jūs piekrītat saņemt kodus īsziņā, lai izmantotu Fastlane visur, kur tas ir pieejams. Fastlane nosūtīs īsziņu uz norādīto numuru. Jūs arī piekrītat šiem %#noteikumiem%# un %#privātuma paziņojumam%#.",
+    "payto.mandate.frequency.daily": "%{count} maksājums(-i) katru dienu"
 }
