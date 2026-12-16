@@ -101,7 +101,9 @@ jobs:
               if: steps.keys.outputs.count != '0'
               run: sudo chown -R "$(id -u):$(id -g)" "$DIR"
 
-            # Owned: the bundle holds every key, so keep only the changed ones
+            # Owned: the bundle holds every key, so keep only the changed ones.
+            # The bundle must have Export > Skip untranslated strings on. Otherwise Crowdin fills a missing
+            # translation with the English text and the check below passes.
             - name: Write only the changed keys and fail if any is untranslated
               if: steps.keys.outputs.count != '0'
               run: |
