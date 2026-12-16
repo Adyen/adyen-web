@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} plată(plăți) în fiecare trimestru",
     "payto.instructions.steps": "Conectați-vă la aplicația dvs. bancară PayTo@Acceptați acordul PayTo@Aprobați condițiile de plată@Finalizați tranzacția",
-    "card.fastlane.consentText": "Prin salvarea informațiilor, sunteți de acord să primiți coduri prin mesaje SMS pentru a utiliza Fastlane oriunde este disponibil. Fastlane va trimite un mesaj text la numărul furnizat. De asemenea, sunteți de acord cu acești %#termeni%# și cu %#declarația de confidențialitate%#."
+    "card.fastlane.consentText": "Prin salvarea informațiilor, sunteți de acord să primiți coduri prin mesaje SMS pentru a utiliza Fastlane oriunde este disponibil. Fastlane va trimite un mesaj text la numărul furnizat. De asemenea, sunteți de acord cu acești %#termeni%# și cu %#declarația de confidențialitate%#.",
+    "payto.mandate.frequency.daily": "%{count} plată/plăți zilnice"
 }
