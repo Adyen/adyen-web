@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} pagament(s) cada trimestre",
     "payto.instructions.steps": "Inicieu sessió a la vostra aplicació bancària PayTo@Autoritzeu l'acord PayTo@Aproveu els termes de pagament@Completeu la transacció",
-    "card.fastlane.consentText": "En desar la vostra informació, accepteu rebre codis a través de missatge de text per fer servir Fastlane a tot arreu on estigui disponible. Fastlane enviarà un missatge de text al número proporcionat. També accepteu aquests %#termes%# i la %#declaració de privacitat%#."
+    "card.fastlane.consentText": "En desar la vostra informació, accepteu rebre codis a través de missatge de text per fer servir Fastlane a tot arreu on estigui disponible. Fastlane enviarà un missatge de text al número proporcionat. També accepteu aquests %#termes%# i la %#declaració de privacitat%#.",
+    "payto.mandate.frequency.daily": "%{count} pagament(s) diari(s)"
 }
