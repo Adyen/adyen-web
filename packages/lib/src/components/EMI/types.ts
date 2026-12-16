@@ -4,6 +4,7 @@ import type { CardConfiguration } from '../Card/types';
 import type { PaymentAmount, PaymentData, RawPaymentMethod } from '../../types/global-types';
 import type { UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import { TxVariants } from '../tx-variants';
+import type { EMI_VALIDATION_STATUS } from './constants';
 
 export enum EMISupportedPaymentMethod {
     CARD = TxVariants.card
@@ -96,6 +97,42 @@ export interface EmiSessionsPlanPayload {
 
 export interface EMIPaymentData extends PaymentData {
     emiPlan?: EmiPlanPayload | EmiSessionsPlanPayload;
+}
+
+export type EmiValidationStatus = (typeof EMI_VALIDATION_STATUS)[keyof typeof EMI_VALIDATION_STATUS];
+
+/** The plan part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
+export interface EmiIssuerInstallment {
+    issuerCode: string;
+    tenureMonths: number;
+    planType: EmiPlanTypeKey;
+    appliedOfferIds: string[];
+    fundingSource: EmiIssuerFundingSource;
+}
+
+/** The card part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
+export interface EmiValidatePaymentMethod {
+    type: `${TxVariants.scheme}`;
+    encryptedCardNumber: string;
+    encryptedExpiryMonth: string;
+    encryptedExpiryYear: string;
+}
+
+/** The encrypted card fields the /emi/validate request is built from */
+export interface EmiCardData {
+    encryptedCardNumber?: string;
+    encryptedExpiryMonth?: string;
+    encryptedExpiryYear?: string;
+}
+
+export interface EmiValidateOffer {
+    offerId: string;
+    status: EmiValidationStatus;
+}
+
+export interface EmiValidateResponse {
+    status: EmiValidationStatus;
+    offers?: EmiValidateOffer[];
 }
 
 type EMICardOverrides = 'showPayButton' | '_disableClickToPay' | 'fundingSource';

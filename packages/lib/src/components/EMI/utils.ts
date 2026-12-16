@@ -1,10 +1,21 @@
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent';
 import { getLocalisedPercentageFromBasisPoints } from '../../utils/percentage-util';
-import { EMI_PLANS_ERROR_PREFIX, PLAN_TAGS } from './constants';
+import { TxVariants } from '../tx-variants';
+import { EMI_PLANS_ERROR_PREFIX, EMI_VALIDATION_STATUS, PLAN_TAGS } from './constants';
 import type Language from '../../language/Language';
 import type { TagProps } from '../internal/Tag/types';
-import type { EmiIssuer, EmiPlan, EmiPlanPayload, EmiPlanTypeKey, EmiSessionsPlanPayload } from './types';
+import type {
+    EmiCardData,
+    EmiIssuer,
+    EmiIssuerInstallment,
+    EmiPlan,
+    EmiPlanPayload,
+    EmiPlanTypeKey,
+    EmiSessionsPlanPayload,
+    EmiValidatePaymentMethod,
+    EmiValidateResponse
+} from './types';
 
 export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?: string): EmiPlanPayload | EmiSessionsPlanPayload => {
     if (emiToken && plan.planId) return { token: emiToken, planId: plan.planId };
@@ -20,6 +31,38 @@ export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?:
         ...(appliedOfferIds?.length && { appliedOfferIds })
     };
 };
+
+export const buildEmiIssuerInstallment = (issuer: EmiIssuer, plan: EmiPlan): EmiIssuerInstallment => ({
+    issuerCode: issuer.issuerCode,
+    tenureMonths: plan.tenureMonths,
+    planType: plan.type,
+    appliedOfferIds: plan.offers?.map(offer => offer.offerId) ?? [],
+    fundingSource: issuer.fundingSource
+});
+
+export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValidatePaymentMethod | null => {
+    const { encryptedCardNumber, encryptedExpiryMonth, encryptedExpiryYear } = cardData ?? {};
+    if (!encryptedCardNumber || !encryptedExpiryMonth || !encryptedExpiryYear) return null;
+
+    return {
+        type: TxVariants.scheme,
+        encryptedCardNumber,
+        encryptedExpiryMonth,
+        encryptedExpiryYear
+    };
+};
+
+export const isEmiValidateResponse = (response: unknown): response is EmiValidateResponse => {
+    if (!response || typeof response !== 'object') return false;
+
+    const { status, offers } = response as Partial<EmiValidateResponse>;
+    const isKnownStatus = status === EMI_VALIDATION_STATUS.ELIGIBLE || status === EMI_VALIDATION_STATUS.INELIGIBLE;
+
+    return isKnownStatus && (offers === undefined || Array.isArray(offers));
+};
+
+export const isEmiValidationIneligible = ({ status, offers }: EmiValidateResponse): boolean =>
+    status === EMI_VALIDATION_STATUS.INELIGIBLE || !!offers?.some(offer => offer?.status === EMI_VALIDATION_STATUS.INELIGIBLE);
 
 export const isValidIssuer = (issuer: unknown): issuer is EmiIssuer => {
     if (!issuer || typeof issuer !== 'object') return false;

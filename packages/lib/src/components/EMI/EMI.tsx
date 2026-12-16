@@ -3,6 +3,7 @@ import UIElement from '../internal/UIElement';
 import CardElement from '../Card';
 import { EMIComponent } from './EMIComponent';
 import { TxVariants } from '../tx-variants';
+import { EmiCardValidation } from './EmiCardValidation';
 import { areValidIssuers, buildEmiPlanPayload, getEmiPlansError } from './utils';
 import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
@@ -40,6 +41,12 @@ class EMI extends UIElement<EMIConfiguration> {
     private issuersPromise?: Promise<EmiIssuer[]>;
     private emiToken?: string;
 
+    private readonly cardValidation = new EmiCardValidation({
+        getSession: () => this.core.session,
+        getCard: () => this.card,
+        getSelection: () => this.state.emiSelection
+    });
+
     constructor(checkout: ICore, props?: EMIConfiguration) {
         super(checkout, props);
 
@@ -74,7 +81,14 @@ class EMI extends UIElement<EMIConfiguration> {
             _disableClickToPay: true,
             showPayButton: false,
             elementRef: this.elementRef,
-            onChange: () => this.onChange()
+            onChange: () => {
+                this.onChange();
+                this.cardValidation.onCardChange();
+            },
+            onBinValue: event => {
+                this.props.supportedPaymentMethodsConfiguration?.card?.onBinValue?.(event);
+                this.cardValidation.onBinValue(event);
+            }
         });
     }
 
@@ -172,6 +186,17 @@ class EMI extends UIElement<EMIConfiguration> {
         };
     }
 
+    public override submit(): void {
+        // A response that arrives once the payment has started must not flag the card being paid with
+        if (this.isValid) this.cardValidation.cancel();
+        super.submit();
+    }
+
+    public override unmount(): this {
+        this.cardValidation.cancel();
+        return super.unmount();
+    }
+
     public override showValidation(): this {
         super.showValidation();
         this.activeSupportedPaymentMethodElement?.showValidation();
@@ -224,6 +249,8 @@ class EMI extends UIElement<EMIConfiguration> {
         this.submitAnalytics(event);
 
         if (target === UiTarget.emiProvider) this.trackPlansDisplayed(emiSelection);
+
+        this.cardValidation.onPlanChange();
     };
 
     private trackPlansDisplayed({ issuer, plan }: EmiSelection): void {

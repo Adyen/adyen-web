@@ -25,6 +25,7 @@ export const MULTI_LUHN_MAESTRO = '6771830999991239343'; // maestro that passes 
 export const THREEDS2_MAESTRO_CARD = '5000550000000029';
 export const EMI_TEST_CARD = '5548370000000013'; // HDFC-issued; /payments rejects other test cards with 1086_101 (issuer mismatch)
 export const EMI_TEST_CARD_PROVIDER = 'HDFC Bank';
+export const EMI_OTHER_PROVIDER = 'ICICI Bank'; // Any plan of a provider other than the card's is ineligible on /emi/validate
 
 export const UNKNOWN_BIN_CARD = '135410014004955'; // card that is not in the test DBs (uatp)
 export const UNKNOWN_BIN_CARD_REGEX_VISA = '4354100140049554'; // card that is not in the test DBs but which our regEx will recognise as Visa
@@ -47,6 +48,7 @@ export const TEST_POSTCODE = '60607'; // adyen chicago office postcode
 export const BIN_LOOKUP_URL = `https://checkoutshopper-test.adyen.com/checkoutshopper/${BIN_LOOKUP_VERSION}/bin/binLookup?token=${process.env.CLIENT_KEY}`;
 
 export const EMI_PLANS_URL = '**/sessions/*/emi/plans**';
+export const EMI_VALIDATE_URL = '**/sessions/*/emi/validate**';
 
 export const USER_TYPE_DELAY = 150;
 export const KEYBOARD_DELAY = 300;
