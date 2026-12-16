@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} platba(y) každé čtvrtletí",
     "payto.instructions.steps": "Přihlaste se do bankovní aplikace PayTo@Potvrďte smlouvu s PayTo@Schvalte platební podmínky@Dokončete transakci",
-    "card.fastlane.consentText": "Uložením vašich informací souhlasíte s přijímáním kódů prostřednictvím textových zpráv pro používání nástroje Fastlane všude, kde je dostupný. Fastlane vám pošle textovou zprávu na zadané číslo. Vyjadřujete také souhlas s dokumenty %#terms%# a %#privacy statement%#."
+    "card.fastlane.consentText": "Uložením vašich informací souhlasíte s přijímáním kódů prostřednictvím textových zpráv pro používání nástroje Fastlane všude, kde je dostupný. Fastlane vám pošle textovou zprávu na zadané číslo. Vyjadřujete také souhlas s dokumenty %#terms%# a %#privacy statement%#.",
+    "payto.mandate.frequency.daily": "%{count} platba/platby/plateb denně"
 }
