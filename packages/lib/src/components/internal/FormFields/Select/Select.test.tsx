@@ -192,6 +192,52 @@ describe('Select', () => {
         expect(screen.getByText('Apple')).toBeVisible();
     });
 
+    test.each([
+        ['empty input', {}],
+        ['placeholder', { placeholder: 'Choose a fruit' }],
+        ['selected label', { selectedValue: '1' }]
+    ])('keeps the filter typed into a collapsed select (%s)', async (_, props) => {
+        renderSelect({
+            items: [
+                { name: 'Apple', id: '1' },
+                { name: 'Banana', id: '2' },
+                { name: 'Cherry', id: '3' }
+            ],
+            ...props
+        });
+        const combobox = screen.getByRole('combobox');
+
+        await user.tab();
+        expect(combobox).toHaveFocus();
+        expect(combobox).toHaveAttribute('aria-expanded', 'false');
+
+        await user.keyboard('B');
+        expect(combobox).toHaveAttribute('aria-expanded', 'true');
+        expect(combobox).toHaveValue('B');
+        expect(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
+        expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
+
+        await user.keyboard('a');
+        expect(combobox).toHaveValue('Ba');
+        expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
+
+        await user.keyboard('[Escape]');
+        expect(combobox).toHaveAttribute('aria-expanded', 'false');
+        await user.keyboard('Ch');
+        expect(combobox).toHaveValue('Ch');
+        expect(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
+    });
+
+    test('starts with an empty filter when deleting a collapsed selection label', async () => {
+        renderSelect({ items: [{ name: 'Apple', id: '1' }], selectedValue: '1' });
+        const combobox = screen.getByRole('combobox');
+        await user.tab();
+        await user.keyboard('[End][Backspace]');
+        expect(combobox).toHaveAttribute('aria-expanded', 'true');
+        expect(combobox).toHaveValue('');
+        expect(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
+    });
+
     test('ARIA live region announces no options found message', async () => {
         renderSelect({
             items: [{ name: 'Apple', id: '1' }],
