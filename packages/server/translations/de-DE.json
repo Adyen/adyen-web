@@ -1,5 +1,6 @@
 {
-    "payto.mandate.frequency.quarterly": "%{count} Zahlung(en) vierteljährlich",
+    "payto.mandate.frequency.quarterly": "%{count} Zahlung(en) vierteljährlich ",
     "payto.instructions.steps": "Melden Sie sich bei Ihrer PayTo-Banking-App an@Genehmigen Sie die PayTo-Vereinbarung@Stimmen Sie den Zahlungsbedingungen zu@Schließen Sie die Transaktion ab",
-    "card.fastlane.consentText": "Durch die Speicherung Ihrer Daten stimmen Sie zu, Codes per SMS zu erhalten, um Fastlane überall dort zu nutzen, wo es verfügbar ist. Fastlane wird eine SMS an die angegebene Nummer senden. Sie stimmen auch diesen %#Bedingungen%# und der %#Datenschutzerklärung%# zu."
+    "card.fastlane.consentText": "Durch die Speicherung Ihrer Daten stimmen Sie zu, Codes per SMS zu erhalten, um Fastlane überall dort zu nutzen, wo es verfügbar ist. Fastlane wird eine SMS an die angegebene Nummer senden. Sie stimmen auch diesen %#Bedingungen%# und der %#Datenschutzerklärung%# zu.",
+    "payto.mandate.frequency.daily": "%{count} Zahlung(en) täglich CROWDIN-LEAK-TEST"
 }
