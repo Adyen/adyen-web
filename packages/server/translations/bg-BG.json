@@ -414,7 +414,7 @@
     "payto.mandate.frequency.weekly": "%{count} плащания седмично",
     "payto.mandate.frequency.biWeekly": "%{count} плащания на две седмици",
     "payto.mandate.frequency.monthly": "%{count} плащания месечно",
-    "payto.mandate.frequency.quarterly": "%{count} плащания на тримесечие",
+    "payto.mandate.frequency.quarterly": "%{count} плащане(ия) на всяко тримесечие",
     "payto.mandate.frequency.halfYearly": "%{count} плащания на шест месеца",
     "payto.mandate.frequency.yearly": "%{count} плащания годишно",
     "payto.label.firstName": "Име на титуляра на сметката",
