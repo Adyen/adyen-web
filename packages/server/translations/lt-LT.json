@@ -1,5 +1,6 @@
 {
     "payto.mandate.frequency.quarterly": "%{count} mokėjimas (-ai; -ų) kas ketvirtį",
     "payto.instructions.steps": "Prisijunkite prie „PayTo“ banko programėlės@Autorizuokite „PayTo“ sutartį@Patvirtinkite mokėjimo sąlygas@Užbaikite operaciją",
-    "card.fastlane.consentText": "Išsaugodami savo informaciją, sutinkate gauti kodus teksto žinute, kad galėtumėte naudotis „Fastlane“ visur, kur ši paslauga prieinama. „Fastlane“ išsiųs žinutę nurodytu numeriu. Taip pat sutinkate su šiomis %#sąlygomis%# ir %#privatumo pareiškimu%#."
+    "card.fastlane.consentText": "Išsaugodami savo informaciją, sutinkate gauti kodus teksto žinute, kad galėtumėte naudotis „Fastlane“ visur, kur ši paslauga prieinama. „Fastlane“ išsiųs žinutę nurodytu numeriu. Taip pat sutinkate su šiomis %#sąlygomis%# ir %#privatumo pareiškimu%#.",
+    "payto.mandate.frequency.daily": "%{count} mokėjimas (-ai; -ų) kasdien"
 }
