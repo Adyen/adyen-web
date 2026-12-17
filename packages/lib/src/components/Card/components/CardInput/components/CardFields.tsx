@@ -36,7 +36,7 @@ export default function CardFields({
 
     const getError = (errors, fieldType) => {
         const errorKey = errors[fieldType];
-        return errorKey ? i18n.get(errorKey) : null;
+        return errorKey ? i18n.get(errorKey) : undefined;
     };
 
     // A set of brands filtered to exclude those that can never appear in the UI
@@ -86,7 +86,7 @@ export default function CardFields({
                 {hasCVC && (
                     <CVC
                         classNameModifiers={['col-50']}
-                        errorCode={errors[ENCRYPTED_SECURITY_CODE]}
+                        errorCode={errors[ENCRYPTED_SECURITY_CODE] ?? undefined}
                         focused={focusedElement === ENCRYPTED_SECURITY_CODE}
                         cvcPolicy={cvcPolicy}
                         isValid={!!valid.encryptedSecurityCode}

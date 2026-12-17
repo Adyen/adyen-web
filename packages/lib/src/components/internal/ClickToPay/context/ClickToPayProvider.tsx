@@ -7,6 +7,7 @@ import ShopperCard from '../models/ShopperCard';
 import { ClickToPayProps } from '../types';
 import AdyenCheckoutError from '../../../../core/Errors/AdyenCheckoutError';
 import { ComponentMethodsRef, UIElementStatus } from '../../UIElement/types';
+import type { DisclaimerMsgObject } from '../../DisclaimerMessage';
 
 type ClickToPayProviderRef = {
     setStatus?(status: UIElementStatus): void;
@@ -16,6 +17,7 @@ export type ClickToPayProviderProps = {
     isStandaloneComponent: boolean;
     clickToPayService: IClickToPayService | null;
     configuration: ClickToPayProps;
+    disclaimerMessage?: DisclaimerMsgObject;
     children: ComponentChildren;
     setClickToPayRef(ref: ComponentMethodsRef): void;
     onSubmit(payload: ClickToPayCheckoutPayload): void;
@@ -27,6 +29,7 @@ const ClickToPayProvider = ({
     isStandaloneComponent = false,
     clickToPayService,
     configuration,
+    disclaimerMessage,
     children,
     setClickToPayRef,
     onSubmit,
@@ -73,14 +76,16 @@ const ClickToPayProvider = ({
 
     const checkout = useCallback(
         async (card: ShopperCard) => {
-            return await ctpService?.checkout(card);
+            if (!ctpService) throw new AdyenCheckoutError('ERROR', 'ClickToPay service is not initialized');
+            return await ctpService.checkout(card);
         },
         [ctpService]
     );
 
     const verifyIfShopperIsEnrolled = useCallback(
         async (shopperIdentity: IdentityLookupParams) => {
-            return await ctpService?.verifyIfShopperIsEnrolled(shopperIdentity);
+            if (!ctpService) throw new AdyenCheckoutError('ERROR', 'ClickToPay service is not initialized');
+            return await ctpService.verifyIfShopperIsEnrolled(shopperIdentity);
         },
         [ctpService]
     );
@@ -91,7 +96,7 @@ const ClickToPayProvider = ({
 
     const updateStoreCookiesConsent = useCallback(
         (shouldStore: boolean) => {
-            ctpService.updateStoreCookiesConsent(shouldStore);
+            ctpService?.updateStoreCookiesConsent(shouldStore);
         },
         [ctpService]
     );
@@ -104,14 +109,15 @@ const ClickToPayProvider = ({
                 onError,
                 onSetStatus,
                 configuration,
-                isStoringCookies: ctpService?.storeCookies,
+                disclaimerMessage,
+                isStoringCookies: ctpService?.storeCookies ?? false,
                 isStandaloneComponent,
                 isCtpPrimaryPaymentMethod,
                 setIsCtpPrimaryPaymentMethod,
                 ctpState,
                 verifyIfShopperIsEnrolled,
-                cards: ctpService?.shopperCards,
-                schemes: ctpService?.schemes,
+                cards: ctpService?.shopperCards ?? [],
+                schemes: ctpService?.schemes ?? [],
                 otpMaskedContact: ctpService?.identityValidationData?.maskedShopperContact,
                 otpNetwork: ctpService?.identityValidationData?.selectedNetwork,
                 checkout,

@@ -23,6 +23,7 @@ import {
 } from '../lib/types';
 import { existy } from '../../../../utils/commonUtils';
 import AdyenCheckoutError from '../../../../core/Errors/AdyenCheckoutError';
+import { AnalyticsErrorEvent, ErrorEventCode, ErrorEventType } from '../../../../core/Analytics/events/AnalyticsErrorEvent';
 
 /**
  * Emits the onLoad event
@@ -49,6 +50,18 @@ function handleOnLoad(cbObj: CardLoadData): void {
             this.setState({ status: 'csfConfigFailure' });
             // Report the error
             this.props.onError(new AdyenCheckoutError('ERROR', 'secured fields have failed to configure'));
+
+            if (!this.suppressConfigTimeoutAnalytics) {
+                // Generate analytics error event
+                const errorObj = new AnalyticsErrorEvent({
+                    component: this.props.componentType,
+                    code: ErrorEventCode.SECURED_FIELDS_CONFIG_FAILED,
+                    errorType: ErrorEventType.internal,
+                    message: 'secured field iframes have failed to configure'
+                });
+
+                this.props.onSubmitAnalytics?.(errorObj);
+            }
         }
     }, this.csfConfigFailTimeoutMS);
 }
@@ -120,7 +133,7 @@ function handleOnFieldValid(fieldObj: CardFieldValidData): boolean {
     return true;
 }
 
-function fieldIsInError(fieldType: string, policy: string, numCharsObj: object, errorsObj) {
+function fieldIsInError(fieldType: string, policy: string | undefined, numCharsObj: object, errorsObj) {
     return (policy === OPTIONAL || policy === HIDDEN) && numCharsObj[fieldType] === 0 ? false : errorsObj[fieldType];
 }
 
@@ -183,7 +196,7 @@ function handleOnBrand(cardInfo: CardBrandData): void {
 /**
  * Handles validation errors
  */
-function handleOnError(cbObj: CardErrorData, hasUnsupportedCard: boolean = null): boolean {
+function handleOnError(cbObj: CardErrorData, hasUnsupportedCard: boolean = false): boolean {
     const errorCode = cbObj.error;
 
     this.setState(

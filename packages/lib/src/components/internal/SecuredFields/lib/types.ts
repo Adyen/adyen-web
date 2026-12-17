@@ -41,7 +41,7 @@ export interface SecuredFields {
 }
 
 export interface BrandStorageObject {
-    brand: string;
+    brand: string | null;
     cvcPolicy: CVCPolicyType;
     expiryDatePolicy: DatePolicyType;
     showSocialSecurityNumber?: boolean;
@@ -129,7 +129,7 @@ export interface CardBinLookupData {
     supportedBrandsRaw?: BrandObject[];
     rootNode?: HTMLElement;
     isReset?: boolean; // Used internally - not propagated to merchant callback
-    dualBrandingType?: string; // Whether dual brands can just be displayed or whether a selection mechanism is mandated under EU law
+    dualBrandingType?: string | null; // Whether dual brands can just be displayed or whether a selection mechanism is mandated under EU law. null when a single brand is detected
     paymentMethodVariants?: (string | undefined)[];
 }
 
@@ -189,7 +189,7 @@ export interface CardFocusData {
     fieldType: string;
     rootNode: HTMLElement;
     type: string;
-    currentFocusObject: string;
+    currentFocusObject: string | null;
 }
 
 export interface CardLoadData {
@@ -224,6 +224,7 @@ export interface SFFeedbackObj {
     encryptionSuccess?: boolean;
     hasGenuineTouchEvents?: boolean;
     mode?: string;
+    configLog?: Record<string, string>;
 }
 
 export interface EncryptionObj {
@@ -233,8 +234,8 @@ export interface EncryptionObj {
 }
 
 export interface ShiftTabObject {
-    fieldToFocus: string;
-    additionalField: HTMLElement;
+    fieldToFocus?: string;
+    additionalField?: HTMLElement;
 }
 
 export interface SendBrandObject {

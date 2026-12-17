@@ -68,6 +68,25 @@ describe('PayButton', () => {
         expect(button).toHaveAttribute('aria-describedby', expect.stringMatching(disclaimerIdPattern));
     });
 
+    test('should mark the disclaimer as standalone when the pay button is standalone', () => {
+        renderPayButton({
+            payButtonProps: {
+                classNameModifiers: ['standalone'],
+                disclaimerMessage: { message: 'Payments are processed securely.' }
+            }
+        });
+        expect(screen.getByText('Payments are processed securely.')).toHaveClass('adyen-checkout-disclaimer__label--standalone');
+    });
+
+    test('should not mark the disclaimer as standalone when the pay button is not standalone', () => {
+        renderPayButton({
+            payButtonProps: {
+                disclaimerMessage: { message: 'Payments are processed securely.' }
+            }
+        });
+        expect(screen.getByText('Payments are processed securely.')).not.toHaveClass('adyen-checkout-disclaimer__label--standalone');
+    });
+
     test('should not render a disclaimer message when none is configured', () => {
         renderPayButton();
         expect(screen.queryByRole('link')).toBeNull();
@@ -229,12 +248,12 @@ describe('PayButton', () => {
 
     test('should not render icon when showReview is true', () => {
         renderPayButton({ showReview: true, payButtonProps: { icon: 'https://example.com/icon.svg' } });
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
+        expect(screen.queryByRole('presentation', { hidden: true })).not.toBeInTheDocument();
     });
 
     test('should render icon when showReview is false', () => {
         renderPayButton({ showReview: false, payButtonProps: { icon: 'https://example.com/icon.svg' } });
-        expect(screen.getByRole('img', { hidden: true })).toHaveAttribute('src', 'https://example.com/icon.svg');
+        expect(screen.getByRole('presentation', { hidden: true })).toHaveAttribute('src', 'https://example.com/icon.svg');
     });
 
     test('should not call onClick handler when button is disabled', async () => {

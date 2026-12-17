@@ -1,5 +1,101 @@
 # @adyen/adyen-web
 
+## 6.51.0
+
+### Minor Changes
+
+- Improved: Support for displaying the disclaimer returned in the payment method configuration ([#4358](https://github.com/Adyen/adyen-web/pull/4358))
+
+### Patch Changes
+
+- Fixed: Long Pay button labels now wrap onto multiple lines. ([#4376](https://github.com/Adyen/adyen-web/pull/4376))
+
+- Improved: Updating stylelint package (17.16.0 to 18.0.0). This also meant stylelint-config-standard-scss needed updating. Fieldset.scss update to fix new linting issues. ([#4366](https://github.com/Adyen/adyen-web/pull/4366))
+
+- Improved: The BECS Direct Debit (AU) mandate text links the Direct Debit Request Service Agreement to the agreement document. ([#4369](https://github.com/Adyen/adyen-web/pull/4369))
+
+## 6.50.0
+
+### Minor Changes
+
+- Improved: Upgraded to Bento design tokens v2, refreshing the default colours, corner radii and font weights, and moving the toggle, alert and icon-only button styles to core tokens. The pay button now uses `--adyen-sdk-color-background-inverse-primary`, `--adyen-sdk-color-background-inverse-primary-hover` and `--adyen-sdk-color-background-inverse-primary-active`; the previous `--adyen-sdk-color-background-always-dark` and `--adyen-sdk-color-background-always-dark-active` overrides are deprecated but still applied to the pay button as fallbacks. ([#4259](https://github.com/Adyen/adyen-web/pull/4259))
+
+- New: Support for BECS Direct Debit (AU). ([#4264](https://github.com/Adyen/adyen-web/pull/4264))
+
+- New: Sending analytics errors when the timeouts fire indicating that securedFields have failed to load (504 error), or failed to configure (505 error) ([#4355](https://github.com/Adyen/adyen-web/pull/4355))
+
+### Patch Changes
+
+- Fixed: Postal code validation for several countries and IBAN validation to only check SEPA countries ([#4349](https://github.com/Adyen/adyen-web/pull/4349))
+
+- Fixed: The Donation and Voucher components now only render the nonprofit, instructions, and download links when their URLs use `http` or `https`. ([#4357](https://github.com/Adyen/adyen-web/pull/4357))
+
+## 6.49.0
+
+### Minor Changes
+
+- New: In the sessions flow, the Donation component now cancels the donation token when the shopper declines, and calls `onDonationSuccess({ didDonate: false })` once that request completes. ([#4325](https://github.com/Adyen/adyen-web/pull/4325))
+
+- Improved: Detecting a new configuration failure from SecuredFields and generating an analytics error events for it (code: 503) ([#4339](https://github.com/Adyen/adyen-web/pull/4339))
+
+### Patch Changes
+
+- Fixed: Google Pay now handles a missing wallet SDK safely and reports missing required configuration as an `IMPLEMENTATION_ERROR`. ([#4310](https://github.com/Adyen/adyen-web/pull/4310))
+
+- Fixed: Calling `actions.reject()` in `beforeSubmit` no longer triggers `onPaymentFailed` for Apple Pay, Google Pay, Amazon Pay and ANCV. (thanks to @24tiy) ([#4331](https://github.com/Adyen/adyen-web/pull/4331))
+
+- Fixed: Missing keyboard focus indicator on the amount radio buttons of the Donation component. ([#4350](https://github.com/Adyen/adyen-web/pull/4350))
+
+- Fixed: Types were made more strict within the Apple Pay component. ([#4314](https://github.com/Adyen/adyen-web/pull/4314))
+
+- Fixed: ANCV no longer makes the payments call when the order could not be created, and its pay button is re-enabled so the shopper can try again. (thanks to @24tiy) ([#4331](https://github.com/Adyen/adyen-web/pull/4331))
+
+- Fixed: Calling `checkout.update({ secondaryAmount }, { shouldReinitializeCheckout: false })` without an `amount` now falls back to the current amount instead of cancelling the update with an "Invalid amount object" warning. ([#4306](https://github.com/Adyen/adyen-web/pull/4306))
+
+- Fixed: Keyboard users can now navigate back to a single stored card (or single regular payment method) in Drop-in after selecting another payment method ([#4343](https://github.com/Adyen/adyen-web/pull/4343))
+
+- Fixed: copying to the clipboard no longer raises an unhandled error when the fallback copy input cannot be created ([#4319](https://github.com/Adyen/adyen-web/pull/4319))
+
+- Improved: Null-safety in Drop-in and hide the deducted balance of a partial payment when its amount is missing. ([#4318](https://github.com/Adyen/adyen-web/pull/4318))
+
+- Fixed: Null-safety in the SDK core, analytics and payment-methods processing, and `onAdditionalDetails` now types `component` as possibly `undefined` since it is not passed when called via `checkout.submitDetails()`. ([#4306](https://github.com/Adyen/adyen-web/pull/4306))
+
+- Fixed: Strict nul checks, and improved unit test coverage in the Securedfields dir ([#4307](https://github.com/Adyen/adyen-web/pull/4307))
+
+- Fixed: iOS keypadFix no longer steals focus from unrelated elements when no SecuredField has focus ([#4296](https://github.com/Adyen/adyen-web/pull/4296))
+
+- Fixed: Setting `risk.onComplete`, `risk.onError` or `srConfig.node` to `undefined` no longer throws. ([#4321](https://github.com/Adyen/adyen-web/pull/4321))
+
+- Improved: UIElement.onComplete is renamed to UIElement.onActionComplete ([#4289](https://github.com/Adyen/adyen-web/pull/4289))
+
+## 6.48.1
+
+### Patch Changes
+
+- Improved: Display only the bank list for IRIS on mobile, without the QR code option. ([#4282](https://github.com/Adyen/adyen-web/pull/4282))
+
+- Fixed: new securedFields url validation also allows checkoutshopper-beta environments ([#4291](https://github.com/Adyen/adyen-web/pull/4291))
+
+- Improved: Update UPI to meet latest regulatory requirements. ([#4279](https://github.com/Adyen/adyen-web/pull/4279))
+
+## 6.48.0
+
+### Minor Changes
+
+- New: `onOrderUpdated` now also returns the latest `sessionData` in Sessions flow. ([#4235](https://github.com/Adyen/adyen-web/pull/4235))
+
+- Improved: securedFields now send messages informing about invalid hosting. This PR picks up these messages and converts them to analytic error events ([#4271](https://github.com/Adyen/adyen-web/pull/4271))
+
+### Patch Changes
+
+- Fixed: Apple Pay no longer throws unhandled promise rejections when the payment sheet can no longer be completed or aborted, while completing the payment or the merchant validation ([#4265](https://github.com/Adyen/adyen-web/pull/4265))
+
+- Improved: Null-safety in ClickToPay and the shared Modal component ([#4254](https://github.com/Adyen/adyen-web/pull/4254))
+
+- Fixed: Preserve the address lookup query when focus leaves the search field. ([#4266](https://github.com/Adyen/adyen-web/pull/4266))
+
+- Fixed: a stale 3DS2 challenge `postMessage` listener no longer resolves after its component is removed from the DOM outside of Preact's lifecycle, preventing a duplicate `onAdditionalDetails`/`/paymentDetails` call. ([#4273](https://github.com/Adyen/adyen-web/pull/4273))
+
 ## 6.47.0
 
 ### Minor Changes

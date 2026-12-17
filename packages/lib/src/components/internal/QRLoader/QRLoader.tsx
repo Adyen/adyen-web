@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
+import useImage from '../../../core/Context/useImage';
 import {
     usePaymentStatusTimer,
     DEFAULT_PAYMENT_STATUS_TIMER_COUNTDOWN_TIME_MIN,
@@ -12,9 +13,10 @@ import Button from '../Button';
 import ContentSeparator from '../ContentSeparator';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../../core/Analytics/events/AnalyticsInfoEvent';
 import { CountdownTime } from '../Countdown/types';
+import { ResultPanel } from '../ResultPanel';
 import { QRDetails } from './components/QRDetails';
-import { QRFinalState } from './components/QRFinalState';
 import { QRLoaderPendingState } from './components/QRLoaderPendingState';
+import { QRBrandLogos } from './components/QRBrandLogos';
 import { useLoadingA11yReporter } from '../../../core/Errors/useLoadingA11yReporter';
 import { QRLoaderDetailsProvider } from './QRLoaderDetailsProvider';
 import { QRLoaderProps } from './types';
@@ -26,6 +28,7 @@ const QRCODE_URL = 'utility/v1/barcode.png?type=qrCode&data=';
 
 export function QRLoader(props: Readonly<QRLoaderProps>) {
     const { i18n, loadingContext } = useCoreContext();
+    const getImage = useImage();
 
     const { state: timerState, actions: timerActions } = usePaymentStatusTimer({
         loadingContext,
@@ -45,6 +48,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
 
     const { showAmount, url, brandLogo, brandName, countdownTime, type, onActionHandled } = props;
     const { amount } = useAmount();
+    const brandLogos = (Array.isArray(brandLogo) ? brandLogo : [{ src: brandLogo, alt: brandName }]).filter(logo => logo.src);
 
     const qrCodeImage = props.qrCodeData ? `${loadingContext}${QRCODE_URL}${props.qrCodeData}&clientKey=${props.clientKey}` : props.qrCodeImage;
 
@@ -69,7 +73,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
     /**
      * Reported from here rather than from the child states: QRLoaderPendingState unmounts as soon
      * as the QR code arrives and so cannot announce that loading has finished, and a reporter in
-     * QRFinalState would be overwritten by this one, since child effects run first and `loading`
+     * the final result would be overwritten by this one, since child effects run first and `loading`
      * flips in the same batch as `completed`/`expired`.
      */
     let finalStateMessage: string | undefined;
@@ -77,27 +81,33 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
     if (completed) finalStateMessage = i18n.get('creditCard.success');
     useLoadingA11yReporter(loading, finalStateMessage);
 
-    if (expired) {
-        return <QRFinalState image="error" message={i18n.get('error.subtitle.payment')} />;
-    }
+    if (expired || completed) {
+        const message = expired ? i18n.get('error.subtitle.payment') : i18n.get('creditCard.success');
+        const image = expired ? 'error' : 'success';
 
-    if (completed) {
-        return <QRFinalState image="success" message={i18n.get('creditCard.success')} />;
+        return (
+            <ResultPanel
+                classNames={{
+                    root: 'adyen-checkout__qr-loader adyen-checkout__qr-loader--result',
+                    icon: 'adyen-checkout__qr-loader__icon adyen-checkout__qr-loader__icon--result',
+                    description: 'adyen-checkout__qr-loader__subtitle'
+                }}
+                description={message}
+                icon={getImage({ imageFolder: 'components/' })(image)}
+                iconAlt={message}
+            />
+        );
     }
 
     if (loading) {
-        return <QRLoaderPendingState brandLogo={brandLogo} brandName={brandName} />;
+        return <QRLoaderPendingState brandLogos={brandLogos} />;
     }
 
     const classnames = props.classNameModifiers.map(m => `adyen-checkout__qr-loader--${m}`);
 
     return (
         <div className={`adyen-checkout__qr-loader adyen-checkout__qr-loader--${type} ${classnames.join(' ')}`} data-testid={`${type}-qr-loader`}>
-            {brandLogo && (
-                <div className="adyen-checkout__qr-loader__brand-logo-wrapper">
-                    <img src={brandLogo} alt={brandName} className="adyen-checkout__qr-loader__brand-logo" />
-                </div>
-            )}
+            <QRBrandLogos brandLogos={brandLogos} />
 
             {showAmount && amount && amount.value !== null && !!amount.currency && (
                 <h1 className="adyen-checkout__qr-loader__payment_amount">{i18n.amount(amount.value, amount.currency)}</h1>

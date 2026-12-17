@@ -10,13 +10,14 @@ export interface PaymentMethodsContainerProps {
     label?: string;
     classNameModifiers?: string[];
     paymentMethods: UIElement[];
-    activePaymentMethod?: UIElement;
+    activePaymentMethod?: UIElement | null;
     showRemovePaymentMethodButton?: boolean;
     onSelect?: (paymentMethod: UIElement) => void;
     onDisableStoredPaymentMethod?: (storedPaymentMethod) => void;
     isDisablingPaymentMethod?: boolean;
     isLoading: boolean;
     showRadioButton?: boolean;
+    standalone?: boolean;
 }
 
 function PaymentMethodsContainer({
@@ -26,10 +27,11 @@ function PaymentMethodsContainer({
     activePaymentMethod = null,
     isLoading = false,
     isDisablingPaymentMethod = false,
-    showRemovePaymentMethodButton,
+    showRemovePaymentMethodButton = false,
     onDisableStoredPaymentMethod = () => {},
-    onSelect,
-    showRadioButton
+    onSelect = () => {},
+    showRadioButton,
+    standalone = paymentMethods.length === 1
 }: Readonly<PaymentMethodsContainerProps>) {
     const { i18n } = useCoreContext();
     const selectListId: string = useMemo(() => `select-${uuid()}`, []);
@@ -38,8 +40,6 @@ function PaymentMethodsContainer({
         { 'adyen-checkout__payment-methods-list--loading': isLoading },
         ...classNameModifiers.map(m => `adyen-checkout__payment-methods-list--${m}`)
     ]);
-
-    const standalone = paymentMethods.length === 1;
 
     return (
         <div className="adyen-checkout-payment-methods-container">

@@ -142,6 +142,9 @@ patching, redirect result, the review page) is the exception: those live in `sto
   breaks the matching E2E test. Update both.
 - Opt a story out of automated visual regression with `tags: ['no-automated-visual-test']` (the tag
   is declared in `.storybook/main.ts`).
+- Internal element screenshots shrink to fit their content. Tag a story whose element fills its
+  container (`width: 100%`, a `1fr` grid) with `tags: ['automated-visual-test-full-width']` so it
+  is captured at a 600px width instead.
 - Log callbacks with `console.log`. `@storybook/addon-actions` is **not installed**, so importing
   it fails to resolve. Storybook 10 does ship an `action` helper in the core `storybook` package
   (`storybook/actions`) which _would_ resolve — we deliberately don't use it, to keep one logging
@@ -284,8 +287,8 @@ is `threeDS2Fingerprint`. Both enum members exist; don't "fix" one to match the 
 - Challenge `dataKey` defaults to `threeDSResult`.
 - `DEFAULT_CHALLENGE_WINDOW_SIZE` in `constants.ts` controls iframe dimensions.
 - `callSubmit3DS2Fingerprint.ts` owns fingerprint submission.
-- `onComplete` routes to `onAdditionalDetails` in the native flow, or to a custom `onComplete` in
-  the 3DS2-in-MD flow.
+- `onActionComplete` routes to `onAdditionalDetails` in the native flow, or to a custom `onComplete` in
+  the 3DS2-in-MD flow (which was renamed to `on3DS2RedirectFlowComplete` in v6.37.0).
 - Never read iframe content or log authentication data and challenge responses.
 - Handle shopper abandonment — the challenge can time out. Test both frictionless and challenge
   paths.

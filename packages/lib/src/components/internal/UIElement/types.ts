@@ -36,6 +36,7 @@ export type UIElementProps = {
         environment?: string;
         session?: Session;
 
+        /** @deprecated Retained for backwards compatibility. Will be removed in v7. */
         onComplete?: (state: BaseElementState, element: UIElement) => void;
 
         isInstantPayment?: boolean;
@@ -79,6 +80,8 @@ export type UIElementProps = {
 
         /**
          * Disclaimer message displayed above the pay button
+         *
+         * Overrides the disclaimer returned in the payment method's `configuration` by /paymentMethods.
          *
          * Not supported by express/wallet components (PayPal, Apple Pay, Google Pay, Amazon Pay, Cash App Pay),
          * which render their own branded button instead of the SDK pay button.

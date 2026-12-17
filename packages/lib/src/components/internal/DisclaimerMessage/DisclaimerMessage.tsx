@@ -1,4 +1,5 @@
 import { Fragment, h } from 'preact';
+import classNames from 'classnames';
 import { isValidHttpUrl } from '../../../utils/isValidURL';
 import './DisclaimerMessage.scss';
 import { interpolateElement } from '../../../language/utils';
@@ -12,6 +13,7 @@ export interface DisclaimerMsgObject {
 
 export interface DisclaimerMessageProps {
     id?: string;
+    className?: string;
     message: string;
     urls?: Array<string>;
 }
@@ -27,9 +29,9 @@ export interface DisclaimerMessageProps {
  *  through `formatDisclaimerMessage` to obtain these props.
  */
 
-export default function DisclaimerMessage({ id, message, urls = [] }: Readonly<DisclaimerMessageProps>) {
+export default function DisclaimerMessage({ id, className, message, urls = [] }: Readonly<DisclaimerMessageProps>) {
     return (
-        <span id={id} className="adyen-checkout-disclaimer__label">
+        <span id={id} className={classNames('adyen-checkout-disclaimer__label', className)}>
             <LabelOnlyDisclaimerMessage message={message} urls={urls} />
         </span>
     );

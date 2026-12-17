@@ -5,6 +5,7 @@ import getOrderStatus from '../../../core/Services/order-status';
 import { hasOwnProperty } from '../../../utils/hasOwnProperty';
 import BaseElement from '../BaseElement/BaseElement';
 import PayButton from '../PayButton';
+import { getDisclaimerMessageFromConfiguration, hasDisclaimerMessage } from '../DisclaimerMessage';
 import { assertIsDropin, cleanupFinalResult, getRegulatoryDefaults, sanitizeResponse, verifyPaymentDidNotFail } from './utils';
 
 import { AbstractAnalyticsEvent } from '../../../core/Analytics/events/AbstractAnalyticsEvent';
@@ -71,7 +72,7 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
 
         this.submit = this.submit.bind(this);
         this.setState = this.setState.bind(this);
-        this.onComplete = this.onComplete.bind(this);
+        this.onActionComplete = this.onActionComplete.bind(this);
         this.handleAction = this.handleAction.bind(this);
         this.handleOrder = this.handleOrder.bind(this);
         this.handleAdditionalDetails = this.handleAdditionalDetails.bind(this);
@@ -159,11 +160,14 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
         };
 
         const isDropinInstance = assertIsDropin(this);
+        const configurationDisclaimer = getDisclaimerMessageFromConfiguration(paymentMethodFromResponse?.configuration);
+        const disclaimerMessage = hasDisclaimerMessage(finalProps.disclaimerMessage) ? finalProps.disclaimerMessage : configurationDisclaimer;
 
         this.props = this.formatProps({
             ...this.constructor['defaultProps'], // component defaults
             ...getRegulatoryDefaults(this.core.options.countryCode, isDropinInstance), // regulatory defaults
-            ...finalProps // the rest (inc. merchant defined config)
+            ...finalProps, // the rest (inc. merchant defined config)
+            ...(disclaimerMessage !== undefined && { disclaimerMessage })
         });
     }
 
@@ -177,7 +181,7 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
      * @param type - The type of the payment method to get. (This prop is passed by Drop-in OR Standalone components containing the property 'type' as part of their configuration)
      * @param paymentMethodId - Unique internal payment method ID
      */
-    protected getPaymentMethodFromPaymentMethodsResponse(type?: string, paymentMethodId?: string): RawPaymentMethod {
+    protected getPaymentMethodFromPaymentMethodsResponse(type?: string, paymentMethodId?: string): RawPaymentMethod | undefined {
         if (paymentMethodId) return this.core.paymentMethodsResponse.findById(paymentMethodId);
         return this.core.paymentMethodsResponse?.find(type || this.constructor['type']);
     }
@@ -370,7 +374,7 @@ export abstract class UIElement<P extends UIElementProps = UIElementProps> exten
         }
     }
 
-    protected onComplete(state: AdditionalDetailsData): void {
+    protected onActionComplete(state: AdditionalDetailsData): void {
         this.handleAdditionalDetails(state);
     }
 

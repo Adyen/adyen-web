@@ -13,13 +13,13 @@ const useSRPanelForCardInputErrors = ({ errors, props, isValidating, retrieveLay
     const { setSRMessagesFromObjects, setSRMessagesFromStrings, clearSRPanel, shouldMoveFocusSR } = useSRPanelContext();
 
     // Generate a setSRMessages function - implemented as a partial, since the initial set of arguments don't change.
-    const setSRMessages: SetSRMessagesReturnFn = setSRMessagesFromObjects?.({
+    const setSRMessages: SetSRMessagesReturnFn | undefined = setSRMessagesFromObjects?.({
         fieldTypeMappingFn: mapFieldKey
     });
 
     const partialAddressSchema = handlePartialAddressMode(props.billingAddressMode);
 
-    const [sortedErrorList, setSortedErrorList] = useState<SortedErrorObject[]>(null);
+    const [sortedErrorList, setSortedErrorList] = useState<SortedErrorObject[] | null>(null);
 
     // Get the previous list of errors
     const previousSortedErrors = usePrevious(sortedErrorList);
@@ -35,7 +35,7 @@ const useSRPanelForCardInputErrors = ({ errors, props, isValidating, retrieveLay
             const errorsForPanel = { ...errorsWithoutAddress, ...extractedAddressErrors };
 
             // Pass dynamic props (errors, layout etc) to SRPanel via partial
-            const srPanelResp: SetSRMessagesReturnObject = setSRMessages?.({
+            const srPanelResp: SetSRMessagesReturnObject | undefined = setSRMessages?.({
                 errors: errorsForPanel,
                 isValidating: isValidating.current,
                 layout: retrieveLayout(),
@@ -47,7 +47,7 @@ const useSRPanelForCardInputErrors = ({ errors, props, isValidating, retrieveLay
             });
 
             // Store the array of sorted error objects separately so that we can use it to make comparisons between the old and new arrays
-            const currentErrorsSortedByLayout = srPanelResp?.currentErrorsSortedByLayout;
+            const currentErrorsSortedByLayout = srPanelResp?.currentErrorsSortedByLayout ?? null;
             setSortedErrorList(currentErrorsSortedByLayout);
 
             /**
@@ -70,7 +70,13 @@ const useSRPanelForCardInputErrors = ({ errors, props, isValidating, retrieveLay
                  * Relates to errors triggered by a field blurring (some pm forms have this, some don't) - check if there is an error to either set or to clear
                  */
                 case ERROR_ACTION_BLUR_SCENARIO: {
-                    const difference = getArrayDifferences<SortedErrorObject, string>(currentErrorsSortedByLayout, previousSortedErrors, 'field');
+                    // Use srPanelResp.currentErrorsSortedByLayout here because currentErrorsSortedByLayout can be null, but it only reaches here if
+                    // there's srPanelResp action which means there's an currentErrorsSortedByLayout
+                    const difference = getArrayDifferences<SortedErrorObject, string>(
+                        srPanelResp.currentErrorsSortedByLayout,
+                        previousSortedErrors,
+                        'field'
+                    );
 
                     const latestErrorMsg = difference?.[0];
 
@@ -84,11 +90,11 @@ const useSRPanelForCardInputErrors = ({ errors, props, isValidating, retrieveLay
                          */
                         const latestSRError = isBlurBasedError ? latestErrorMsg.errorMessage : null;
                         // console.log('### CardInput2::componentDidUpdate:: #2 (not validating) single error:: latestSRError', latestSRError);
-                        setSRMessagesFromStrings(latestSRError);
+                        setSRMessagesFromStrings?.(latestSRError);
                     } else {
                         // called when previousSortedErrors.length >= currentErrorsSortedByLayout.length
                         // console.log('### CardInput2::componentDidUpdate:: #3(not validating) clearing errors:: NO latestErrorMsg');
-                        clearSRPanel();
+                        clearSRPanel?.();
                     }
                     break;
                 }

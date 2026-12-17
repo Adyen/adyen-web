@@ -27,7 +27,8 @@ const config: StorybookConfig = {
     framework: '@storybook/preact-vite',
 
     tags: {
-        'no-automated-visual-test': {}
+        'no-automated-visual-test': {},
+        'automated-visual-test-full-width': {}
     },
 
     addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
@@ -63,7 +64,7 @@ const config: StorybookConfig = {
             // Single CSS file like Rollup's extract behavior
             build: {
                 cssCodeSplit: false,
-                rollupOptions: {
+                rolldownOptions: {
                     output: {
                         assetFileNames: 'adyen.[ext]' // Matches Rollup's extract: 'adyen.css'
                     }

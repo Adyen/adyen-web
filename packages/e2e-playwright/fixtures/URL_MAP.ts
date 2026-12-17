@@ -20,6 +20,8 @@ export const URL_MAP = {
     dropinWithSession_donations_reparented_autoMountTrue:
         '/iframe.html?args=donation.autoMount:!true;donation.delay:0&globals=&id=drop-in-drop-in-component--sessions-donation-reparented&viewMode=story',
     dropinReviewPage: '/iframe.html?args=&globals=&id=demos-reviewpage--with-dropin&viewMode=story',
+    dropin_twoInstances_executeThreeD:
+        '/iframe.html?args=sessionData.additionalData.executeThreeD:true&globals=&id=drop-in-drop-in-component--two-instances&viewMode=story',
 
     /**
      * Card
@@ -61,6 +63,12 @@ export const URL_MAP = {
      */
     upi: '/iframe.html?globals=&id=components-upi--default&viewMode=story',
     upiAutoPay: '/iframe.html?globals=&id=components-upi--auto-pay-session&viewMode=story',
+
+    /**
+     * BECS Direct Debit
+     */
+    becs: '/iframe.html?globals=&args=&id=components-becs--default&viewMode=story',
+    becsSuccess: '/iframe.html?globals=&args=&id=components-becs--success&viewMode=story',
 
     /**
      * Vouchers
