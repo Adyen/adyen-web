@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { SelectButtonElementProps, SelectButtonProps } from '../types';
 import Img from '../../../Img';
 import { TagList } from '../../../Tag';
-import { useMemo } from 'preact/hooks';
+import { useLayoutEffect, useMemo } from 'preact/hooks';
 import classnames from 'classnames';
 
 function SelectButtonElement({ filterable, toggleButtonRef, showList, selectListId, readonly, ...props }: Readonly<SelectButtonElementProps>) {
@@ -53,6 +53,19 @@ function SelectButton(props: Readonly<SelectButtonProps>) {
     // When list is open, show user's typed input (or empty); otherwise show selected value
     const textWhenListOpen = inputText ?? '';
     const displayInputText = showList || (props.preserveInput && inputText !== null) ? textWhenListOpen : displayText;
+
+    const selectCollapsedLabel = (input: HTMLInputElement) => {
+        if (!showList && !props.preserveInput && !readonly) {
+            input.select();
+        }
+    };
+
+    useLayoutEffect(() => {
+        const input = props.filterInputRef.current;
+        if (input && input === input.ownerDocument.activeElement) {
+            selectCollapsedLabel(input);
+        }
+    }, [showList, displayInputText, props.preserveInput, readonly]);
 
     const handleClick = (e: Event) => {
         e.preventDefault();
@@ -126,6 +139,7 @@ function SelectButton(props: Readonly<SelectButtonProps>) {
                         className={classnames('adyen-checkout__filter-input', {
                             'adyen-checkout__filter-input--placeholder': !showList && isShowingPlaceholder
                         })}
+                        onFocus={event => selectCollapsedLabel(event.currentTarget)}
                         onInput={props.onInput}
                         ref={props.filterInputRef}
                         role="combobox"

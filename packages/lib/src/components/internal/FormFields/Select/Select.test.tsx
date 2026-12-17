@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { render, screen, within, waitFor } from '@testing-library/preact';
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import Select from './Select';
 import { CoreProvider } from '../../../../core/Context/CoreProvider';
@@ -196,13 +196,15 @@ describe('Select', () => {
         ['empty input', {}],
         ['placeholder', { placeholder: 'Choose a fruit' }],
         ['selected label', { selectedValue: '1' }]
-    ])('keeps the filter typed into a collapsed select (%s)', async (_, props) => {
+    ])('should keep the filter typed into a collapsed select (%s)', async (_, props) => {
+        const onInput = jest.fn();
         renderSelect({
             items: [
                 { name: 'Apple', id: '1' },
                 { name: 'Banana', id: '2' },
                 { name: 'Cherry', id: '3' }
             ],
+            onInput,
             ...props
         });
         const combobox = screen.getByRole('combobox');
@@ -214,6 +216,7 @@ describe('Select', () => {
         await user.keyboard('B');
         expect(combobox).toHaveAttribute('aria-expanded', 'true');
         expect(combobox).toHaveValue('B');
+        expect(onInput).toHaveBeenLastCalledWith('B');
         expect(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
         expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
 
@@ -226,9 +229,66 @@ describe('Select', () => {
         await user.keyboard('Ch');
         expect(combobox).toHaveValue('Ch');
         expect(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
+        expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'Banana' })).not.toBeInTheDocument();
     });
 
-    test('starts with an empty filter when deleting a collapsed selection label', async () => {
+    test('should keep the first composed input over a collapsed selection label', async () => {
+        const onInput = jest.fn();
+        const onChange = jest.fn();
+        renderSelect({
+            items: [
+                { name: 'Apple', id: '1' },
+                { name: 'Banana', id: '2' }
+            ],
+            selectedValue: '1',
+            onInput,
+            onChange
+        });
+        const combobox = screen.getByRole<HTMLInputElement>('combobox');
+
+        await user.tab();
+        expect(combobox.selectionStart).toBe(0);
+        expect(combobox.selectionEnd).toBe('Apple'.length);
+
+        fireEvent.compositionStart(combobox);
+        fireEvent.input(combobox, {
+            target: { value: 'B' },
+            data: 'B',
+            inputType: 'insertCompositionText',
+            isComposing: true
+        });
+
+        expect(combobox).toHaveValue('B');
+        expect(combobox).toHaveAttribute('aria-expanded', 'true');
+        expect(onInput).toHaveBeenLastCalledWith('B');
+        expect(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
+        expect(screen.queryByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
+
+        fireEvent.keyDown(combobox, { key: 'Enter', isComposing: true });
+        expect(onChange).not.toHaveBeenCalled();
+        fireEvent.compositionEnd(combobox, { data: 'B' });
+    });
+
+    test('should clear the filter when reopening with Arrow Down after Escape', async () => {
+        renderSelect({
+            items: [
+                { name: 'Apple', id: '1' },
+                { name: 'Banana', id: '2' }
+            ]
+        });
+        const combobox = screen.getByRole('combobox');
+
+        await user.tab();
+        await user.keyboard('Ba[Escape][ArrowDown]');
+
+        expect(combobox).toHaveAttribute('aria-expanded', 'true');
+        expect(combobox).toHaveValue('');
+        expect(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
+        expect(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
+    });
+
+    test('should start with an empty filter when deleting a collapsed selection label', async () => {
         renderSelect({ items: [{ name: 'Apple', id: '1' }], selectedValue: '1' });
         const combobox = screen.getByRole('combobox');
         await user.tab();

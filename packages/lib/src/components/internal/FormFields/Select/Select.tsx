@@ -163,6 +163,8 @@ function Select({
      * @param e - KeyboardEvent
      */
     const handleButtonKeyDown = (e: KeyboardEvent) => {
+        if (e.isComposing) return;
+
         stopPropagationForActionKeys(e);
         if (e.key === keys.enter && filterable && showList && textFilter) {
             handleSelect(e);
@@ -213,19 +215,11 @@ function Select({
      * @param e - Input event
      */
     const handleTextFilter = (e: Event) => {
-        let value = (e.target as HTMLInputElement).value;
-        const { data, inputType, isComposing } = e as InputEvent;
-        const startsNewFilter = !showList && !preserveInput;
-        // The closed input displays its label. Use only the edit to start the new filter.
-        if (startsNewFilter && !isComposing) {
-            if (data != null) {
-                value = data;
-            } else if (inputType?.startsWith('delete')) {
-                value = '';
-            }
-        }
-        // Reset the opening composition buffer so the next update replaces its provisional text.
-        setInputText(startsNewFilter && isComposing ? null : value);
+        const input = e.target as HTMLInputElement;
+        const { inputType, isComposing } = e as InputEvent;
+        const isDeletingCollapsedLabel = !showList && !preserveInput && !isComposing && inputType?.startsWith('delete');
+        const value = isDeletingCollapsedLabel ? '' : input.value;
+        setInputText(value);
         setTextFilter(value);
 
         // Open the dropdown when user starts typing
