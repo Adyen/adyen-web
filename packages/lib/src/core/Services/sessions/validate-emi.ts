@@ -8,7 +8,7 @@ function validateEmi(data: CheckoutSessionEmiValidateRequestData, session: Sessi
     const body = {
         ...(session.data && { sessionData: session.data }),
         paymentMethod: data.paymentMethod,
-        issuerInstallment: data.issuerInstallment
+        emiPlan: data.emiPlan
     };
 
     return httpPost({ loadingContext: session.loadingContext, path, timeout, errorLevel: 'fatal' }, body);

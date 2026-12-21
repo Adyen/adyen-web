@@ -20,12 +20,9 @@ const requestData: CheckoutSessionEmiValidateRequestData = {
         encryptedExpiryMonth: 'test-encrypted-month',
         encryptedExpiryYear: 'test-encrypted-year'
     },
-    issuerInstallment: {
-        issuerCode: 'HDFC',
-        tenureMonths: 6,
-        planType: 'standard',
-        appliedOfferIds: [],
-        fundingSource: 'credit'
+    emiPlan: {
+        token: 'test-emi-token',
+        planId: '0-1'
     }
 };
 
@@ -60,7 +57,7 @@ describe('validateEmi', () => {
         await validateEmi(dataWithExtraField, createSession(SESSION_DATA), 10000);
 
         const [, body] = httpPostMock.mock.calls[0];
-        expect(Object.keys(body)).toEqual(['sessionData', 'paymentMethod', 'issuerInstallment']);
+        expect(Object.keys(body)).toEqual(['sessionData', 'paymentMethod', 'emiPlan']);
     });
 
     test('should leave sessionData out when the session has none', async () => {

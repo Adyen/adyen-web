@@ -3,8 +3,8 @@ import { ErrorEventCode } from '../../core/Analytics/events/AnalyticsErrorEvent'
 import { TagVariant } from '../internal/Tag/types';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import {
-    buildEmiIssuerInstallment,
     buildEmiPlanPayload,
+    buildEmiSessionsPlanPayload,
     buildEmiValidatePaymentMethod,
     isEmiValidateResponse,
     isEmiValidationIneligible,
@@ -319,37 +319,24 @@ describe('getSelectionAnnouncement', () => {
     });
 });
 
-describe('buildEmiIssuerInstallment', () => {
+describe('buildEmiSessionsPlanPayload', () => {
     const [hdfc] = emiPlansResponseMock.issuers;
-    const [hdfcNoCost, hdfcStandard] = hdfc.plans;
+    const [hdfcNoCost] = hdfc.plans;
 
-    test('should build exactly the documented fields, with every offer of the plan', () => {
-        const issuerInstallment = buildEmiIssuerInstallment(hdfc, hdfcNoCost);
+    test('should build only the plans token and the plan id, the selection the payment and the validation share', () => {
+        const payload = buildEmiSessionsPlanPayload(hdfcNoCost, 'test-emi-token');
 
-        expect(issuerInstallment).toEqual({
-            issuerCode: 'HDFC',
-            tenureMonths: 3,
-            planType: 'noCost',
-            appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost'],
-            fundingSource: 'credit'
-        });
-        expect(Object.keys(issuerInstallment)).toEqual(['issuerCode', 'tenureMonths', 'planType', 'appliedOfferIds', 'fundingSource']);
+        expect(payload).toEqual({ token: 'test-emi-token', planId: hdfcNoCost.planId });
+        expect(Object.keys(payload ?? {})).toEqual(['token', 'planId']);
     });
 
-    test('should send empty applied offers when the plan has no offers', () => {
-        expect(buildEmiIssuerInstallment(hdfc, hdfcStandard).appliedOfferIds).toEqual([]);
+    test('should build nothing without a token', () => {
+        expect(buildEmiSessionsPlanPayload(hdfcNoCost, undefined)).toBeNull();
+        expect(buildEmiSessionsPlanPayload(hdfcNoCost, '')).toBeNull();
     });
 
-    test('should take the plan type from the plan type field', () => {
-        expect(buildEmiIssuerInstallment(hdfc, hdfcStandard).planType).toBe(hdfcStandard.type);
-    });
-
-    test('should leave out the rate, the plan id and the issuer name', () => {
-        const issuerInstallment = buildEmiIssuerInstallment(hdfc, hdfcNoCost);
-
-        expect(issuerInstallment).not.toHaveProperty('interestRateBps');
-        expect(issuerInstallment).not.toHaveProperty('planId');
-        expect(issuerInstallment).not.toHaveProperty('issuerName');
+    test('should build nothing without a plan id', () => {
+        expect(buildEmiSessionsPlanPayload({ ...hdfcNoCost, planId: undefined }, 'test-emi-token')).toBeNull();
     });
 });
 

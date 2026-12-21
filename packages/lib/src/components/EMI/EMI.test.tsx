@@ -1385,13 +1385,7 @@ describe('EMI', () => {
             encryptedExpiryYear: 'test-encrypted-year'
         };
 
-        const hdfcNoCostInstallment = {
-            issuerCode: 'HDFC',
-            tenureMonths: 3,
-            planType: 'noCost',
-            appliedOfferIds: ['offer-hdfc-cashback', 'offer-hdfc-nocost'],
-            fundingSource: 'credit'
-        };
+        const hdfcNoCostSelection = { token: PLANS_TOKEN, planId: '0-0' };
 
         const eligible: CheckoutSessionEmiValidateResponse = { status: EMI_VALIDATION_STATUS.ELIGIBLE, offers: [] };
         const ineligible: CheckoutSessionEmiValidateResponse = { status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] };
@@ -1464,7 +1458,7 @@ describe('EMI', () => {
             expect(JSON.stringify(data)).toBe(
                 JSON.stringify({
                     paymentMethod: { type: 'scheme', ...encryptedCard },
-                    issuerInstallment: hdfcNoCostInstallment
+                    emiPlan: hdfcNoCostSelection
                 })
             );
         });
@@ -1581,12 +1575,7 @@ describe('EMI', () => {
             expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(''));
             fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent' });
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            expect(mockedValidateEmi.mock.calls[0][0].issuerInstallment).toEqual({
-                ...hdfcNoCostInstallment,
-                tenureMonths: 6,
-                planType: 'standard',
-                appliedOfferIds: []
-            });
+            expect(mockedValidateEmi.mock.calls[0][0].emiPlan).toEqual({ token: PLANS_TOKEN, planId: '0-1' });
         });
 
         test('should clear the error and validate the new provider when the shopper switches provider', async () => {
@@ -1598,7 +1587,7 @@ describe('EMI', () => {
             expect(handleUnsupportedCard).toHaveBeenCalledWith(unsupportedCardError(''));
             fillCard(emi, { ...encryptedCard, encryptedCardNumber: 'test-encrypted-number-resent' });
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(1));
-            expect(mockedValidateEmi.mock.calls[0][0].issuerInstallment).toHaveProperty('issuerCode', icici.issuerCode);
+            expect(mockedValidateEmi.mock.calls[0][0].emiPlan).toEqual({ token: PLANS_TOKEN, planId: icici.plans[0].planId });
         });
 
         test('should validate the new plan straight away when no error shows', async () => {
@@ -1609,7 +1598,7 @@ describe('EMI', () => {
             await selectPlan(/6 months/i);
 
             await waitFor(() => expect(mockedValidateEmi).toHaveBeenCalledTimes(2));
-            expect(mockedValidateEmi.mock.calls[1][0].issuerInstallment).toHaveProperty('tenureMonths', 6);
+            expect(mockedValidateEmi.mock.calls[1][0].emiPlan).toEqual({ token: PLANS_TOKEN, planId: '0-1' });
             expect(handleUnsupportedCard).not.toHaveBeenCalled();
         });
 
@@ -1818,7 +1807,7 @@ describe('EMI', () => {
         test.each<[string, () => unknown]>([
             ['a 400', () => apiError({ type: 'validation', errorCode: '702', title: 'Bad request', status: 400 })],
             ['a 403', () => apiError({ type: 'security', errorCode: '010', title: 'Forbidden', status: 403 })],
-            ['a 422 (wrong bank or debit card)', () => apiError({ type: 'validation', errorCode: '14_030', title: 'Unprocessable', status: 422 })],
+            ['a 422 (expired plans token)', () => apiError({ type: 'validation', errorCode: '14_030', title: 'Unprocessable', status: 422 })],
             ['a 500', () => apiError({ type: 'internal', errorCode: '00_500', title: 'Internal error', status: 500 })],
             ['a timeout', () => new AdyenCheckoutError(NETWORK_ERROR, 'Call failed', { cause: new DOMException('Timed out', 'TimeoutError') })],
             ['a network failure', () => new AdyenCheckoutError(NETWORK_ERROR, 'Call failed', { cause: new TypeError('Failed to fetch') })]
@@ -1844,6 +1833,19 @@ describe('EMI', () => {
 
             warn.mockRestore();
             error.mockRestore();
+        });
+
+        test('should not validate when the plans came without a token, since the request needs one', async () => {
+            mockedGetEmiPlans.mockResolvedValue({ ...emiPlansResponseMock } as CheckoutSessionEmiPlansResponse);
+            const { emi } = createEmi();
+            render(emi.render());
+            await screen.findByLabelText('Provider');
+            await settle();
+
+            fillCard(emi);
+            await settle();
+
+            expect(mockedValidateEmi).not.toHaveBeenCalled();
         });
 
         test('should never validate in the advanced flow', async () => {
