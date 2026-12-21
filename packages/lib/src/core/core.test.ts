@@ -130,20 +130,21 @@ describe('Core', () => {
             expect(checkout.modules.i18n.get('payButton')).toBe('Zapłać');
         });
 
-        test('should not request translations for a locale that falls back to en-US', async () => {
-            const checkout = new AdyenCheckout({ countryCode: 'TW', environment: 'test', clientKey: 'test_123456', locale: 'zh-Hant-TW', session });
+        test('should use the locale of the session when the locale is not set', async () => {
+            setupSessionSpy.mockResolvedValueOnce({ ...sessionSetupResponseMock, shopperLocale: 'pl-PL' });
+            const checkout = new AdyenCheckout({ countryCode: 'PL', environment: 'test', clientKey: 'test_123456', session });
             await checkout.initialize();
 
-            expect(fetchSpy).not.toHaveBeenCalled();
+            expect(checkout.modules.i18n.get('payButton')).toBe('Zapłać');
         });
 
-        test('should not request translations when the checkout is updated with another locale', async () => {
+        test('should request the translations again on update when the first request failed', async () => {
+            fetchSpy.mockRejectedValueOnce(new Error('Network error'));
             const checkout = new AdyenCheckout({ countryCode: 'PL', environment: 'test', clientKey: 'test_123456', locale: 'pl-PL', session });
             await checkout.initialize();
+            await checkout.update();
 
-            await checkout.update({ locale: 'fr-FR' });
-
-            expect(fetchSpy).toHaveBeenCalledTimes(1);
+            expect(checkout.modules.i18n.get('payButton')).toBe('Zapłać');
         });
     });
 

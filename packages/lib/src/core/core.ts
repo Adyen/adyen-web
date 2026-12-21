@@ -46,8 +46,6 @@ class Core implements ICore {
     public cdnImagesUrl: string;
     public cdnTranslationsUrl: string;
 
-    private readonly languageService: LanguageService;
-
     private components: UIElement[] = [];
 
     public static readonly metadata: { version: string; bundleType: string; numberOfInitialisedCheckouts: number } = {
@@ -99,7 +97,6 @@ class Core implements ICore {
         this.analyticsContext = analyticsUrl;
         this.cdnImagesUrl = cdnImagesUrl;
         this.cdnTranslationsUrl = cdnTranslationsUrl;
-        this.languageService = new LanguageService({ cdnUrl: this.cdnTranslationsUrl, sdkVersion: Core.metadata.version });
 
         this.session = this.options.session && new Session(this.options.session, this.options.clientKey, this.loadingContext);
 
@@ -129,21 +126,16 @@ class Core implements ICore {
     }
 
     public async initialize(): Promise<this> {
-        // On the first initialization, request the translations in parallel with the session setup. The i18n module reuses this request.
-        if (!this.modules) {
-            const { translationsLocale } = new Language({
-                locale: this.options.locale,
-                customTranslations: this.options.translations,
-                service: this.languageService
-            });
-            void this.languageService.fetchTranslationsFromCdn(translationsLocale);
-        }
+        // The session setup can't change a locale set by the merchant, so the translations are requested in parallel with it
+        const i18n = this.modules?.i18n ?? (this.options.locale ? this.createI18n() : undefined);
+        const translationsRequest = i18n && this.requestTranslations(i18n);
+
         await this.initializeCore();
         this.validateCoreConfiguration();
-        this.createCoreModules();
+        this.createCoreModules(i18n);
         this.assignLocaleToCore();
         void this.requestAnalyticsAttemptId();
-        await this.requestTranslations();
+        await (translationsRequest ?? this.requestTranslations(this.modules.i18n));
         return this;
     }
 
@@ -454,7 +446,19 @@ class Core implements ICore {
         this.paymentMethodsResponse = new PaymentMethods(this.options.paymentMethodsResponse || paymentMethodsResponse, this.options);
     }
 
-    private createCoreModules(): void {
+    private createI18n(): Language {
+        return new Language({
+            locale: this.options.locale,
+            customTranslations: this.options.translations,
+            service: new LanguageService({
+                cdnUrl: this.cdnTranslationsUrl,
+                sdkVersion: Core.metadata.version
+            }),
+            onError: this.options?.onError
+        });
+    }
+
+    private createCoreModules(i18n: Language = this.createI18n()): void {
         if (this.modules) {
             if (process.env.NODE_ENV === 'development') {
                 console.warn('Core: Core modules are already created.');
@@ -474,12 +478,7 @@ class Core implements ICore {
                 analyticsData: this.options.analytics?.analyticsData
             }),
             resources: new Resources(this.cdnImagesUrl),
-            i18n: new Language({
-                locale: this.options.locale,
-                customTranslations: this.options.translations,
-                service: this.languageService,
-                onError: this.options?.onError
-            }),
+            i18n,
             srPanel: new SRPanel(this, { ...this.options.srConfig })
         });
     }
@@ -494,9 +493,9 @@ class Core implements ICore {
     /**
      * Request translations to the CDN. If an error occurs, it will be logged to the console in development mode.
      */
-    private async requestTranslations(): Promise<void> {
+    private async requestTranslations(i18n: Language): Promise<void> {
         try {
-            await this.modules.i18n.requestTranslations();
+            await i18n.requestTranslations();
         } catch (error: unknown) {
             console.warn('Core - requestTranslations(): Something went wrong.', error);
         }
