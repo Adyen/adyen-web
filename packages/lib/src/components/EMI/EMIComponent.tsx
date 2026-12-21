@@ -51,16 +51,7 @@ export function EMIComponent({ loadPlans, initialIssuers, setComponentRef, ...pl
     }, [setComponentRef]);
 
     useEffect(() => {
-        if (issuers.length) return undefined;
-
-        let isMounted = true;
-        void loadPlans().then(loadedIssuers => {
-            if (isMounted) setIssuers(loadedIssuers);
-        });
-
-        return () => {
-            isMounted = false;
-        };
+        if (!issuers.length) void loadPlans().then(setIssuers);
     }, []);
 
     const isLoading = !issuers.length;
