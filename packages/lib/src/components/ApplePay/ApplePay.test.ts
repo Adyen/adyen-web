@@ -298,12 +298,13 @@ describe('ApplePay', () => {
             expect(rejectMock).toHaveBeenCalledWith('Could not get Apple Pay session');
         });
 
-        test('should forward the Apple Pay validationURL in the session request', () => {
+        test('should forward the Apple Pay validationURL in the session request', async () => {
             const applepay = new ApplePay(core, {
                 configuration: configurationMock,
                 amount: { currency: 'EUR', value: 2000 }
             });
 
+            await waitForSdkLoad();
             applepay.submit();
 
             const onValidateMerchant = jest.mocked(ApplePayService).mock.calls[0][1].onValidateMerchant;
@@ -859,12 +860,15 @@ describe('ApplePay', () => {
         });
 
         describe('China UnionPay', () => {
-            const createCore = (brands: string[]) =>
-                setupCoreMock({
+            const createCore = (brands: string[]) => {
+                const coreWithBrands = setupCoreMock({
                     paymentMethods: new PaymentMethods({
                         paymentMethods: [{ type: 'applepay', name: 'Apple Pay', brands, configuration: configurationMock }]
                     })
                 });
+                coreWithBrands.options.countryCode = 'CN';
+                return coreWithBrands;
+            };
 
             test('should add chinaUnionPay network and supportsEMV capability when cup is in the brands', () => {
                 const applepay = new ApplePay(createCore(['visa', 'cup']));
@@ -889,6 +893,7 @@ describe('ApplePay', () => {
             test('should pass supportsEMV and chinaUnionPay to the Apple Pay payment request', async () => {
                 const applepay = new ApplePay(createCore(['visa', 'cup']), { amount: { currency: 'CNY', value: 2000 } });
 
+                await waitForSdkLoad();
                 applepay.submit();
                 await new Promise(process.nextTick);
 
