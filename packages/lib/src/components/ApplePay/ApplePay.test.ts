@@ -890,6 +890,12 @@ describe('ApplePay', () => {
                 expect(applepay.props.merchantCapabilities).toStrictEqual(['supports3DS', 'supportsDebit', 'supportsEMV']);
             });
 
+            test('should always include supports3DS even if the merchant capabilities omit it', () => {
+                const applepay = new ApplePay(createCore(['cup']), { merchantCapabilities: ['supportsDebit'] });
+
+                expect(applepay.props.merchantCapabilities).toStrictEqual(['supports3DS', 'supportsDebit', 'supportsEMV']);
+            });
+
             test('should pass supportsEMV and chinaUnionPay to the Apple Pay payment request', async () => {
                 const applepay = new ApplePay(createCore(['visa', 'cup']), { amount: { currency: 'CNY', value: 2000 } });
 

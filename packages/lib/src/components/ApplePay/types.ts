@@ -97,7 +97,7 @@ export interface ApplePayConfiguration extends UIElementProps {
     /**
      * The payment capabilities supported by the merchant.
      * The value must at least contain ApplePayMerchantCapability.supports3DS.
-     * 'supportsEMV' is added automatically when 'chinaUnionPay' is one of the supported networks.
+     * 'supports3DS' is always included, and 'supportsEMV' is added automatically when 'chinaUnionPay' is one of the supported networks.
      * @default ['supports3DS']
      */
     merchantCapabilities?: ApplePayJS.ApplePayMerchantCapability[];
