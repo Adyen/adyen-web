@@ -31,8 +31,11 @@ class LanguageService implements ILanguageService {
             return enUS;
         }
 
-        const request = this.requests.get(cdnLocale) ?? this.requestTranslations(cdnLocale);
-        this.requests.set(cdnLocale, request);
+        let request = this.requests.get(cdnLocale);
+        if (request === undefined) {
+            request = this.requestTranslations(cdnLocale);
+            this.requests.set(cdnLocale, request);
+        }
         return request;
     }
 
