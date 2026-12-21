@@ -4,7 +4,7 @@ import { mock } from 'jest-mock-extended';
 import { VenmoButton } from './VenmoButton';
 import { AmountProvider, AmountProviderRef } from '../../../core/Context/AmountProvider';
 import type { PayPalService } from '../services/PayPalService';
-import type { PayPalEligiblePaymentMethods, PayPalSdkInstance } from '../paypal-js-types';
+import type { PayPalSdkInstance } from '../paypal-js-types';
 import type { PaymentAmount } from '../../../types';
 
 const getWebComponent = () => screen.getByTestId('venmo-button');
@@ -29,7 +29,7 @@ const setup = ({
 
     const paypalService = mock<PayPalService>();
     paypalService.getInstance.mockReturnValue(sdkInstance);
-    paypalService.getEligiblePaymentMethods.mockReturnValue({ isEligible: isEligibleMock } as unknown as PayPalEligiblePaymentMethods);
+    paypalService.getEligiblePaymentMethods.mockReturnValue({ isEligible: isEligibleMock, getDetails: jest.fn() });
 
     const props = {
         paypalService,
@@ -41,6 +41,7 @@ const setup = ({
         onShippingOptionsChange: jest.fn(),
         onCancel: jest.fn(),
         onError: jest.fn(),
+        onEligibilityError: jest.fn(),
         onSubmit: jest.fn().mockResolvedValue('order-1'),
         environment
     };
@@ -56,15 +57,20 @@ const setup = ({
 };
 
 describe('VenmoButton', () => {
-    test('should not render when the funding source is not eligible', () => {
-        setup({ isEligible: false });
+    test('should not render and should call onEligibilityError when the funding source is not eligible', async () => {
+        const { props } = setup({ isEligible: false });
         expect(queryWebComponent()).not.toBeInTheDocument();
+        await waitFor(() =>
+            expect(props.onEligibilityError).toHaveBeenCalledWith(expect.objectContaining({ message: 'PayPal - The "venmo" button is not eligible' }))
+        );
+        expect(props.onError).not.toHaveBeenCalled();
     });
 
     test('should render the venmo-button web component with the provided style when eligible', async () => {
-        setup();
+        const { props } = setup();
 
         await waitFor(() => expect(getWebComponent()).toBeInTheDocument());
+        expect(props.onEligibilityError).not.toHaveBeenCalled();
         expect(getWebComponent()).toHaveAttribute('type', 'pay');
         expect(getWebComponent()).toHaveAttribute('class', 'venmo-blue');
     });
