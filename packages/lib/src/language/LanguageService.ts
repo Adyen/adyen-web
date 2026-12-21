@@ -10,6 +10,7 @@ export interface ILanguageService {
 class LanguageService implements ILanguageService {
     private readonly cdnUrl: string;
     private readonly sdkVersion: string;
+    private readonly requests = new Map<string, Promise<Readonly<Translations>>>();
 
     constructor({ cdnUrl, sdkVersion }: { cdnUrl: string; sdkVersion: string }) {
         this.cdnUrl = cdnUrl;
@@ -30,6 +31,12 @@ class LanguageService implements ILanguageService {
             return enUS;
         }
 
+        const request = this.requests.get(cdnLocale) ?? this.requestTranslations(cdnLocale);
+        this.requests.set(cdnLocale, request);
+        return request;
+    }
+
+    private async requestTranslations(cdnLocale: string): Promise<Readonly<Translations>> {
         try {
             return await httpGet<Translations>({
                 loadingContext: this.cdnUrl,
@@ -38,6 +45,7 @@ class LanguageService implements ILanguageService {
                 path: `sdk/${this.sdkVersion}/translations/${cdnLocale}.json`
             });
         } catch (error) {
+            this.requests.delete(cdnLocale);
             console.warn(`LanguageService - fetchTranslationsFromCdn(): Failed to fetch locale "${cdnLocale}."`, error);
             return enUS;
         }

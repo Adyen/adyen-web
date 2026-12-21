@@ -46,6 +46,8 @@ class Core implements ICore {
     public cdnImagesUrl: string;
     public cdnTranslationsUrl: string;
 
+    private readonly languageService: LanguageService;
+
     private components: UIElement[] = [];
 
     public static readonly metadata: { version: string; bundleType: string; numberOfInitialisedCheckouts: number } = {
@@ -97,6 +99,7 @@ class Core implements ICore {
         this.analyticsContext = analyticsUrl;
         this.cdnImagesUrl = cdnImagesUrl;
         this.cdnTranslationsUrl = cdnTranslationsUrl;
+        this.languageService = new LanguageService({ cdnUrl: this.cdnTranslationsUrl, sdkVersion: Core.metadata.version });
 
         this.session = this.options.session && new Session(this.options.session, this.options.clientKey, this.loadingContext);
 
@@ -126,6 +129,15 @@ class Core implements ICore {
     }
 
     public async initialize(): Promise<this> {
+        // On the first initialization, request the translations in parallel with the session setup. The i18n module reuses this request.
+        if (!this.modules) {
+            const { translationsLocale } = new Language({
+                locale: this.options.locale,
+                customTranslations: this.options.translations,
+                service: this.languageService
+            });
+            void this.languageService.fetchTranslationsFromCdn(translationsLocale);
+        }
         await this.initializeCore();
         this.validateCoreConfiguration();
         this.createCoreModules();
@@ -465,10 +477,7 @@ class Core implements ICore {
             i18n: new Language({
                 locale: this.options.locale,
                 customTranslations: this.options.translations,
-                service: new LanguageService({
-                    cdnUrl: this.cdnTranslationsUrl,
-                    sdkVersion: Core.metadata.version
-                }),
+                service: this.languageService,
                 onError: this.options?.onError
             }),
             srPanel: new SRPanel(this, { ...this.options.srConfig })

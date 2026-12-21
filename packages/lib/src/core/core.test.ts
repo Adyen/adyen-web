@@ -105,6 +105,48 @@ describe('Core', () => {
         });
     });
 
+    describe('Requesting translations', () => {
+        const session = { id: 'session-id', sessionData: 'session-data' };
+        let fetchSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response('{"payButton":"Zapłać"}')));
+        });
+
+        afterEach(() => {
+            fetchSpy.mockRestore();
+        });
+
+        test('should request the translations in parallel with the session setup when the locale is set', async () => {
+            const checkout = new AdyenCheckout({ countryCode: 'PL', environment: 'test', clientKey: 'test_123456', locale: 'pl-PL', session });
+            const initialization = checkout.initialize();
+
+            expect(fetchSpy).toHaveBeenCalledTimes(1);
+            expect(fetchSpy.mock.calls[0][0]).toBe('https://checkoutshopper-test.cdn.adyen.com/checkoutshopper/sdk/X.Y.Z/translations/pl-PL.json');
+
+            await initialization;
+
+            expect(fetchSpy).toHaveBeenCalledTimes(1);
+            expect(checkout.modules.i18n.get('payButton')).toBe('Zapłać');
+        });
+
+        test('should not request translations for a locale that falls back to en-US', async () => {
+            const checkout = new AdyenCheckout({ countryCode: 'TW', environment: 'test', clientKey: 'test_123456', locale: 'zh-Hant-TW', session });
+            await checkout.initialize();
+
+            expect(fetchSpy).not.toHaveBeenCalled();
+        });
+
+        test('should not request translations when the checkout is updated with another locale', async () => {
+            const checkout = new AdyenCheckout({ countryCode: 'PL', environment: 'test', clientKey: 'test_123456', locale: 'pl-PL', session });
+            await checkout.initialize();
+
+            await checkout.update({ locale: 'fr-FR' });
+
+            expect(fetchSpy).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe('Setting environment', () => {
         test('should lowercase the environment value', async () => {
             const checkout = new AdyenCheckout({

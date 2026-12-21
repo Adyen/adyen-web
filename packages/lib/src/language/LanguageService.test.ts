@@ -128,6 +128,17 @@ describe('LanguageService', () => {
             });
         });
 
+        describe('repeated requests', () => {
+            test('should request the translations again after a failed request', async () => {
+                mockHttpGet.mockRejectedValueOnce(new Error('Network error')).mockResolvedValueOnce({ 'pay.button': 'Payer' });
+
+                await service.fetchTranslationsFromCdn('fr-FR');
+                const result = await service.fetchTranslationsFromCdn('fr-FR');
+
+                expect(result).toEqual({ 'pay.button': 'Payer' });
+            });
+        });
+
         describe('edge cases', () => {
             test('should handle empty string locale', async () => {
                 const result = await service.fetchTranslationsFromCdn('');
