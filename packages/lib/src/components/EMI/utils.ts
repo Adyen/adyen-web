@@ -74,12 +74,14 @@ const getEmiPlansErrorCause = (error: unknown): EmiPlansErrorCause => {
     return error.options.cause ?? {};
 };
 
-export const getEmiPlansError = (error: unknown): { code: ErrorEventCode; message: string } => {
-    const { status, title, message } = getEmiPlansErrorCause(error);
-    const detail = status ? ` (${status})${title ? `: ${title}` : ''}` : message && `: ${message}`;
+const getEmiPlansErrorDetail = ({ status, title, message }: EmiPlansErrorCause): string => {
+    if (!status) return message ? `: ${message}` : '';
 
-    return {
-        code: ErrorEventCode.EMI_PLANS_FETCH_FAILED,
-        message: `${EMI_PLANS_ERROR_PREFIX}${detail || ''}`
-    };
+    const statusDetail = ` (${status})`;
+    return title ? `${statusDetail}: ${title}` : statusDetail;
 };
+
+export const getEmiPlansError = (error: unknown): { code: ErrorEventCode; message: string } => ({
+    code: ErrorEventCode.EMI_PLANS_FETCH_FAILED,
+    message: `${EMI_PLANS_ERROR_PREFIX}${getEmiPlansErrorDetail(getEmiPlansErrorCause(error))}`
+});
