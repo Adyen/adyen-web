@@ -15,7 +15,13 @@ test.describe('EMI - Accessibility', () => {
     });
 
     test('should have no axe violations while a provider list is open', async ({ emi }) => {
-        await emi.planSelection.openProviderList();
+        // Not `planSelection.providerSelect`: in Playwright 1.65's Firefox, resolving an accessible name built from
+        // aria-labelledby and then running axe crashes the page (https://github.com/microsoft/playwright/issues/43967)
+        const providerSelect = emi.rootElement.getByRole('combobox').first();
+        await expect(providerSelect).toHaveAttribute('id', /emiProvider/);
+
+        await providerSelect.click();
+        await expect(providerSelect).toHaveAttribute('aria-expanded', 'true');
 
         expect(await emi.getA11yErrors()).toEqual([]);
     });
