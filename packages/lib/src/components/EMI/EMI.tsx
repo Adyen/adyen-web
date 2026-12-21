@@ -44,7 +44,8 @@ class EMI extends UIElement<EMIConfiguration> {
     private readonly cardValidation = new EmiCardValidation({
         getSession: () => this.core.session,
         getCard: () => this.card,
-        getSelection: () => this.state.emiSelection
+        getSelection: () => this.state.emiSelection,
+        getEmiToken: () => this.emiToken
     });
 
     constructor(checkout: ICore, props?: EMIConfiguration) {

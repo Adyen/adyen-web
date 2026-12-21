@@ -8,7 +8,6 @@ import type { TagProps } from '../internal/Tag/types';
 import type {
     EmiCardData,
     EmiIssuer,
-    EmiIssuerInstallment,
     EmiPlan,
     EmiPlanPayload,
     EmiPlanTypeKey,
@@ -17,8 +16,12 @@ import type {
     EmiValidateResponse
 } from './types';
 
+export const buildEmiSessionsPlanPayload = (plan: EmiPlan, emiToken?: string): EmiSessionsPlanPayload | null =>
+    emiToken && plan.planId ? { token: emiToken, planId: plan.planId } : null;
+
 export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?: string): EmiPlanPayload | EmiSessionsPlanPayload => {
-    if (emiToken && plan.planId) return { token: emiToken, planId: plan.planId };
+    const sessionsPlanPayload = buildEmiSessionsPlanPayload(plan, emiToken);
+    if (sessionsPlanPayload) return sessionsPlanPayload;
 
     const appliedOfferIds = plan.offers?.map(offer => offer.offerId);
 
@@ -31,14 +34,6 @@ export const buildEmiPlanPayload = (issuer: EmiIssuer, plan: EmiPlan, emiToken?:
         ...(appliedOfferIds?.length && { appliedOfferIds })
     };
 };
-
-export const buildEmiIssuerInstallment = (issuer: EmiIssuer, plan: EmiPlan): EmiIssuerInstallment => ({
-    issuerCode: issuer.issuerCode,
-    tenureMonths: plan.tenureMonths,
-    planType: plan.type,
-    appliedOfferIds: plan.offers?.map(offer => offer.offerId) ?? [],
-    fundingSource: issuer.fundingSource
-});
 
 export const buildEmiValidatePaymentMethod = (cardData?: EmiCardData): EmiValidatePaymentMethod | null => {
     const { encryptedCardNumber, encryptedExpiryMonth, encryptedExpiryYear } = cardData ?? {};

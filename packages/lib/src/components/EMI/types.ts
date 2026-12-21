@@ -90,6 +90,7 @@ export interface EmiPlanPayload {
     appliedOfferIds?: string[];
 }
 
+/** The plan selection of the sessions flow, sent as `emiPlan` by both the payment and the /emi/validate request */
 export interface EmiSessionsPlanPayload {
     token: string;
     planId: string;
@@ -100,15 +101,6 @@ export interface EMIPaymentData extends PaymentData {
 }
 
 export type EmiValidationStatus = (typeof EMI_VALIDATION_STATUS)[keyof typeof EMI_VALIDATION_STATUS];
-
-/** The plan part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
-export interface EmiIssuerInstallment {
-    issuerCode: string;
-    tenureMonths: number;
-    planType: EmiPlanTypeKey;
-    appliedOfferIds: string[];
-    fundingSource: EmiIssuerFundingSource;
-}
 
 /** The card part of the /emi/validate request. The backend rejects unknown fields, so it carries these and nothing else */
 export interface EmiValidatePaymentMethod {

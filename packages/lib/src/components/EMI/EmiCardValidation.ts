@@ -1,5 +1,5 @@
 import { ENCRYPTED_CARD_NUMBER } from '../internal/SecuredFields/lib/constants';
-import { buildEmiIssuerInstallment, buildEmiValidatePaymentMethod, isEmiValidateResponse, isEmiValidationIneligible } from './utils';
+import { buildEmiSessionsPlanPayload, buildEmiValidatePaymentMethod, isEmiValidateResponse, isEmiValidationIneligible } from './utils';
 import { EMI_INELIGIBLE_CARD_ERROR, EMI_VALIDATE_DEBOUNCE_MS, EMI_VALIDATE_TIMEOUT_MS } from './constants';
 import type CardElement from '../Card';
 import type { ICore } from '../../core/types';
@@ -11,6 +11,7 @@ interface EmiCardValidationOptions {
     getSession(): ICore['session'];
     getCard(): CardElement | undefined;
     getSelection(): EmiSelection | undefined;
+    getEmiToken(): string | undefined;
 }
 
 export class EmiCardValidation {
@@ -79,16 +80,14 @@ export class EmiCardValidation {
 
         const selection = this.options.getSelection();
         const paymentMethod = buildEmiValidatePaymentMethod(this.card?.state.data);
+        const emiPlan = selection && buildEmiSessionsPlanPayload(selection.plan, this.options.getEmiToken());
 
-        if (!selection || !paymentMethod) {
+        if (!paymentMethod || !emiPlan) {
             this.cancel();
             return;
         }
 
-        const data: CheckoutSessionEmiValidateRequestData = {
-            paymentMethod,
-            issuerInstallment: buildEmiIssuerInstallment(selection.issuer, selection.plan)
-        };
+        const data: CheckoutSessionEmiValidateRequestData = { paymentMethod, emiPlan };
 
         this.debounceRequest(session, data, JSON.stringify(data));
     }

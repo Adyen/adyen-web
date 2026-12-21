@@ -120,12 +120,9 @@ describe('CheckoutSession', () => {
                 encryptedExpiryMonth: 'test-encrypted-month',
                 encryptedExpiryYear: 'test-encrypted-year'
             },
-            issuerInstallment: {
-                issuerCode: 'HDFC',
-                tenureMonths: 6,
-                planType: 'standard' as const,
-                appliedOfferIds: [],
-                fundingSource: 'credit' as const
+            emiPlan: {
+                token: 'test-emi-token',
+                planId: '0-1'
             }
         };
 
