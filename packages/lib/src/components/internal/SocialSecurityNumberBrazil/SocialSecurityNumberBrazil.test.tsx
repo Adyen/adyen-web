@@ -45,12 +45,14 @@ describe('SocialSecurityNumberBrazil', () => {
     test('should not throw on focus and blur when no analytics callbacks are passed', async () => {
         const user = userEvent.setup();
         const onBlur = jest.fn();
-        const { unmount } = customRender(<SocialSecurityNumberBrazil onBlur={onBlur} onInput={jest.fn()} />);
+        customRender(<SocialSecurityNumberBrazil onBlur={onBlur} onInput={jest.fn()} />);
         await user.click(screen.getByLabelText('CPF/CNPJ'));
         await user.tab();
         expect(onBlur).toHaveBeenCalledTimes(1);
-        unmount();
+    });
 
+    test('should call the analytics callbacks with socialSecurityNumber on focus and blur', async () => {
+        const user = userEvent.setup();
         const onFieldFocusAnalytics = jest.fn();
         const onFieldBlurAnalytics = jest.fn();
         customRender(
