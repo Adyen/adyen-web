@@ -2,6 +2,19 @@ import { h } from 'preact';
 import Field from '../../internal/FormFields/Field';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import InputText from '../FormFields/InputText';
+import type { ValidationRuleResult } from '../../../utils/Validator/ValidationRuleResult';
+
+interface SocialSecurityNumberBrazilProps {
+    onBlur: h.JSX.GenericEventHandler<HTMLInputElement>;
+    onInput: h.JSX.GenericEventHandler<HTMLInputElement>;
+    valid?: boolean;
+    error?: ValidationRuleResult | null;
+    data?: string;
+    required?: boolean;
+    disabled?: boolean;
+    onFieldFocusAnalytics?: ((who: string, event: Event) => void) | null;
+    onFieldBlurAnalytics?: ((who: string, event: Event) => void) | null;
+}
 
 const SocialSecurityNumberBrazil = ({
     onBlur,
@@ -13,14 +26,14 @@ const SocialSecurityNumberBrazil = ({
     disabled = false,
     onFieldFocusAnalytics = null,
     onFieldBlurAnalytics = null
-}) => {
+}: Readonly<SocialSecurityNumberBrazilProps>) => {
     const { i18n } = useCoreContext();
 
     return (
         <Field
             label={`${i18n.get('boleto.socialSecurityNumber')}`}
             classNameModifiers={['socialSecurityNumber']}
-            errorMessage={error && error.errorMessage ? i18n.get(error.errorMessage) : !!error}
+            errorMessage={error && error.errorMessage && typeof error.errorMessage === 'string' ? i18n.get(error.errorMessage) : !!error}
             isValid={Boolean(valid)}
             name={'socialSecurityNumber'}
             onFocus={e => onFieldFocusAnalytics?.('socialSecurityNumber', e)}
