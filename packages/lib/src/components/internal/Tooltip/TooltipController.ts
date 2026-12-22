@@ -22,12 +22,12 @@ export class TooltipController {
     }
 
     public static showTooltip(state?: TooltipProps) {
-        clearTimeout(this.timeoutId);
+        clearTimeout(this.timeoutId ?? undefined);
         this.timeoutId = setTimeout(() => this.updateGlobalTooltip({ ...state, visible: true }), this.DEFAULT_TIMEOUT);
     }
 
     public static hideTooltip(state?: TooltipProps) {
-        clearTimeout(this.timeoutId);
+        clearTimeout(this.timeoutId ?? undefined);
         this.timeoutId = setTimeout(() => this.updateGlobalTooltip({ ...state, visible: false }), this.DEFAULT_TIMEOUT);
     }
 

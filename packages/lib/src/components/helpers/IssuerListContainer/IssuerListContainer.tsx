@@ -5,6 +5,7 @@ import getIssuerImageUrl from '../../../utils/get-issuer-image';
 import { FALLBACK_CONTEXT } from '../../../core/config';
 import RedirectButton from '../../internal/RedirectButton';
 import { IssuerListConfiguration, IssuerListData } from './types';
+import type { IssuerItem } from '../../internal/IssuerList/types';
 import type { ICore } from '../../../core/types';
 import { PaymentData, PaymentMethodBrand } from '../../../types/global-types';
 import { ImageOptions } from '../../../core/Context/Resources';
@@ -29,7 +30,7 @@ class IssuerListContainer<
         if (this.props.showImage) {
             const getIssuerIcon = getIssuerImageUrl({}, this.constructor['type'], getImage);
 
-            this.props.issuers = this.props.issuers.map(item => ({
+            this.props.issuers = this.issuers.map(item => ({
                 ...item,
                 icon: getIssuerIcon(item.id)
             }));
@@ -58,8 +59,12 @@ class IssuerListContainer<
     /**
      * Returns whether the component state is valid or not
      */
+    private get issuers(): IssuerItem[] {
+        return this.props.issuers ?? [];
+    }
+
     get isValid() {
-        if (this.props.issuers.length === 0) {
+        if (this.issuers.length === 0) {
             return true;
         }
         return Boolean(this.state?.isValid);
@@ -72,19 +77,16 @@ class IssuerListContainer<
      */
     get brands(): PaymentMethodBrand[] {
         if (this.props.showPaymentMethodItemImages) {
-            return this.props.issuers.map(brand => {
-                const brandIcon = brand.icon;
-                return { icon: brandIcon, name: brand.id };
-            });
+            return this.issuers.map(brand => ({ icon: brand.icon ?? '', name: brand.id }));
         }
 
         return [];
     }
 
     protected override componentToRender(): h.JSX.Element {
-        return this.props.issuers.length > 0 ? (
+        return this.issuers.length > 0 ? (
             <IssuerList
-                items={this.props.issuers}
+                items={this.issuers}
                 highlightedIds={this.props.highlightedIssuers}
                 {...this.props}
                 {...this.state}
@@ -94,12 +96,12 @@ class IssuerListContainer<
                 onChange={this.setState}
                 onSubmit={this.submit}
                 payButton={this.payButton}
-                contextualText={this.props.i18n.get('issuerList.selectField.contextualText')}
+                contextualText={this.props.i18n?.get('issuerList.selectField.contextualText')}
                 onSubmitAnalytics={this.submitAnalytics}
             />
         ) : (
             <RedirectButton
-                name={this.props.name}
+                name={this.displayName}
                 {...this.props}
                 onSubmit={this.submit}
                 payButton={this.payButton}

@@ -10,7 +10,7 @@ export interface IssuerListState {
     };
     valid: Record<string, boolean>;
     errors: Record<string, ValidationRuleResult | null>;
-    isValid: boolean;
+    isValid?: boolean;
 }
 
 export interface IssuerListProps {

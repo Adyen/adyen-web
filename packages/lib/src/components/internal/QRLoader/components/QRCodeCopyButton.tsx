@@ -2,7 +2,7 @@ import { h } from 'preact';
 import { CopyButton } from '../../Button/CopyButton';
 
 interface QRCodeCopyButtonProps {
-    text: string;
+    text?: string;
     copyLabel?: string;
     copiedLabel?: string;
     handleCopy?: (e: h.JSX.TargetedMouseEvent<HTMLButtonElement>) => void;
