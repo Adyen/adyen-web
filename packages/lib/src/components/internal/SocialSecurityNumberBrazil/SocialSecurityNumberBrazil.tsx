@@ -1,12 +1,12 @@
-import { h } from 'preact';
+import { GenericEventHandler, h } from 'preact';
 import Field from '../../internal/FormFields/Field';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import InputText from '../FormFields/InputText';
 import type { ValidationRuleResult } from '../../../utils/Validator/ValidationRuleResult';
 
 interface SocialSecurityNumberBrazilProps {
-    onBlur: h.JSX.GenericEventHandler<HTMLInputElement>;
-    onInput: h.JSX.GenericEventHandler<HTMLInputElement>;
+    onBlur: GenericEventHandler<HTMLInputElement>;
+    onInput: GenericEventHandler<HTMLInputElement>;
     valid?: boolean;
     error?: ValidationRuleResult | null;
     data?: string;
@@ -33,7 +33,7 @@ const SocialSecurityNumberBrazil = ({
         <Field
             label={`${i18n.get('boleto.socialSecurityNumber')}`}
             classNameModifiers={['socialSecurityNumber']}
-            errorMessage={error && error.errorMessage && typeof error.errorMessage === 'string' ? i18n.get(error.errorMessage) : !!error}
+            errorMessage={typeof error?.errorMessage === 'string' && error.errorMessage ? i18n.get(error.errorMessage) : !!error}
             isValid={Boolean(valid)}
             name={'socialSecurityNumber'}
             onFocus={e => onFieldFocusAnalytics?.('socialSecurityNumber', e)}
