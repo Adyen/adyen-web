@@ -5,10 +5,10 @@ import getIssuerImageUrl from '../../../utils/get-issuer-image';
 import { FALLBACK_CONTEXT } from '../../../core/config';
 import RedirectButton from '../../internal/RedirectButton';
 import { IssuerListConfiguration, IssuerListData } from './types';
-import type { IssuerItem } from '../../internal/IssuerList/types';
-import type { ICore } from '../../../core/types';
 import { PaymentData, PaymentMethodBrand } from '../../../types/global-types';
 import { ImageOptions } from '../../../core/Context/Resources';
+import type { ICore } from '../../../core/types';
+import type { IssuerItem } from '../../internal/IssuerList/types';
 
 class IssuerListContainer<
     TProps extends IssuerListConfiguration = IssuerListConfiguration,
@@ -56,13 +56,13 @@ class IssuerListContainer<
         } as unknown as TData;
     }
 
-    /**
-     * Returns whether the component state is valid or not
-     */
     private get issuers(): IssuerItem[] {
         return this.props.issuers ?? [];
     }
 
+    /**
+     * Returns whether the component state is valid or not
+     */
     get isValid() {
         if (this.issuers.length === 0) {
             return true;
@@ -101,7 +101,7 @@ class IssuerListContainer<
             />
         ) : (
             <RedirectButton
-                name={this.displayName}
+                name={this.props.name}
                 {...this.props}
                 onSubmit={this.submit}
                 payButton={this.payButton}
