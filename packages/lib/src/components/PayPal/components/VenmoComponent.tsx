@@ -44,7 +44,6 @@ export const VenmoComponent = ({
             onSubmit={onSubmit}
             onApprove={handleOnApprove}
             onError={onError}
-            onEligibilityError={onError}
             onCancel={onCancel}
             style={style ?? {}}
             environment={environment}

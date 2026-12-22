@@ -6,7 +6,7 @@ import { PayPalService } from './services/PayPalService';
 import { PayPalSdkLoader } from './services/PayPalSdkLoader';
 import requestPayPalOrderDetails from './services/request-paypal-order-details';
 import base64 from '../../utils/base64';
-import type { PayPalSdkInstance } from './paypal-js-types';
+import type { PayPalEligiblePaymentMethods, PayPalSdkInstance } from './paypal-js-types';
 import type { PayPalComponentV6Props } from './components/types';
 
 jest.mock('./services/PayPalService');
@@ -44,9 +44,8 @@ describe('PayPal v6', () => {
         PayPalServiceMock.prototype.refresh.mockResolvedValue(undefined);
         PayPalServiceMock.prototype.isFundingSourceEligibilityReady.mockResolvedValue(undefined);
         PayPalServiceMock.prototype.getEligiblePaymentMethods.mockReturnValue({
-            isEligible: isEligibleMock,
-            getDetails: jest.fn()
-        });
+            isEligible: isEligibleMock
+        } as unknown as PayPalEligiblePaymentMethods);
         isEligibleMock.mockReturnValue(true);
     });
 
@@ -406,20 +405,30 @@ describe('PayPal v6', () => {
             expect(PayPalServiceMock.prototype.isFundingSourceEligibilityReady).not.toHaveBeenCalled();
         });
 
-        test('should resolve without waiting for the PayPal SDK eligibility when payPalV6Configuration is set', async () => {
+        test('should wait for the SDK and resolve when PayPal is eligible', async () => {
+            isEligibleMock.mockReturnValue(true);
             const paypal = new Paypal(core, { payPalV6Configuration: {} });
 
             await expect(paypal.isAvailable()).resolves.toBeUndefined();
 
-            expect(PayPalServiceMock.prototype.isFundingSourceEligibilityReady).not.toHaveBeenCalled();
-            expect(isEligibleMock).not.toHaveBeenCalled();
+            expect(PayPalServiceMock.prototype.isFundingSourceEligibilityReady).toHaveBeenCalledTimes(1);
+            expect(isEligibleMock).toHaveBeenCalledWith('paypal');
         });
 
-        test('should resolve even when PayPal is not eligible, as eligibility is handled by the buttons', async () => {
+        test('should reject when PayPal is not eligible', async () => {
             isEligibleMock.mockReturnValue(false);
             const paypal = new Paypal(core, { payPalV6Configuration: {} });
 
-            await expect(paypal.isAvailable()).resolves.toBeUndefined();
+            await expect(paypal.isAvailable()).rejects.toThrow('PayPal is not available');
+            await expect(paypal.isAvailable()).rejects.toBeInstanceOf(AdyenCheckoutError);
+        });
+
+        test('should reject when the SDK fails to load', async () => {
+            PayPalServiceMock.prototype.isFundingSourceEligibilityReady.mockRejectedValue(new Error('PayPal SDK not loaded'));
+            const paypal = new Paypal(core, { payPalV6Configuration: {} });
+
+            await expect(paypal.isAvailable()).rejects.toThrow('PayPal SDK not loaded');
+            expect(isEligibleMock).not.toHaveBeenCalled();
         });
     });
 

@@ -56,15 +56,6 @@ export type PayPalComponentV6Props = Pick<
 };
 
 /**
- * Props of the PayPal button variants (Pay Later, Credit, Venmo). 'onEligibilityError' is only passed when the variant
- * is mounted as a separate component, so that the PayPal component showing all buttons only reports the eligibility
- * of the main PayPal button.
- */
-export type PayPalButtonVariantProps = Omit<PayPalComponentV6Props, 'style' | 'setComponentRef'> & {
-    onEligibilityError?: (error: Error) => void;
-};
-
-/**
  * @internal
  */
 export type PayPalButtonType = 'pay' | 'checkout' | 'buynow' | 'subscribe';

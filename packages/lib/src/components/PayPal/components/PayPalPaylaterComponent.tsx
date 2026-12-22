@@ -84,7 +84,6 @@ export const PayPalPaylaterComponent = ({
                     onSubmit={onSubmit}
                     onApprove={handleOnApprove}
                     onError={onError}
-                    onEligibilityError={onError}
                     onCancel={onCancel}
                     onShippingAddressChange={onShippingAddressChange}
                     onShippingOptionsChange={onShippingOptionsChange}

@@ -64,7 +64,7 @@ export const PayPalButton = ({
         )
     );
 
-    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource, onError);
+    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource);
 
     if (!isEligible) {
         return null;

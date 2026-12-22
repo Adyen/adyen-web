@@ -6,27 +6,9 @@ import type { PayPalComponentV6Props } from './types';
 import type { PayPalService } from '../services/PayPalService';
 import type { ComponentMethodsRef, UIElementStatus } from '../../types';
 
-const mockPayPalButton = jest.fn();
-jest.mock('./PayPalButton', () => ({
-    PayPalButton: (props: unknown) => {
-        mockPayPalButton(props);
-        return <div data-testid="paypal-button" />;
-    }
-}));
-const mockPayPalPayLaterButton = jest.fn();
-jest.mock('./PayPalPayLaterButton', () => ({
-    PayPalPayLaterButton: (props: unknown) => {
-        mockPayPalPayLaterButton(props);
-        return <div data-testid="paypal-pay-later-button" />;
-    }
-}));
-const mockPayPalCreditButton = jest.fn();
-jest.mock('./PayPalCreditButton', () => ({
-    PayPalCreditButton: (props: unknown) => {
-        mockPayPalCreditButton(props);
-        return <div data-testid="paypal-credit-button" />;
-    }
-}));
+jest.mock('./PayPalButton', () => ({ PayPalButton: () => <div data-testid="paypal-button" /> }));
+jest.mock('./PayPalPayLaterButton', () => ({ PayPalPayLaterButton: () => <div data-testid="paypal-pay-later-button" /> }));
+jest.mock('./PayPalCreditButton', () => ({ PayPalCreditButton: () => <div data-testid="paypal-credit-button" /> }));
 const mockVenmoButton = jest.fn();
 jest.mock('./VenmoButton', () => ({
     VenmoButton: (props: unknown) => {
@@ -96,19 +78,6 @@ describe('PayPalComponentV6', () => {
         await screen.findByTestId('venmo-button');
 
         expect(mockVenmoButton).toHaveBeenCalledWith(expect.objectContaining({ environment: 'live' }));
-    });
-
-    test('should only report the eligibility errors of the main PayPal button', async () => {
-        const props = createProps();
-        render(<PayPalComponentV6 {...props} />);
-
-        await screen.findByTestId('venmo-button');
-
-        expect(mockPayPalButton).toHaveBeenCalledWith(expect.objectContaining({ onError: props.onError }));
-        [mockPayPalPayLaterButton, mockPayPalCreditButton, mockVenmoButton].forEach(mockButton => {
-            expect(mockButton).toHaveBeenCalledWith(expect.objectContaining({ onError: props.onError }));
-            expect(mockButton.mock.lastCall?.[0]).not.toHaveProperty('onEligibilityError');
-        });
     });
 
     test('should not render the pay later button when blocked', async () => {

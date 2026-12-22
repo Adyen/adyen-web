@@ -87,7 +87,6 @@ describe('VenmoComponent', () => {
                 style: { type: 'pay', class: 'venmo-blue' },
                 onSubmit: props.onSubmit,
                 onError: props.onError,
-                onEligibilityError: props.onError,
                 onCancel: props.onCancel
             })
         );

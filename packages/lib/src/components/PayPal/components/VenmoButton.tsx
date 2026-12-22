@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useCallback, useMemo } from 'preact/hooks';
 
-import type { PayPalVenmoButtonStyle, PayPalButtonVariantProps } from './types';
+import type { PayPalVenmoButtonStyle, PayPalComponentV6Props } from './types';
 import { usePayPalSessionOptions } from '../hooks/usePayPalSessionOptions';
 import { usePayPalOneTimeSession } from '../hooks/usePayPalOneTimeSession';
 import { usePayPalButtonEligibility } from '../hooks/usePayPalButtonEligibility';
@@ -18,11 +18,10 @@ export const VenmoButton = ({
     onApprove,
     onCancel,
     onError,
-    onEligibilityError,
     onSubmit,
     environment
 }: Readonly<
-    PayPalButtonVariantProps & {
+    Omit<PayPalComponentV6Props, 'style' | 'setComponentRef'> & {
         style: PayPalVenmoButtonStyle;
     }
 >) => {
@@ -70,7 +69,7 @@ export const VenmoButton = ({
         )
     );
 
-    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource, onEligibilityError);
+    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource);
 
     if (!isEligible) {
         return null;

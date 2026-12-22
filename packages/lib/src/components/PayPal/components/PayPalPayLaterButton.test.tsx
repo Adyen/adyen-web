@@ -10,7 +10,7 @@ const queryWebComponent = () => screen.queryByTestId('paypal-paylater-button');
 
 const createSessionMock = () => ({ start: jest.fn().mockResolvedValue(undefined) });
 
-const setup = ({ isEligible = true, withEligibilityError = true } = {}) => {
+const setup = ({ isEligible = true } = {}) => {
     const oneTimeSession = createSessionMock();
 
     const sdkInstance = {
@@ -36,7 +36,6 @@ const setup = ({ isEligible = true, withEligibilityError = true } = {}) => {
         onShippingOptionsChange: jest.fn(),
         onCancel: jest.fn(),
         onError: jest.fn(),
-        onEligibilityError: withEligibilityError ? jest.fn() : undefined,
         onSubmit: jest.fn().mockResolvedValue('order-1')
     };
 
@@ -46,28 +45,14 @@ const setup = ({ isEligible = true, withEligibilityError = true } = {}) => {
 };
 
 describe('PayPalPayLaterButton', () => {
-    test('should not render and should call onEligibilityError when the funding source is not eligible', async () => {
-        const { props } = setup({ isEligible: false });
+    test('should not render when the funding source is not eligible', () => {
+        setup({ isEligible: false });
         expect(queryWebComponent()).not.toBeInTheDocument();
-        await waitFor(() =>
-            expect(props.onEligibilityError).toHaveBeenCalledWith(
-                expect.objectContaining({ message: 'PayPal - The "paylater" button is not eligible' })
-            )
-        );
-        expect(props.onError).not.toHaveBeenCalled();
-    });
-
-    test('should not call onError when the funding source is not eligible and onEligibilityError is not provided', async () => {
-        const { isEligibleMock, props } = setup({ isEligible: false, withEligibilityError: false });
-        await waitFor(() => expect(isEligibleMock).toHaveBeenCalledWith('paylater'));
-        expect(queryWebComponent()).not.toBeInTheDocument();
-        expect(props.onError).not.toHaveBeenCalled();
     });
 
     test('should render the paypal-pay-later-button web component when eligible', async () => {
-        const { props } = setup();
+        setup();
         await waitFor(() => expect(getWebComponent()).toBeInTheDocument());
-        expect(props.onEligibilityError).not.toHaveBeenCalled();
     });
 
     test('should start the session with the auto presentation mode', async () => {

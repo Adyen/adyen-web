@@ -172,6 +172,20 @@ class PaypalElement extends UIElement<PayPalConfiguration> {
             });
     }
 
+    public override async isAvailable(): Promise<void> {
+        if (this.props.payPalV6Configuration) {
+            if (!this.paypalService) {
+                throw new AdyenCheckoutError('ERROR', 'PayPal is not available');
+            }
+
+            await this.paypalService.isFundingSourceEligibilityReady();
+
+            if (!this.paypalService.getEligiblePaymentMethods().isEligible('paypal')) {
+                throw new AdyenCheckoutError('ERROR', 'PayPal is not available');
+            }
+        }
+    }
+
     protected override get sdkDataPaymentMethodConfiguration() {
         return this.props.payPalV6Configuration ? { supportsPayPalV6: true } : undefined;
     }

@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 
-import type { PayPalButtonVariantProps } from './types';
+import type { PayPalComponentV6Props } from './types';
 import { usePayPalSessionOptions } from '../hooks/usePayPalSessionOptions';
 import { usePayPalOneTimeSession } from '../hooks/usePayPalOneTimeSession';
 import { usePayPalButtonEligibility } from '../hooks/usePayPalButtonEligibility';
@@ -14,9 +14,8 @@ export const PayPalPayLaterButton = ({
     onShippingOptionsChange,
     onCancel,
     onError,
-    onEligibilityError,
     onSubmit
-}: Readonly<PayPalButtonVariantProps>) => {
+}: Readonly<Omit<PayPalComponentV6Props, 'style' | 'setComponentRef'>>) => {
     const fundingSource = 'paylater';
     const [countryCode, setCountryCode] = useState<string>('');
     const [productCode, setProductCode] = useState<string>('');
@@ -46,7 +45,7 @@ export const PayPalPayLaterButton = ({
         )
     );
 
-    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource, onEligibilityError);
+    const { isEligible } = usePayPalButtonEligibility(paypalService, fundingSource);
 
     useEffect(() => {
         if (!isEligible) return;

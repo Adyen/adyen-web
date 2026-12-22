@@ -40,7 +40,6 @@ const setup = ({ isEligible = true, amount = { value: 1000, currency: 'USD' } }:
         onShippingOptionsChange: jest.fn(),
         onCancel: jest.fn(),
         onError: jest.fn(),
-        onEligibilityError: jest.fn(),
         onSubmit: jest.fn().mockResolvedValue('order-1')
     };
 
@@ -55,21 +54,9 @@ const setup = ({ isEligible = true, amount = { value: 1000, currency: 'USD' } }:
 };
 
 describe('PayPalCreditButton', () => {
-    test('should not render and should call onEligibilityError when the funding source is not eligible', async () => {
-        const { props } = setup({ isEligible: false });
+    test('should not render when the funding source is not eligible', () => {
+        setup({ isEligible: false });
         expect(queryWebComponent()).not.toBeInTheDocument();
-        await waitFor(() =>
-            expect(props.onEligibilityError).toHaveBeenCalledWith(
-                expect.objectContaining({ message: 'PayPal - The "credit" button is not eligible' })
-            )
-        );
-        expect(props.onError).not.toHaveBeenCalled();
-    });
-
-    test('should not call onEligibilityError when the funding source is eligible', async () => {
-        const { props } = setup();
-        await waitFor(() => expect(getWebComponent()).toBeInTheDocument());
-        expect(props.onEligibilityError).not.toHaveBeenCalled();
     });
 
     test('should start the session with the auto presentation mode', async () => {

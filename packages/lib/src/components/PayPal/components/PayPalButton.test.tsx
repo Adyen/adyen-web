@@ -4,7 +4,7 @@ import { mock } from 'jest-mock-extended';
 import { PayPalButton } from './PayPalButton';
 import { AmountProvider, AmountProviderRef } from '../../../core/Context/AmountProvider';
 import type { PayPalService } from '../services/PayPalService';
-import type { PayPalSdkInstance } from '../paypal-js-types';
+import type { PayPalEligiblePaymentMethods, PayPalSdkInstance } from '../paypal-js-types';
 import type { PaymentAmount } from '../../../types';
 
 const getWebComponent = () => screen.getByTestId('paypal-button');
@@ -25,7 +25,7 @@ const setup = ({ isEligible = true, amount = { value: 1000, currency: 'USD' } }:
 
     const paypalService = mock<PayPalService>();
     paypalService.getInstance.mockReturnValue(sdkInstance);
-    paypalService.getEligiblePaymentMethods.mockReturnValue({ isEligible: isEligibleMock, getDetails: jest.fn() });
+    paypalService.getEligiblePaymentMethods.mockReturnValue({ isEligible: isEligibleMock } as unknown as PayPalEligiblePaymentMethods);
 
     const props = {
         paypalService,
@@ -51,19 +51,15 @@ const setup = ({ isEligible = true, amount = { value: 1000, currency: 'USD' } }:
 };
 
 describe('PayPalButton', () => {
-    test('should not render and should call onError when the funding source is not eligible', async () => {
-        const { props } = setup({ isEligible: false });
+    test('should not render when the funding source is not eligible', () => {
+        setup({ isEligible: false });
         expect(queryWebComponent()).not.toBeInTheDocument();
-        await waitFor(() =>
-            expect(props.onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'PayPal - The "paypal" button is not eligible' }))
-        );
     });
 
     test('should render the paypal-button web component with the provided style when eligible', async () => {
-        const { props } = setup();
+        setup();
 
         await waitFor(() => expect(getWebComponent()).toBeInTheDocument());
-        expect(props.onError).not.toHaveBeenCalled();
         expect(getWebComponent()).toHaveAttribute('type', 'pay');
         expect(getWebComponent()).toHaveAttribute('class', 'paypal-gold');
     });

@@ -40,7 +40,6 @@ export const PayPalCreditComponent = ({
             onSubmit={onSubmit}
             onApprove={handleOnApprove}
             onError={onError}
-            onEligibilityError={onError}
             onCancel={onCancel}
             onShippingAddressChange={onShippingAddressChange}
             onShippingOptionsChange={onShippingOptionsChange}

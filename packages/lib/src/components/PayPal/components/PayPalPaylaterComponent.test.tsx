@@ -161,7 +161,6 @@ describe('PayPalPaylaterComponent', () => {
                 commit: false,
                 onSubmit: props.onSubmit,
                 onError: props.onError,
-                onEligibilityError: props.onError,
                 onCancel: props.onCancel,
                 onShippingAddressChange: props.onShippingAddressChange,
                 onShippingOptionsChange: props.onShippingOptionsChange
