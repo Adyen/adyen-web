@@ -293,6 +293,41 @@ describe('usePaymentStatusTimer', () => {
             expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });
+
+        test('should keep polling a custom pollStatus after it starts resolving undefined', async () => {
+            const pollStatus = jest.fn().mockResolvedValueOnce({ resultCode: 'pending', type: 'pending' }).mockResolvedValue(undefined);
+
+            const { result } = renderHook(() => usePaymentStatusTimer({ ...defaultProps, pollStatus }));
+
+            await waitFor(() => {
+                expect(result.current.state.loading).toBe(false);
+            });
+            expect(processPaymentStatusResponse).toHaveBeenCalledTimes(1);
+
+            void act(() => {
+                jest.advanceTimersByTime(DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS);
+            });
+            await waitFor(() => {
+                expect(pollStatus).toHaveBeenCalledTimes(2);
+            });
+            // the next poll is scheduled only once the previous tick has recorded timePassed
+            await waitFor(() => {
+                expect(result.current.state.timePassed).toBeGreaterThan(0);
+            });
+
+            void act(() => {
+                jest.advanceTimersByTime(DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS);
+            });
+            await waitFor(() => {
+                expect(pollStatus).toHaveBeenCalledTimes(3);
+            });
+
+            expect(processPaymentStatusResponse).toHaveBeenCalledTimes(1);
+            expect(result.current.state.expired).toBe(false);
+            expect(result.current.state.completed).toBe(false);
+            expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
+            expect(defaultProps.onError).toHaveBeenCalledTimes(0);
+        });
     });
 
     describe('throttling behavior', () => {

@@ -62,7 +62,7 @@ function Enrollment(props: Readonly<EnrollmentProps>) {
 
     useEffect(() => {
         if (registrationOptions) {
-            props.onEnroll?.(registrationOptions);
+            props.onEnroll(registrationOptions);
         }
     }, [registrationOptions]);
 

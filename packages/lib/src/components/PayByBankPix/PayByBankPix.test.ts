@@ -4,7 +4,6 @@ import PayByBankPix from './PayByBankPix';
 import { PasskeyService } from './services/PasskeyService';
 import { TxVariants } from '../tx-variants';
 import { httpGet, httpPost } from '../../core/Services/http';
-import { SRPanel } from '../../core/Errors/SRPanel';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { setupCoreMock, TEST_CHECKOUT_ATTEMPT_ID, TEST_RISK_DATA } from '../../../config/testMocks/setup-core-mock';
 import type { ICore } from '../../core/types';
@@ -53,7 +52,7 @@ const user = userEvent.setup();
 const getCoreProps = (core: ICore) => ({
     i18n: core.modules.i18n,
     loadingContext: 'test',
-    modules: { resources: core.modules.resources, srPanel: core.modules.srPanel, analytics: core.modules.analytics }
+    modules: { resources: core.modules.resources }
 });
 
 describe('PayByBankPix', () => {
@@ -233,7 +232,6 @@ describe('PayByBankPix', () => {
 
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 _isAdyenHosted: true,
                 type: 'await',
                 paymentMethodData: { enrollmentId: 'mock-enrollment-id' },
@@ -263,7 +261,6 @@ describe('PayByBankPix', () => {
             );
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 _isAdyenHosted: true,
                 type: 'await',
                 paymentMethodData: { enrollmentId: 'mock-enrollment-id' },
@@ -302,7 +299,6 @@ describe('PayByBankPix', () => {
             );
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onAdditionalDetails: onAdditionalDetailsMock,
                 _isAdyenHosted: true,
                 type: 'await',
@@ -423,7 +419,6 @@ describe('PayByBankPix', () => {
 
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
@@ -440,7 +435,6 @@ describe('PayByBankPix', () => {
 
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
@@ -474,7 +468,6 @@ describe('PayByBankPix', () => {
 
             payByBankPixElement = new PayByBankPix(core, {
                 ...getCoreProps(core),
-                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
