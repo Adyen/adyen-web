@@ -7,12 +7,15 @@ import useImage from '../../../core/Context/useImage';
 import { PREFIX } from '../Icon/constants';
 import DetailsTable from '../DetailsTable';
 import { CopyButton } from '../Button/CopyButton';
+import { isValidHttpUrl } from '../../../utils/isValidURL';
 import './Voucher.scss';
 
 export default function Voucher(props: Readonly<VoucherProps>) {
     const { voucherDetails = [], className = '', showReferenceValue = true } = props;
     const { i18n } = useCoreContext();
     const getImage = useImage();
+    const instructionsUrl = isValidHttpUrl(props.instructionsUrl, true) ? props.instructionsUrl : undefined;
+    const downloadUrl = isValidHttpUrl(props.downloadUrl, true) ? props.downloadUrl : undefined;
 
     props.onActionHandled?.({ componentType: props.paymentMethodType, actionDescription: 'voucher-presented' });
 
@@ -35,10 +38,10 @@ export default function Voucher(props: Readonly<VoucherProps>) {
 
                 <div className="adyen-checkout__voucher-result__introduction">
                     {props.introduction}{' '}
-                    {props.instructionsUrl && (
+                    {instructionsUrl && (
                         <a
                             className="adyen-checkout-link adyen-checkout-link--voucher-result-instructions"
-                            href={props.instructionsUrl}
+                            href={instructionsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                         >
@@ -85,7 +88,7 @@ export default function Voucher(props: Readonly<VoucherProps>) {
                     </div>
                 )}
 
-                {(Boolean(props.downloadUrl) || Boolean(props.copyBtn)) && (
+                {(Boolean(downloadUrl) || Boolean(props.copyBtn)) && (
                     <ul className="adyen-checkout__voucher-result__actions">
                         {Boolean(props.copyBtn) && (
                             <li className="adyen-checkout__voucher-result__actions__item">
@@ -93,12 +96,12 @@ export default function Voucher(props: Readonly<VoucherProps>) {
                             </li>
                         )}
 
-                        {Boolean(props.downloadUrl) && (
+                        {Boolean(downloadUrl) && (
                             <li className="adyen-checkout__voucher-result__actions__item">
                                 <Button
                                     inline
                                     variant="action"
-                                    href={props.downloadUrl}
+                                    href={downloadUrl}
                                     icon={getImage({ imageFolder: 'components/' })(`${PREFIX}download`)}
                                     label={props.downloadButtonText || i18n.get('button.download')}
                                     target="_blank"

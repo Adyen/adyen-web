@@ -66,7 +66,13 @@ const PayButton = ({
 
     return (
         <Fragment>
-            {formattedDisclaimerMessage?.message && <DisclaimerMessage {...formattedDisclaimerMessage} id={disclaimerId} />}
+            {formattedDisclaimerMessage?.message && (
+                <DisclaimerMessage
+                    {...formattedDisclaimerMessage}
+                    id={disclaimerId}
+                    className={classNameModifiers.includes('standalone') ? 'adyen-checkout-disclaimer__label--standalone' : undefined}
+                />
+            )}
             {showPayButton && (
                 <Button
                     {...props}
