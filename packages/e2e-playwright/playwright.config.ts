@@ -23,6 +23,7 @@ const snapshotPathTemplate = '{testDir}/{testFileDir}/__screenshots__/{platform}
 
 export const SCREENSHOT_CONFIG = {
     maxDiffPixelRatio: 0.001,
+    threshold: 0.1,
     animations: 'disabled',
     scale: 'device'
 } as const;
