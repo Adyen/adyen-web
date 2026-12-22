@@ -39,7 +39,7 @@ export interface UsePaymentStatusTimerProps {
     throttleInterval?: number;
     onError: (error: AdyenCheckoutError) => void;
     onComplete: (status: AdditionalDetailsData) => void;
-    pollStatus?: () => Promise<RawPaymentResponse | RawPaymentStatusResponse>;
+    pollStatus?: () => Promise<RawPaymentResponse | RawPaymentStatusResponse | undefined>;
     onActionHandled?: (payload: ActionHandledReturnObject) => void;
 }
 

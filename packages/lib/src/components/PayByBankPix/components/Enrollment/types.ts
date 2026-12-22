@@ -28,7 +28,7 @@ export interface IssuerListProps extends BaseEnrollmentProps {
     /**
      * @internal
      */
-    onSubmitAnalytics?: (aObj: AbstractAnalyticsEvent) => void;
+    onSubmitAnalytics: (aObj: AbstractAnalyticsEvent) => void;
     onChange?(payload: IssuerListState): void;
 }
 

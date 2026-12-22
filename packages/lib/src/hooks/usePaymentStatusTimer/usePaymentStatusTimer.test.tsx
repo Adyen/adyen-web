@@ -3,8 +3,13 @@ import { usePaymentStatusTimer } from './usePaymentStatusTimer';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import checkPaymentStatus from '../../core/Services/payment-status';
 import { DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS } from './constants';
+import { processPaymentStatusResponse } from '../../core/ProcessResponse/PaymentStatus';
 
 jest.mock('../../core/Services/payment-status');
+jest.mock('../../core/ProcessResponse/PaymentStatus', () => {
+    const actual = jest.requireActual('../../core/ProcessResponse/PaymentStatus');
+    return { ...actual, processPaymentStatusResponse: jest.fn(actual.processPaymentStatusResponse) };
+});
 
 describe('usePaymentStatusTimer', () => {
     const defaultProps = {
@@ -262,6 +267,28 @@ describe('usePaymentStatusTimer', () => {
                 expect(checkPaymentStatus).toHaveBeenCalledTimes(2);
             });
 
+            expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
+            expect(defaultProps.onError).toHaveBeenCalledTimes(0);
+        });
+
+        test('should not process a poll result that resolved undefined', async () => {
+            const pollStatus = jest.fn().mockResolvedValue(undefined);
+
+            const { result } = renderHook(() => usePaymentStatusTimer({ ...defaultProps, pollStatus }));
+
+            await waitFor(() => {
+                expect(result.current.state.loading).toBe(false);
+            });
+
+            expect(pollStatus).toHaveBeenCalledTimes(1);
+            expect(processPaymentStatusResponse).not.toHaveBeenCalled();
+            expect(result.current.state).toEqual({
+                completed: false,
+                expired: false,
+                loading: false,
+                percentage: 100,
+                timePassed: 0
+            });
             expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });

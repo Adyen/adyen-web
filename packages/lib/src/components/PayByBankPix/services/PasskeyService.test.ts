@@ -87,6 +87,26 @@ describe('PasskeyService', () => {
             expect(mockPasskeySdk.captureRiskSignalsAuthentication).toHaveBeenCalledWith(mockPasskeyServiceConfig.deviceId);
         });
 
+        test('should call captureRiskSignalsAuthentication with undefined when no deviceId is configured', async () => {
+            const serviceWithoutDeviceId = new PasskeyService({ environment: 'test' }, mockAnalytics);
+            await serviceWithoutDeviceId.initialize();
+            const mockAuthSignal = {
+                deviceId: 'sdk-device',
+                osVersion: 'OS',
+                userTimeZoneOffset: 0,
+                language: 'en-US',
+                screenDimensions: { width: 100, height: 100 },
+                confidenceScore: { score: 1 }
+            };
+            mockPasskeySdk.captureRiskSignalsAuthentication.mockResolvedValue(mockAuthSignal);
+
+            const result = await serviceWithoutDeviceId.captureRiskSignalsAuthentication();
+
+            expect(mockPasskeySdk.captureRiskSignalsAuthentication).toHaveBeenCalledTimes(1);
+            expect(mockPasskeySdk.captureRiskSignalsAuthentication).toHaveBeenCalledWith(undefined);
+            expect(result).toBe(mockAuthSignal);
+        });
+
         it('should throw an error if captureRiskSignalsAuthentication returns an error', async () => {
             const mockError = { type: PasskeyErrorTypes.RISK_SIGNALS_ERROR, message: 'Authentication error' };
             mockPasskeySdk.captureRiskSignalsAuthentication.mockResolvedValue(mockError);

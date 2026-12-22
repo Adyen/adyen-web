@@ -63,7 +63,7 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     // Ticket 4 but handle in a different ticket after ticket 2 gets merged
     'src/components/internal/IbanInput/validate.ts',
 
-    // ── No ticket yet (316 errors) ──
+    // ── No ticket yet (284 errors) ──
     // src/components/Ach (19 errors)
     'src/components/Ach/Ach.tsx',
     'src/components/Ach/components/AchComponent.tsx',
@@ -149,12 +149,6 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/Multibanco/components/MultibancoVoucherResult/MultibancoVoucherResult.tsx',
     // src/components/Oxxo (2 errors)
     'src/components/Oxxo/Oxxo.tsx',
-    // src/components/PayByBankPix (32 errors)
-    'src/components/PayByBankPix/components/Enrollment/components/PayByBankPixAwait.tsx',
-    'src/components/PayByBankPix/components/Enrollment/Enrollment.tsx',
-    'src/components/PayByBankPix/components/StoredPayment/StoredPayment.tsx',
-    'src/components/PayByBankPix/PayByBankPix.tsx',
-    'src/components/PayByBankPix/services/PasskeyService.ts',
     // src/components/PayByBankUS (7 errors)
     'src/components/PayByBankUS/PayByBankUS.tsx',
     // src/components/PayMe (1 errors)

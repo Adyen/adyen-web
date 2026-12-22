@@ -2,9 +2,9 @@ import { httpPost } from '../../../core/Services/http';
 import { RawPaymentResponse } from '../../../types/global-types';
 
 interface IAuthorizePayment {
-    payment: { enrollmentId: string; initiationId: string; fidoAssertion: string };
-    clientKey: string;
-    loadingContext: string;
+    payment: { enrollmentId?: string; initiationId?: string; fidoAssertion: string };
+    clientKey?: string;
+    loadingContext?: string;
     timeout?: number; // in milliseconds
 }
 

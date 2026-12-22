@@ -147,6 +147,16 @@ describe('PayByBankPix', () => {
             expect(await screen.findByRole('option', { name: /Iniciador Mock Bank/i })).toBeInTheDocument();
         });
 
+        test('should render the issuer list without options when issuers is not provided', async () => {
+            const core = setupCoreMock();
+            const element = new PayByBankPix(core, { _isAdyenHosted: true });
+
+            render(element.render());
+
+            expect(await screen.findByRole('listbox')).toBeInTheDocument();
+            expect(screen.queryAllByRole('option')).toHaveLength(0);
+        });
+
         test('should render the pay button on the hosted page even if showPayButton is false', async () => {
             const core = setupCoreMock();
 

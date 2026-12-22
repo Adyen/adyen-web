@@ -2,8 +2,8 @@ import { httpGet } from '../../../../core/Services/http';
 import { RawPaymentResponse } from '../../../../types/global-types';
 
 interface IGetEnrollmentStatus {
-    enrollmentId: string;
-    clientKey: string;
+    enrollmentId?: string;
+    clientKey?: string;
     loadingContext: string;
     timeout?: number; // in milliseconds
 }

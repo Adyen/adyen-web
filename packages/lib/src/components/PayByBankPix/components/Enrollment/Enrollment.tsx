@@ -19,7 +19,7 @@ function Enrollment(props: Readonly<EnrollmentProps>) {
     const { i18n, loadingContext } = useCoreContext();
     const getImage = useImage();
     const issuerListRef = useRef<ComponentMethodsRef | null>(null);
-    const [registrationOptions, setRegistrationOptions] = useState<string>(null);
+    const [registrationOptions, setRegistrationOptions] = useState<string | null>(null);
     const logos = [
         {
             name: 'open-finance',
@@ -35,10 +35,10 @@ function Enrollment(props: Readonly<EnrollmentProps>) {
     ];
     const self = useRef({
         showValidation: () => {
-            issuerListRef?.current?.showValidation();
+            issuerListRef.current?.showValidation?.();
         },
         setStatus: (newStatus: UIElementStatus) => {
-            issuerListRef?.current?.setStatus(newStatus);
+            issuerListRef.current?.setStatus?.(newStatus);
         }
     });
 
@@ -57,12 +57,12 @@ function Enrollment(props: Readonly<EnrollmentProps>) {
     const awaitEndSlot = () => <span>{i18n.get('paybybankpix.await.withOpenFinance')}</span>;
 
     useEffect(() => {
-        props.setComponentRef(self.current);
+        props.setComponentRef?.(self.current);
     }, [props.setComponentRef]);
 
     useEffect(() => {
         if (registrationOptions) {
-            props.onEnroll(registrationOptions);
+            props.onEnroll?.(registrationOptions);
         }
     }, [registrationOptions]);
 
