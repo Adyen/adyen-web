@@ -244,7 +244,7 @@ describe('usePaymentStatusTimer', () => {
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });
 
-        test('should treat a poll resolving undefined as a network error', async () => {
+        test('should skip processing and keep polling when checkPaymentStatus resolves undefined', async () => {
             (checkPaymentStatus as jest.Mock).mockResolvedValue(undefined);
             jest.spyOn(globalThis, 'setTimeout');
 
@@ -267,6 +267,7 @@ describe('usePaymentStatusTimer', () => {
                 expect(checkPaymentStatus).toHaveBeenCalledTimes(2);
             });
 
+            expect(processPaymentStatusResponse).not.toHaveBeenCalled();
             expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });

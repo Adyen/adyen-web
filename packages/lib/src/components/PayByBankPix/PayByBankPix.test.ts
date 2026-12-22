@@ -7,6 +7,7 @@ import { httpGet, httpPost } from '../../core/Services/http';
 import { SRPanel } from '../../core/Errors/SRPanel';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { setupCoreMock, TEST_CHECKOUT_ATTEMPT_ID, TEST_RISK_DATA } from '../../../config/testMocks/setup-core-mock';
+import type { ICore } from '../../core/types';
 
 jest.mock('./services/PasskeyService');
 jest.mock('../../core/Services/http');
@@ -49,11 +50,11 @@ const canUseStoredCredentialMock = jest.fn().mockResolvedValue(true);
 }));
 
 const user = userEvent.setup();
-const coreProps = {
-    i18n: global.i18n,
+const getCoreProps = (core: ICore) => ({
+    i18n: core.modules.i18n,
     loadingContext: 'test',
-    modules: { resources: global.resources, srPanel: global.srPanel, analytics: global.analytics }
-};
+    modules: { resources: core.modules.resources, srPanel: core.modules.srPanel, analytics: core.modules.analytics }
+});
 
 describe('PayByBankPix', () => {
     beforeEach(() => {
@@ -64,7 +65,7 @@ describe('PayByBankPix', () => {
         const core = setupCoreMock();
 
         const payByBankPixElement = new PayByBankPix(core, {
-            ...coreProps,
+            ...getCoreProps(core),
             _isAdyenHosted: false
         });
 
@@ -73,8 +74,9 @@ describe('PayByBankPix', () => {
     });
 
     test("should always be valid on the merchant's page", () => {
-        const payByBankPixElement = new PayByBankPix(global.core, {
-            ...coreProps,
+        const core = setupCoreMock();
+        const payByBankPixElement = new PayByBankPix(core, {
+            ...getCoreProps(core),
             _isAdyenHosted: false
         });
 
@@ -82,8 +84,9 @@ describe('PayByBankPix', () => {
     });
 
     test("should format the correct data on the merchant's page", () => {
-        const payByBankPixElement = new PayByBankPix(global.core, {
-            ...coreProps,
+        const core = setupCoreMock();
+        const payByBankPixElement = new PayByBankPix(core, {
+            ...getCoreProps(core),
             _isAdyenHosted: false
         });
 
@@ -92,8 +95,9 @@ describe('PayByBankPix', () => {
 
     test('isAvailable should reject if there are any WebAuthnUnsupported reasons', async () => {
         getWebAuthnUnsupportedReasonMock.mockResolvedValue('unsupported');
-        const payByBankPixElement = new PayByBankPix(global.core, {
-            ...coreProps,
+        const core = setupCoreMock();
+        const payByBankPixElement = new PayByBankPix(core, {
+            ...getCoreProps(core),
             _isAdyenHosted: false
         });
         await expect(payByBankPixElement.isAvailable()).rejects.toThrow('unsupported');
@@ -101,8 +105,9 @@ describe('PayByBankPix', () => {
     });
 
     test('isAvailable should reject if initialize fails', async () => {
-        const element = new PayByBankPix(global.core, {
-            ...coreProps,
+        const core = setupCoreMock();
+        const element = new PayByBankPix(core, {
+            ...getCoreProps(core),
             _isAdyenHosted: true
         });
         const error = new Error('Init fail');
@@ -111,8 +116,9 @@ describe('PayByBankPix', () => {
     });
 
     test('isAvailable should resolve if there is no WebAuthnUnsupported reasons', async () => {
-        const payByBankPixElement = new PayByBankPix(global.core, {
-            ...coreProps,
+        const core = setupCoreMock();
+        const payByBankPixElement = new PayByBankPix(core, {
+            ...getCoreProps(core),
             _isAdyenHosted: false
         });
         await expect(payByBankPixElement.isAvailable()).resolves.toBe(undefined);
@@ -127,7 +133,7 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
+                ...getCoreProps(core),
                 onChange: onChangeMock,
                 _isAdyenHosted: true,
                 issuers: [{ name: 'Iniciador Mock Bank', id: '123' }]
@@ -161,7 +167,7 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
+                ...getCoreProps(core),
                 _isAdyenHosted: true,
                 issuers: [{ name: 'Iniciador Mock Bank', id: '123' }],
                 showPayButton: false
@@ -213,7 +219,7 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
+                ...getCoreProps(core),
                 _isAdyenHosted: true,
                 type: 'await'
             });
@@ -226,8 +232,8 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 _isAdyenHosted: true,
                 type: 'await',
                 paymentMethodData: { enrollmentId: 'mock-enrollment-id' },
@@ -256,8 +262,8 @@ describe('PayByBankPix', () => {
                 )
             );
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 _isAdyenHosted: true,
                 type: 'await',
                 paymentMethodData: { enrollmentId: 'mock-enrollment-id' },
@@ -295,8 +301,8 @@ describe('PayByBankPix', () => {
                 )
             );
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onAdditionalDetails: onAdditionalDetailsMock,
                 _isAdyenHosted: true,
                 type: 'await',
@@ -329,7 +335,7 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
+                ...getCoreProps(core),
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
@@ -353,7 +359,7 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             const element = new PayByBankPix(core, {
-                ...coreProps,
+                ...getCoreProps(core),
                 onSubmit: onSubmitMock,
                 onReview: onReviewMock,
                 _isAdyenHosted: true,
@@ -416,8 +422,8 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
@@ -433,8 +439,8 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
@@ -467,8 +473,8 @@ describe('PayByBankPix', () => {
             const core = setupCoreMock();
 
             payByBankPixElement = new PayByBankPix(core, {
-                ...coreProps,
-                modules: { ...coreProps.modules, srPanel: new SRPanel(global.core) },
+                ...getCoreProps(core),
+                modules: { ...getCoreProps(core).modules, srPanel: new SRPanel(core) },
                 onChange: onChangeMock,
                 onSubmit: onSubmitMock,
                 _isAdyenHosted: true,
