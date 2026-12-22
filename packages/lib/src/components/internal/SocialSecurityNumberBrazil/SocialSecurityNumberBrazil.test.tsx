@@ -30,13 +30,12 @@ describe('SocialSecurityNumberBrazil', () => {
     });
 
     test('should render the translated message when error has a string errorMessage', () => {
-        const { unmount } = customRender(
-            <SocialSecurityNumberBrazil onBlur={jest.fn()} onInput={jest.fn()} error={errorFor('boleto.socialSecurityNumber.invalid')} />
-        );
+        customRender(<SocialSecurityNumberBrazil onBlur={jest.fn()} onInput={jest.fn()} error={errorFor('boleto.socialSecurityNumber.invalid')} />);
         expect(screen.getByLabelText('CPF/CNPJ')).toBeInvalid();
         expect(screen.getByText('Enter a valid CPF/CNPJ number')).toBeInTheDocument();
-        unmount();
+    });
 
+    test('should mark the field invalid without a message when errorMessage is an empty string', () => {
         customRender(<SocialSecurityNumberBrazil onBlur={jest.fn()} onInput={jest.fn()} error={errorFor('')} />);
         expect(screen.getByLabelText('CPF/CNPJ')).toBeInvalid();
         expect(screen.queryByText('Enter a valid CPF/CNPJ number')).toBeNull();
