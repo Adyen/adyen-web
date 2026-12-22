@@ -1,7 +1,8 @@
-import { GenericEventHandler, h } from 'preact';
+import { h } from 'preact';
 import Field from '../../internal/FormFields/Field';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import InputText from '../FormFields/InputText';
+import type { GenericEventHandler } from 'preact';
 import type { ValidationRuleResult } from '../../../utils/Validator/ValidationRuleResult';
 
 interface SocialSecurityNumberBrazilProps {

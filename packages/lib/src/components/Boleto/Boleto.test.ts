@@ -228,7 +228,7 @@ describe('Boleto', () => {
 describe('Boleto validity before validation', () => {
     const setupBoleto = () => {
         const core = setupCoreMock();
-        const boleto = new Boleto(core, { loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/' });
+        const boleto = new Boleto(core, { loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/', billingAddressRequired: false });
         const { unmount } = render(boleto.render());
         return { boleto, unmount };
     };
