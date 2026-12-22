@@ -58,38 +58,10 @@ const canonicalPath = fileName => (ts.sys.useCaseSensitiveFileNames ? fileName :
 // list may only shrink. A listed file with no errors left is reported as an obsolete entry.
 // ══════════════════════════════════════════════════════════
 const STRICT_NULL_CHECKS_BACKLOG = [
-
     // ── Ticket 4: Shared form fields (92 errors) ──
 
     // Ticket 4 but handle in a different ticket after ticket 2 gets merged
     'src/components/internal/IbanInput/validate.ts',
-
-    // ── Ticket 5: Card, Card Input and Custom Card (100 errors) ──
-    'src/components/Card/Card.tsx',
-    'src/components/Card/components/CardInput/CardInput.tsx',
-    'src/components/Card/components/CardInput/components/AvailableBrands/AvailableBrands.tsx',
-    'src/components/Card/components/CardInput/components/CardFields.tsx',
-    'src/components/Card/components/CardInput/components/CardFieldsWrapper.tsx',
-    'src/components/Card/components/CardInput/components/CardHolderName.tsx',
-    'src/components/Card/components/CardInput/components/Installments/Installments.tsx',
-    'src/components/Card/components/CardInput/components/KCPAuthentication.tsx',
-    'src/components/Card/components/CardInput/components/StoredCardFields.tsx',
-    'src/components/Card/components/CardInput/handlers.ts',
-    'src/components/Card/components/CardInput/useSRPanelForCardInputErrors.ts',
-    'src/components/Card/components/CardInput/utils.ts',
-    'src/components/Card/components/ClickToPayHolder.tsx',
-    'src/components/Card/components/Fastlane/FastlaneSignup.tsx',
-    'src/components/Card/components/Fastlane/InfoButton.tsx',
-    'src/components/Card/components/Fastlane/USOnlyPhoneInput.tsx',
-    'src/components/CustomCard/CustomCard.tsx',
-    'src/components/CustomCard/CustomCardInput/CustomCardInput.tsx',
-
-    // ── Ticket 8: Apple Pay ──
-    'src/components/ApplePay/ApplePay.tsx',
-    'src/components/ApplePay/services/ApplePaySdkLoader.ts',
-    'src/components/ApplePay/services/ApplePayService.ts',
-    'src/components/ApplePay/utils/map-adyen-brands-to-applepay-brands.ts',
-    'src/components/ApplePay/utils/payment-request.ts',
 
     // ── No ticket yet (316 errors) ──
     // src/components/Ach (19 errors)
@@ -111,7 +83,6 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/Doku/components/DokuVoucherResult/DokuVoucherResult.tsx',
     // src/components/Donation (4 errors)
     'src/components/Donation/components/DonationComponent.tsx',
-    'src/components/Donation/components/FixedAmounts.tsx',
     // src/components/Dragonpay (7 errors)
     'src/components/Dragonpay/components/DragonpayInput/DragonpayInput.tsx',
     'src/components/Dragonpay/components/DragonpayVoucherResult/DragonpayVoucherResult.tsx',

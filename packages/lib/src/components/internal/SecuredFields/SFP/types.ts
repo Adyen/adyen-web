@@ -36,7 +36,7 @@ export interface SFPProps {
     autoFocus?: boolean;
     brands?: string[];
     brandsConfiguration?: CardBrandsConfiguration;
-    clientKey: string;
+    clientKey?: string;
     componentType: string;
     countryCode?: string;
     forceCompat?: boolean;
@@ -68,11 +68,14 @@ export interface SFPProps {
     styles?: StylesObject;
     trimTrailingSeparator?: boolean;
     type: string;
-    render?: (helpers: { setRootNode: (input: HTMLElement) => void; setFocusOn: (fieldName: string) => void }, state: SFPState) => ComponentChildren;
+    render?: (
+        helpers: { setRootNode: (input: HTMLElement | null) => void; setFocusOn: (fieldName: string) => void },
+        state: SFPState
+    ) => ComponentChildren;
     resources?: Resources;
     maskSecurityCode?: boolean;
     exposeExpiryDate?: boolean;
-    disableIOSArrowKeys?: (obj: TouchStartEventObj) => void | null;
+    disableIOSArrowKeys?: ((obj: TouchStartEventObj) => void) | null;
     placeholders?: Placeholders;
     showContextualElement?: boolean;
 }
@@ -85,14 +88,14 @@ export interface SFPState {
     errors?: SFPErrorMap;
     valid: SFPValid;
     data: object;
-    cvcPolicy?: CVCPolicyType;
-    isSfpValid?: boolean;
+    cvcPolicy: CVCPolicyType;
+    isSfpValid: boolean;
     autoCompleteName?: string;
     billingAddress?: AddressData;
     detectedUnsupportedBrands?: string[] | null;
     hasKoreanFields?: boolean;
     showSocialSecurityNumber?: boolean;
-    expiryDatePolicy?: DatePolicyType;
+    expiryDatePolicy: DatePolicyType;
     socialSecurityNumber?: string;
 }
 
