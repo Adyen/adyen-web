@@ -57,6 +57,16 @@ describe('Elements filters', () => {
             const filteredElements = await filterAvailable(elements);
             expect(filteredElements.length).toBe(0);
         });
+
+        test('should treat always-available payment methods as available without calling isAvailable', async () => {
+            const isAvailable = jest.fn(() => Promise.reject(new Error('Not available')));
+            const elements = [mock<UIElement>({ type: 'paypal', isAvailable }), mock<UIElement>({ type: 'googlepay', isAvailable })];
+
+            const filteredElements = await filterAvailable(elements);
+
+            expect(filteredElements).toEqual([elements[0]]);
+            expect(isAvailable).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('optionallyFilterUpiSubTxVariants', () => {
