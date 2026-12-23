@@ -112,6 +112,69 @@ describe('CheckoutSession', () => {
         });
     });
 
+    describe('validateEmi', () => {
+        const validateRequestData = {
+            paymentMethod: {
+                type: 'scheme' as const,
+                encryptedCardNumber: 'test-encrypted-number',
+                encryptedExpiryMonth: 'test-encrypted-month',
+                encryptedExpiryYear: 'test-encrypted-year'
+            },
+            emiPlan: {
+                token: 'test-emi-token',
+                planId: '0-1'
+            }
+        };
+
+        test('should call the emi validate endpoint with the session data, the request data and the timeout', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData, 10000);
+            expect(httpPostMock).toHaveBeenCalledWith(
+                {
+                    loadingContext: 'test',
+                    path: `v1/sessions/${rawSessionMock.id}/emi/validate?clientKey=${clientKeyMock}`,
+                    timeout: 10000,
+                    errorLevel: 'fatal'
+                },
+                { sessionData: rawSessionMock.sessionData, ...validateRequestData }
+            );
+        });
+
+        test('should update the session data if the response contains new session data', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData);
+            expect(session.data).toBe(successResponseMock.sessionData);
+        });
+
+        test('should keep the session data if the response has none', async () => {
+            httpPostMock.mockImplementationOnce(() => Promise.resolve({ status: 'ELIGIBLE' }));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.validateEmi(validateRequestData);
+            expect(session.data).toBe(rawSessionMock.sessionData);
+        });
+
+        test('should resolve an empty response without touching the session data', async () => {
+            httpPostMock.mockImplementationOnce(() => Promise.resolve(undefined));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await expect(session.validateEmi(validateRequestData)).resolves.toBeUndefined();
+            expect(session.data).toBe(rawSessionMock.sessionData);
+        });
+
+        test('should not roll back session data that a payment replaced while the validation was in flight', async () => {
+            let resolveValidate: (response: { status: string; sessionData: string }) => void = () => {};
+            httpPostMock.mockImplementationOnce(() => new Promise(resolve => (resolveValidate = resolve)));
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+
+            const validation = session.validateEmi(validateRequestData);
+            httpPostMock.mockImplementationOnce(() => Promise.resolve({ sessionData: 'sessionDataAfterPayment', resultCode: 'Authorised' }));
+            await session.submitPayment({});
+            resolveValidate({ status: 'ELIGIBLE', sessionData: 'sessionDataBeforePayment' });
+            await validation;
+
+            expect(session.data).toBe('sessionDataAfterPayment');
+        });
+    });
+
     describe('donations', () => {
         const donationsRequestData = {
             donationCampaignId: 'campaign123',
