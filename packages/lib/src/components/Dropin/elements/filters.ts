@@ -4,6 +4,12 @@ import type { UIElement } from '../../../types';
 
 export const UNSUPPORTED_PAYMENT_METHODS = ['androidpay', 'samsungpay', 'clicktopay'];
 
+// Payment methods treated as available without awaiting isAvailable()
+export const ALWAYS_AVAILABLE_PAYMENT_METHODS = [
+    // PayPal's async eligibility check can delay Drop-in loading on slow networks, and PayPal is almost always available
+    'paypal'
+];
+
 /**
  * Filter out payment methods that are not supported by Drop-in
  * @param paymentMethod - Payment method object from /paymentMethods response
@@ -17,6 +23,7 @@ export const filterPresent = <T>(paymentMethod: T | null | undefined): paymentMe
 // filter payment methods that are available to the user
 export const filterAvailable = (elements: UIElement[]) => {
     const elementIsAvailablePromises = elements.map(element => {
+        if (ALWAYS_AVAILABLE_PAYMENT_METHODS.includes(element.type)) return Promise.resolve();
         const { promise } = promiseTimeout(5000, element.isAvailable(), {});
         return promise;
     });

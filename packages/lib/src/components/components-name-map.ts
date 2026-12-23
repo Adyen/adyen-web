@@ -63,6 +63,9 @@ const ComponentsNameMap = {
     [TxVariants.clicktopay]: 'ClickToPay',
     [TxVariants.googlepay]: 'GooglePay',
     [TxVariants.paypal]: 'PayPal',
+    [TxVariants.paypal_paylater]: 'PayPalPayLater',
+    [TxVariants.paypal_credit]: 'PayPalCredit',
+    [TxVariants.venmo]: 'Venmo',
     [TxVariants.fastlane]: 'Fastlane',
     [TxVariants.paywithgoogle]: 'GooglePay',
     /** Wallets */
