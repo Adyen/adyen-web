@@ -101,8 +101,8 @@ class IssuerListContainer<
             />
         ) : (
             <RedirectButton
-                name={this.props.name}
                 {...this.props}
+                name={this.displayName}
                 onSubmit={this.submit}
                 payButton={this.payButton}
                 setComponentRef={this.setComponentRef}

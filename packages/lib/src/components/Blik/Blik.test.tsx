@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/preact';
 import { AdyenCheckout } from '../../core/AdyenCheckout';
 import Dropin from '../Dropin';
 import Blik from './Blik';
+import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 
 describe('Blik', () => {
     const createDropin = async paymentMethodsResponse => {
@@ -45,6 +46,22 @@ describe('Blik', () => {
 
             expect(blikText).toBeInTheDocument();
             expect(storedPaymentMethodLabel).toBeInTheDocument();
+        });
+    });
+
+    describe('redirect button', () => {
+        test('should fall back to the payment method type when no name is configured', () => {
+            const core = setupCoreMock();
+            const blik = new Blik(core, {
+                storedPaymentMethodId: 'MOCK_ID',
+                i18n: core.modules.i18n,
+                loadingContext: 'test',
+                modules: { resources: core.modules.resources }
+            });
+
+            render(blik.render());
+
+            expect(screen.getByRole('button', { name: `Continue to ${blik.type}` })).toBeInTheDocument();
         });
     });
 });

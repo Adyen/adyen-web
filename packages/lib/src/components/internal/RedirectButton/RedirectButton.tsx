@@ -9,7 +9,7 @@ export interface RedirectButtonProps {
     icon?: string;
     payButton: Function;
     onSubmit: Function;
-    name?: string;
+    name: string;
     setComponentRef: (ref: ComponentMethodsRef) => void;
 }
 
