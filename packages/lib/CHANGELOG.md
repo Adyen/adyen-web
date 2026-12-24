@@ -1,5 +1,15 @@
 # @adyen/adyen-web
 
+## 6.52.0
+
+### Minor Changes
+
+- New: Card adds an opt-in Click to Pay sign-up flow for eligible Mastercard shoppers to save their contact details for faster checkout. ([#4293](https://github.com/Adyen/adyen-web/pull/4293))
+
+### Patch Changes
+
+- Improved: SecuredField doesn't rewrite value of input unless it has actually changed. Removed legacy IE11 code ([#4377](https://github.com/Adyen/adyen-web/pull/4377))
+
 ## 6.51.0
 
 ### Minor Changes
