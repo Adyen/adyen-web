@@ -30,4 +30,8 @@ const paymentSuccessfulMock = async (page: Page) => {
     });
 };
 
-export { paymentsMock, paymentSuccessfulMock };
+const paymentsNeverResolvesMock = async (page: Page) => {
+    await page.route(PAYMENTS_URL, () => {});
+};
+
+export { paymentsMock, paymentSuccessfulMock, paymentsNeverResolvesMock };
