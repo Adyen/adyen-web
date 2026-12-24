@@ -88,7 +88,13 @@ const config: PlaywrightTestConfig = {
         {
             name: 'firefox',
             use: {
-                ...devices['Desktop Firefox']
+                ...devices['Desktop Firefox'],
+                launchOptions: {
+                    firefoxUserPrefs: {
+                        // if not set, Firefox shows a notification bar that shifts the page and swallows clicks near the bottom of the viewport
+                        'media.webspeech.synth.dont_notify_on_error': true
+                    }
+                }
             }
         },
 
