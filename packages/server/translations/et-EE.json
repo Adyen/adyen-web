@@ -421,7 +421,7 @@
     "payto.mandate.frequency.weekly": "%{count} makse(t) nädalas",
     "payto.mandate.frequency.biWeekly": "%{count} makse(t) iga kahe nädala tagant",
     "payto.mandate.frequency.monthly": "%{count} makse(t) kuus",
-    "payto.mandate.frequency.quarterly": "%{count} makse(t) kvartalis",
+    "payto.mandate.frequency.quarterly": "%{count} makse(t) igas kvartalis",
     "payto.mandate.frequency.halfYearly": "%{count} makse(t) kaks korda aastas",
     "payto.mandate.frequency.yearly": "%{count} makse(t) aastas",
     "payto.label.firstName": "Konto omaniku eesnimi",

@@ -421,7 +421,7 @@
     "payto.mandate.frequency.weekly": "%{count} plată/plăți săptămânale",
     "payto.mandate.frequency.biWeekly": "%{count} plată/plăți bilunare",
     "payto.mandate.frequency.monthly": "%{count} plată/plăți lunare",
-    "payto.mandate.frequency.quarterly": "%{count} plată/plăți trimestriale",
+    "payto.mandate.frequency.quarterly": "%{count} plată(plăți) în fiecare trimestru",
     "payto.mandate.frequency.halfYearly": "%{count} plată/plăți semestriale",
     "payto.mandate.frequency.yearly": "%{count} plată/plăți anuale",
     "payto.label.firstName": "Prenumele titularului de cont",
