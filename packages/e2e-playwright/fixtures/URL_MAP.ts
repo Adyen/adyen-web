@@ -70,7 +70,7 @@ export const URL_MAP = {
      */
     becs: '/iframe.html?globals=&args=&id=components-becs--default&viewMode=story',
     becsSuccess: '/iframe.html?globals=&args=&id=components-becs--success&viewMode=story',
-
+    
     /**
      * Vouchers
      */
