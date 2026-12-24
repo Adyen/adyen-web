@@ -1,17 +1,26 @@
 import { render, screen } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
+import { mock } from 'jest-mock-extended';
 import Giftcard from './Giftcard';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
+import { mockSecuredFieldsConfigured } from '../../../config/testMocks/secured-fields-mock';
+import type CheckoutSession from '../../core/CheckoutSession';
+
+jest.mock('../internal/SecuredFields/lib/CSF');
 
 const flushPromises = () => new Promise(process.nextTick);
 
 describe('Giftcard Error Handling', () => {
-    const i18n = global.i18n;
+    const { i18n, analytics, resources } = setupCoreMock().modules;
     const user = userEvent.setup();
 
+    beforeEach(() => {
+        mockSecuredFieldsConfigured();
+    });
+
     const baseProps = {
-        ...global.commonCoreProps,
+        modules: { analytics, resources },
         clientKey: 'mock',
         amount: { value: 1000, currency: 'EUR' },
         name: 'Test Gift Card',
@@ -29,6 +38,7 @@ describe('Giftcard Error Handling', () => {
                 resolve({
                     balance: { value: 0, currency: 'EUR' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -55,6 +65,7 @@ describe('Giftcard Error Handling', () => {
             const onBalanceCheck = jest.fn(resolve => {
                 // Simulate successful balance check but with no balance property (triggers card-error)
                 resolve({});
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -84,6 +95,7 @@ describe('Giftcard Error Handling', () => {
                 resolve({
                     balance: { value: 1000, currency: 'USD' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -110,6 +122,7 @@ describe('Giftcard Error Handling', () => {
 
             const onBalanceCheck = jest.fn((resolve, reject) => {
                 reject(new Error('something went wrong'));
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -142,6 +155,7 @@ describe('Giftcard Error Handling', () => {
                         cause: { errorCode: '904', message: 'Unable To Process', errorType: 'validation', status: 422 }
                     })
                 );
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -172,6 +186,7 @@ describe('Giftcard Error Handling', () => {
                         cause: { errorCode: '903', message: 'Internal error', errorType: 'internal', status: 500 }
                     })
                 );
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -203,6 +218,7 @@ describe('Giftcard Error Handling', () => {
                 resolve({
                     balance: { value: 0, currency: 'EUR' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -234,6 +250,7 @@ describe('Giftcard Error Handling', () => {
             const onBalanceCheck = jest.fn(resolve => {
                 // Resolve with no balance property to trigger card-error
                 resolve({});
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -263,11 +280,11 @@ describe('Giftcard Error Handling', () => {
         test('should handle session balance check errors correctly', async () => {
             const core = setupCoreMock();
 
-            const mockSession = {
+            const mockSession = mock<CheckoutSession>({
                 checkBalance: jest.fn().mockResolvedValue({
                     balance: { value: 0, currency: 'EUR' }
                 })
-            };
+            });
 
             const onError = jest.fn();
             const giftcard = new Giftcard(core, {
@@ -303,9 +320,10 @@ describe('Giftcard Error Handling', () => {
                     isFirstAttempt = false;
                     // Zero balance triggers the inline no-balance error
                     resolve({ balance: { value: 0, currency: 'EUR' } });
-                    return;
+                    return Promise.resolve();
                 }
                 reject(new Error('something went wrong'));
+                return Promise.resolve();
             });
 
             const giftcard = new Giftcard(core, { ...baseProps, onBalanceCheck, onError: jest.fn() });
@@ -334,9 +352,10 @@ describe('Giftcard Error Handling', () => {
                 if (isFirstAttempt) {
                     isFirstAttempt = false;
                     reject(new Error('something went wrong'));
-                    return;
+                    return Promise.resolve();
                 }
                 resolve({ balance: { value: 0, currency: 'EUR' } });
+                return Promise.resolve();
             });
 
             const giftcard = new Giftcard(core, { ...baseProps, onBalanceCheck, onError: jest.fn() });

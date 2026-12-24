@@ -3,15 +3,22 @@ import userEvent from '@testing-library/user-event';
 import MealVoucherFR from './MealVoucherFR';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
+import { mockSecuredFieldsConfigured } from '../../../config/testMocks/secured-fields-mock';
+
+jest.mock('../internal/SecuredFields/lib/CSF');
 
 const flushPromises = () => new Promise(process.nextTick);
 
 describe('MealVoucherFR Error Handling', () => {
-    const i18n = global.i18n;
+    const { i18n, analytics, resources } = setupCoreMock().modules;
     const user = userEvent.setup();
 
+    beforeEach(() => {
+        mockSecuredFieldsConfigured();
+    });
+
     const baseProps = {
-        ...global.commonCoreProps,
+        modules: { analytics, resources },
         clientKey: 'mock',
         amount: { value: 1000, currency: 'EUR' },
         name: 'Test Meal Voucher',
@@ -30,6 +37,7 @@ describe('MealVoucherFR Error Handling', () => {
                 resolve({
                     balance: { value: 0, currency: 'EUR' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -57,6 +65,7 @@ describe('MealVoucherFR Error Handling', () => {
             const onBalanceCheck = jest.fn(resolve => {
                 // Simulate successful balance check but with no balance property (triggers card-error)
                 resolve({});
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -86,6 +95,7 @@ describe('MealVoucherFR Error Handling', () => {
                 resolve({
                     balance: { value: 1000, currency: 'USD' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -116,6 +126,7 @@ describe('MealVoucherFR Error Handling', () => {
                         cause: { errorCode: '904', message: 'Unable To Process', errorType: 'validation', status: 422 }
                     })
                 );
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -146,6 +157,7 @@ describe('MealVoucherFR Error Handling', () => {
                         cause: { errorCode: '903', message: 'Internal error', errorType: 'internal', status: 500 }
                     })
                 );
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -177,6 +189,7 @@ describe('MealVoucherFR Error Handling', () => {
                 resolve({
                     balance: { value: 0, currency: 'EUR' }
                 });
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
@@ -208,6 +221,7 @@ describe('MealVoucherFR Error Handling', () => {
             const onBalanceCheck = jest.fn(resolve => {
                 // Resolve with no balance property to trigger card-error
                 resolve({});
+                return Promise.resolve();
             });
 
             const onError = jest.fn();
