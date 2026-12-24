@@ -115,6 +115,7 @@
     "creditCard.storedCard.description.ariaLabel": "تنتهي البطاقة المخزنة في %@",
     "voucher.entity": "الكيان",
     "donateButton": "التبرع",
+    "donation.amount.ariaLabel": "مبلغ التبرع",
     "donationTermsCondition": "تبرعك يعني أنك توافق على %#الشروط والأحكام%#",
     "donationRoundUpDescription": "مبلغ %{donationAmount} هو الفارق الناتج عن تقريب دفعتك الأصلية (%{originalPaymentAmount})",
     "notNowButton": "ليس الآن",

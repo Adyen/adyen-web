@@ -115,6 +115,7 @@
     "creditCard.storedCard.description.ariaLabel": "存储的卡片以 %@ 结尾",
     "voucher.entity": "实体",
     "donateButton": "捐赠",
+    "donation.amount.ariaLabel": "捐赠金额",
     "donationTermsCondition": "通过捐款，即表示您同意%#条款和细则%#",
     "donationRoundUpDescription": "%{donationAmount} 是在您的原始支付金额 (%{originalPaymentAmount}) 基础上向上取整所得",
     "notNowButton": "暂不",
