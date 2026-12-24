@@ -72,6 +72,9 @@ export class GiftcardElement extends UIElement<GiftCardConfiguration> {
         if (this.props.session) {
             return this.props.session.createOrder();
         }
+        return Promise.reject(
+            new AdyenCheckoutError('IMPLEMENTATION_ERROR', 'onOrderRequest must be provided to pay a partial amount with a gift card')
+        );
     };
 
     public balanceCheck() {
