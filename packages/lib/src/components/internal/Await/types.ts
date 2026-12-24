@@ -14,7 +14,7 @@ export interface AwaitComponentProps {
     paymentData?: string;
     url?: string;
     classNameModifiers?: string[];
-    clientKey: string;
+    clientKey?: string;
     onError: (error: AdyenCheckoutError) => void;
     onComplete: (status: AdditionalDetailsData) => void;
     brandLogo?: string;
@@ -22,7 +22,7 @@ export interface AwaitComponentProps {
     messageText?: string;
     awaitText: string;
     onActionHandled?: (rtnObj: ActionHandledReturnObject) => void;
-    pollStatus?: () => Promise<RawPaymentResponse | RawPaymentStatusResponse>;
+    pollStatus?: () => Promise<RawPaymentResponse | RawPaymentStatusResponse | undefined>;
     instructions?: string | (() => h.JSX.Element);
     endSlot?: () => h.JSX.Element;
     showAmount?: boolean;

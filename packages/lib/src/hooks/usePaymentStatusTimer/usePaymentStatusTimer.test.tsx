@@ -3,8 +3,13 @@ import { usePaymentStatusTimer } from './usePaymentStatusTimer';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
 import checkPaymentStatus from '../../core/Services/payment-status';
 import { DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS } from './constants';
+import { processPaymentStatusResponse } from '../../core/ProcessResponse/PaymentStatus';
 
 jest.mock('../../core/Services/payment-status');
+jest.mock('../../core/ProcessResponse/PaymentStatus', () => {
+    const actual = jest.requireActual('../../core/ProcessResponse/PaymentStatus');
+    return { ...actual, processPaymentStatusResponse: jest.fn(actual.processPaymentStatusResponse) };
+});
 
 describe('usePaymentStatusTimer', () => {
     const defaultProps = {
@@ -239,7 +244,7 @@ describe('usePaymentStatusTimer', () => {
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });
 
-        test('should treat a poll resolving undefined as a network error', async () => {
+        test('should skip processing and keep polling when checkPaymentStatus resolves undefined', async () => {
             (checkPaymentStatus as jest.Mock).mockResolvedValue(undefined);
             jest.spyOn(globalThis, 'setTimeout');
 
@@ -262,6 +267,64 @@ describe('usePaymentStatusTimer', () => {
                 expect(checkPaymentStatus).toHaveBeenCalledTimes(2);
             });
 
+            expect(processPaymentStatusResponse).not.toHaveBeenCalled();
+            expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
+            expect(defaultProps.onError).toHaveBeenCalledTimes(0);
+        });
+
+        test('should not process a poll result that resolved undefined', async () => {
+            const pollStatus = jest.fn().mockResolvedValue(undefined);
+
+            const { result } = renderHook(() => usePaymentStatusTimer({ ...defaultProps, pollStatus }));
+
+            await waitFor(() => {
+                expect(result.current.state.loading).toBe(false);
+            });
+
+            expect(pollStatus).toHaveBeenCalledTimes(1);
+            expect(processPaymentStatusResponse).not.toHaveBeenCalled();
+            expect(result.current.state).toEqual({
+                completed: false,
+                expired: false,
+                loading: false,
+                percentage: 100,
+                timePassed: 0
+            });
+            expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
+            expect(defaultProps.onError).toHaveBeenCalledTimes(0);
+        });
+
+        test('should keep polling a custom pollStatus after it starts resolving undefined', async () => {
+            const pollStatus = jest.fn().mockResolvedValueOnce({ resultCode: 'pending', type: 'pending' }).mockResolvedValue(undefined);
+
+            const { result } = renderHook(() => usePaymentStatusTimer({ ...defaultProps, pollStatus }));
+
+            await waitFor(() => {
+                expect(result.current.state.loading).toBe(false);
+            });
+            expect(processPaymentStatusResponse).toHaveBeenCalledTimes(1);
+
+            void act(() => {
+                jest.advanceTimersByTime(DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS);
+            });
+            await waitFor(() => {
+                expect(pollStatus).toHaveBeenCalledTimes(2);
+            });
+            // the next poll is scheduled only once the previous tick has recorded timePassed
+            await waitFor(() => {
+                expect(result.current.state.timePassed).toBeGreaterThan(0);
+            });
+
+            void act(() => {
+                jest.advanceTimersByTime(DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS);
+            });
+            await waitFor(() => {
+                expect(pollStatus).toHaveBeenCalledTimes(3);
+            });
+
+            expect(processPaymentStatusResponse).toHaveBeenCalledTimes(1);
+            expect(result.current.state.expired).toBe(false);
+            expect(result.current.state.completed).toBe(false);
             expect(defaultProps.onComplete).toHaveBeenCalledTimes(0);
             expect(defaultProps.onError).toHaveBeenCalledTimes(0);
         });

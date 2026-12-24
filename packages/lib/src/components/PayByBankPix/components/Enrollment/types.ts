@@ -15,7 +15,7 @@ interface BaseEnrollmentProps {
      * Trigger when the await times out, receives error state or the biometrics verification fails.
      */
     onError?: (error: AdyenCheckoutError) => void;
-    onEnroll?: (registrationOptions: string) => void;
+    onEnroll: (registrationOptions: string) => void;
 }
 
 export interface AwaitProps extends Partial<IPayByBankPixAwait>, IssuerListProps {
@@ -28,7 +28,7 @@ export interface IssuerListProps extends BaseEnrollmentProps {
     /**
      * @internal
      */
-    onSubmitAnalytics?: (aObj: AbstractAnalyticsEvent) => void;
+    onSubmitAnalytics: (aObj: AbstractAnalyticsEvent) => void;
     onChange?(payload: IssuerListState): void;
 }
 

@@ -80,13 +80,18 @@ export function usePaymentStatusTimer(props: Readonly<UsePaymentStatusTimerProps
         }
 
         return pollStatusFunction()
-            .then(processPaymentStatusResponse)
+            .then(response => {
+                if (response === undefined) {
+                    return undefined;
+                }
+                return processPaymentStatusResponse(response);
+            })
             .catch((error: unknown): NetworkErrorPaymentStatus => ({
                 type: 'network-error',
                 props: error
             }))
-            .then((status: ProcessedPaymentStatusResponse | NetworkErrorPaymentStatus) => {
-                switch (status.type) {
+            .then((status: ProcessedPaymentStatusResponse | NetworkErrorPaymentStatus | undefined) => {
+                switch (status?.type) {
                     case 'success':
                         onComplete(status);
                         break;

@@ -54,6 +54,20 @@ describe('PasskeySdkLoader', () => {
         expect(result).toBe(mockAdyenPasskey.default);
     });
 
+    test('should load the passkey SDK from the fallback CDN url when environment is undefined', async () => {
+        const actualEnvironment = jest.requireActual('../../../core/Environment/Environment');
+        (getUrlFromMap as jest.Mock).mockImplementation(actualEnvironment.getUrlFromMap);
+        const loaderWithoutEnvironment = new PasskeySdkLoader({ environment: undefined, analytics: mockAnalytics });
+
+        await loaderWithoutEnvironment.load();
+
+        expect(Script).toHaveBeenCalledWith({
+            component: 'paybybank_pix',
+            src: 'https://checkoutshopper-live.cdn.adyen.com/checkoutshopper/js/adyenpasskey/1.2.0/adyen-passkey.js',
+            analytics: mockAnalytics
+        });
+    });
+
     it('should throw AdyenCheckoutError if script fails to load', async () => {
         (Script as unknown as jest.Mock).mockImplementationOnce(() => ({
             load: jest.fn().mockRejectedValue(new Error('Script load failed'))

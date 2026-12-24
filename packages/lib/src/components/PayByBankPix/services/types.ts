@@ -91,7 +91,7 @@ export type NavigatorCredentialRetrievalError = {
 
 export interface IAdyenPasskey {
     captureRiskSignalsEnrollment: (deviceId?: string) => Promise<RiskSignalsEnrollment | RiskSignalsError>;
-    captureRiskSignalsAuthentication: (deviceId: string) => Promise<RiskSignalsAuthentication | RiskSignalsError>;
+    captureRiskSignalsAuthentication: (deviceId?: string) => Promise<RiskSignalsAuthentication | RiskSignalsError>;
     createCredentialForEnrollment: (
         creationData: PublicKeyCredentialCreationOptionsDTO
     ) => Promise<WebAuthnPublicKeyCreationCredential | NavigatorCredentialCreationsError>;
@@ -119,5 +119,5 @@ export interface IPasskeyService {
 
 export type PasskeyServiceConfig = {
     deviceId?: string; // Merchant optionally pass
-    environment: string;
+    environment?: string;
 };

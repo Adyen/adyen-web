@@ -2,9 +2,9 @@ import { httpPost } from '../../../core/Services/http';
 import { RawPaymentResponse } from '../../../types/global-types';
 
 interface IPostEnrollment {
-    enrollment: { enrollmentId: string; fidoAssertion: string };
-    clientKey: string;
-    loadingContext: string;
+    enrollment: { enrollmentId?: string; fidoAssertion: string };
+    clientKey?: string;
+    loadingContext?: string;
     timeout?: number; // in milliseconds
 }
 
