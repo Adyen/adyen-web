@@ -12,7 +12,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'variant' | 'onClickC
     /**
      * String that will get copied to the clipboard
      */
-    text: string;
+    text?: string;
     copiedLabel?: string;
     onClick?: (e: TargetedMouseEvent<HTMLButtonElement>) => void;
 }

@@ -35,7 +35,7 @@ export default class PayByBankUS extends RedirectElement {
         if (this.props.storedPaymentMethodId && this.props.label) {
             return this.props.label;
         }
-        return this.props.name;
+        return super.displayName;
     }
 
     get additionalInfo() {

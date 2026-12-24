@@ -96,45 +96,14 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/Giftcard/components/GiftcardResult.tsx',
     'src/components/Giftcard/components/useSRPanelForGiftcardErrors.ts',
     'src/components/Giftcard/Giftcard.tsx',
-    // src/components/helpers (9 errors)
-    'src/components/helpers/IssuerListContainer/IssuerListContainer.tsx',
-    // src/components/internal/Await (2 errors)
-    'src/components/internal/Await/Await.tsx',
-    // src/components/internal/Button (4 errors)
-    'src/components/internal/Button/Button.tsx',
-    'src/components/internal/Button/CopyIconButton.tsx',
-    // src/components/internal/Countdown (2 errors)
-    'src/components/internal/Countdown/useCountdownA11yReporter.ts',
-    // src/components/internal/IFrame (2 errors)
-    'src/components/internal/IFrame/Iframe.tsx',
     // src/components/internal/Img (4 errors)
     'src/components/internal/Img/Img.tsx',
-    // src/components/internal/IssuerList (6 errors)
-    'src/components/internal/IssuerList/IssuerList.tsx',
-    // src/components/internal/Modal (8 errors)
-    'src/components/internal/Modal/Modal.tsx',
-    'src/components/internal/Modal/useModal.ts',
-    'src/components/internal/Modal/useTrapFocus.ts',
     // src/components/internal/OpenInvoice (23 errors)
     'src/components/internal/OpenInvoice/OpenInvoice.tsx',
     'src/components/internal/OpenInvoice/useSRPanelForOpenInvoiceErrors.ts',
     'src/components/internal/OpenInvoice/utils.ts',
-    // src/components/internal/PayButton (3 errors)
-    'src/components/internal/PayButton/PayButton.tsx',
-    // src/components/internal/QRLoader (8 errors)
-    'src/components/internal/QRLoader/QRLoader.tsx',
-    // src/components/internal/RedirectButton (2 errors)
-    'src/components/internal/RedirectButton/RedirectButton.tsx',
     // src/components/internal/SocialSecurityNumberBrazil (4 errors)
     'src/components/internal/SocialSecurityNumberBrazil/SocialSecurityNumberBrazil.tsx',
-    // src/components/internal/Toggle (3 errors)
-    'src/components/internal/Toggle/Toggle.tsx',
-    // src/components/internal/Tooltip (6 errors)
-    'src/components/internal/Tooltip/Tooltip.tsx',
-    'src/components/internal/Tooltip/TooltipController.ts',
-    // src/components/internal/Voucher (2 errors)
-    'src/components/internal/Voucher/utils.ts',
-    'src/components/internal/Voucher/Voucher.tsx',
     // src/components/Klarna (20 errors)
     'src/components/Klarna/components/KlarnaContainer/KlarnaContainer.tsx',
     'src/components/Klarna/components/KlarnaWidget/KlarnaWidget.tsx',

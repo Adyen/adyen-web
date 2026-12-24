@@ -1,9 +1,9 @@
-import { MutableRef } from 'preact/hooks';
+import type { RefObject } from 'preact';
 
 export interface TooltipProps<T extends HTMLElement = HTMLElement> {
     text?: string;
     visible?: boolean;
-    anchorRef?: MutableRef<T>;
+    anchorRef?: RefObject<T>;
     id?: string;
 }
 

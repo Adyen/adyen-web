@@ -7,10 +7,10 @@ import IssuerButtonGroup from './IssuerButtonGroup';
 import ContentSeparator from '../ContentSeparator';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import { ValidatorRules } from '../../../utils/Validator/types';
-import { IssuerListProps } from './types';
+import { IssuerItem, IssuerListProps } from './types';
 import useSRPanelContext from '../../../core/Errors/useSRPanelContext';
 import { SetSRMessagesReturnFn } from '../../../core/Errors/SRPanelProvider';
-import { SetSRMessagesReturnObject } from '../../../core/Errors/types';
+import { ErrorObj, SetSRMessagesReturnObject } from '../../../core/Errors/types';
 import { ERROR_ACTION_FOCUS_FIELD } from '../../../core/Errors/constants';
 import { setFocusOnField } from '../../../utils/setFocus';
 import DisclaimerMessage from '../DisclaimerMessage';
@@ -20,6 +20,7 @@ import { ANALYTICS_SEARCH_DEBOUNCE_TIME } from '../../../core/Analytics/constant
 import { debounce } from '../../../utils/debounce';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../../core/Analytics/events/AnalyticsInfoEvent';
 import { ComponentMethodsRef } from '../UIElement/types';
+import type { ValidationRuleResult } from '../../../utils/Validator/ValidationRuleResult';
 import './IssuerList.scss';
 
 const payButtonLabel = ({ issuer, items }, i18n): string => {
@@ -77,7 +78,7 @@ function IssuerList({
                 component: props.type,
                 type: InfoEventType.selected,
                 target,
-                issuer: issuerObj.name
+                issuer: issuerObj?.name
             });
             props.onSubmitAnalytics(analyticsEvent);
 
@@ -121,14 +122,17 @@ function IssuerList({
     useEffect(() => {
         props.onChange({ data, valid, errors, isValid });
 
-        const srPanelResp: SetSRMessagesReturnObject | undefined = setSRMessages?.({ errors, isValidating: true });
+        const panelErrors: ErrorObj = Object.fromEntries(
+            Object.entries(errors).filter((entry): entry is [string, ValidationRuleResult] => entry[1] !== null)
+        );
+        const srPanelResp: SetSRMessagesReturnObject | undefined = setSRMessages?.({ errors: panelErrors, isValidating: true });
         if (srPanelResp?.action === ERROR_ACTION_FOCUS_FIELD) {
             // Focus field in error, if required
-            if (shouldMoveFocusSR) setFocusOnField(containerRef.current, 'issuer-list');
+            if (shouldMoveFocusSR && containerRef.current) setFocusOnField(containerRef.current, 'issuer-list');
         }
     }, [data, valid, errors, isValid]);
 
-    const { highlightedItems } = items.reduce(
+    const { highlightedItems } = items.reduce<{ highlightedItems: IssuerItem[] }>(
         (memo, item) => {
             if (highlightedIds.includes(item.id)) memo.highlightedItems.push({ ...item });
             return memo;

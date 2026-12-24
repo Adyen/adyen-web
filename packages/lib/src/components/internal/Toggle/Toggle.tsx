@@ -25,11 +25,11 @@ const Toggle = ({
     readonly = false,
     onChange
 }: Readonly<ToggleProps>) => {
-    const descriptionId = useMemo(() => (description ? `toggle-description-${uuid()}` : null), [description]);
+    const descriptionId = useMemo(() => (description ? `toggle-description-${uuid()}` : undefined), [description]);
     const computedAriaLabel = useMemo(() => {
         if (ariaLabel) return ariaLabel;
         if (typeof label === 'string') return label;
-        return null;
+        return undefined;
     }, [ariaLabel, label]);
 
     const conditionalClasses = cx({
@@ -40,7 +40,7 @@ const Toggle = ({
 
     const onInputChange = useCallback(
         (event: Event) => {
-            onChange((event.target as HTMLInputElement).checked);
+            onChange?.((event.target as HTMLInputElement).checked);
         },
         [onChange]
     );
