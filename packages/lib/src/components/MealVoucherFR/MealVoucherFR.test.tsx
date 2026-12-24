@@ -2,13 +2,21 @@ import userEvent from '@testing-library/user-event';
 import MealVoucherFR from './MealVoucherFR';
 import { render, screen } from '@testing-library/preact';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
+import { mockSecuredFieldsConfigured } from '../../../config/testMocks/secured-fields-mock';
+
+jest.mock('../internal/SecuredFields/lib/CSF');
 
 describe('MealVoucherFR', () => {
-    const i18n = global.i18n;
+    const { i18n, analytics, resources } = setupCoreMock().modules;
     const user = userEvent.setup();
 
+    beforeEach(() => {
+        mockSecuredFieldsConfigured();
+    });
+
     const baseProps = {
-        ...global.commonCoreProps,
+        modules: { analytics, resources },
+        clientKey: 'mock',
         amount: { value: 1000, currency: 'EUR' },
         name: 'MealVoucher',
         i18n,

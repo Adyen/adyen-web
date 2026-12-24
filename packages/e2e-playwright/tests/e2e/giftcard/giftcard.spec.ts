@@ -46,6 +46,7 @@ test.describe('Giftcard - Payment flow', () => {
         await giftcard.redeem();
 
         await giftcard.hasCorrectRemainingAmount('2500');
+        await giftcard.isComponentVisible();
 
         await giftcard.fillGiftCardNumber('6036280000000000000');
         await giftcard.fillPin('123');

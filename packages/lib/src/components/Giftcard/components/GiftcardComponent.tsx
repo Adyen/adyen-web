@@ -1,6 +1,7 @@
-import { Component, FunctionComponent, h } from 'preact';
+import { Component, Fragment, FunctionComponent, h } from 'preact';
 import SecuredFieldsProvider from '../../internal/SecuredFields/SFP/SecuredFieldsProvider';
 import Alert from '../../internal/Alert';
+import LoadingWrapper from '../../internal/LoadingWrapper';
 import GiftcardResult from './GiftcardResult';
 import { useCoreContext } from '../../../core/Context/CoreProvider';
 import { GIFT_CARD } from '../../internal/SecuredFields/lib/constants';
@@ -216,25 +217,30 @@ class Giftcard extends Component<Readonly<GiftcardComponentProps>> {
                     onSubmitAnalytics={props.onSubmitAnalytics}
                     type={GIFT_CARD}
                     componentType={props.type}
-                    render={({ setRootNode, setFocusOn }, sfpState) =>
-                        this.props.fieldsLayoutComponent({
-                            i18n: i18n,
-                            pinRequired: this.props.pinRequired,
-                            focusedElement: focusedElement,
-                            getCardErrorMessage: getCardErrorMessage,
-                            setRootNode: setRootNode,
-                            setFocusOn: setFocusOn,
-                            sfpState: sfpState
-                        })
-                    }
-                />
+                    render={({ setRootNode, setFocusOn }, sfpState) => (
+                        <Fragment>
+                            <LoadingWrapper status={sfpState.status}>
+                                {this.props.fieldsLayoutComponent({
+                                    i18n: i18n,
+                                    pinRequired: this.props.pinRequired,
+                                    focusedElement: focusedElement,
+                                    getCardErrorMessage: getCardErrorMessage,
+                                    setRootNode: setRootNode,
+                                    setFocusOn: setFocusOn,
+                                    sfpState: sfpState
+                                })}
+                            </LoadingWrapper>
 
-                {this.props.payButton({
-                    status: this.state.status,
-                    onClick: this.props.makeBalanceCheck,
-                    label: i18n.get('applyGiftcard'),
-                    showReview: false
-                })}
+                            {sfpState.status !== 'loading' &&
+                                this.props.payButton({
+                                    status: this.state.status,
+                                    onClick: this.props.makeBalanceCheck,
+                                    label: i18n.get('applyGiftcard'),
+                                    showReview: false
+                                })}
+                        </Fragment>
+                    )}
+                />
             </div>
         );
     }
