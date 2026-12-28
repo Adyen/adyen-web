@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 type UseTrapFocusProps = {
-    rootElement?: HTMLElement;
+    rootElement?: HTMLElement | null;
     /**
      * Element that must be focused when the hook is executed. If no element is passed, the first focusable child
      * element of the root element will be focused
@@ -21,7 +21,7 @@ const FOCUSABLE_ELEMENTS =
  * Hook used to trap the focus within the specific element and its child nodes.
  */
 const useTrapFocus = ({ rootElement, focusFirst, shouldTrap = true }: UseTrapFocusProps): void => {
-    const [firstFocusableEl, setFirstFocusableEl] = useState<HTMLElement>(focusFirst);
+    const [firstFocusableEl, setFirstFocusableEl] = useState<HTMLElement | null | undefined>(focusFirst);
 
     useEffect(() => {
         if (!shouldTrap) return;
@@ -29,7 +29,7 @@ const useTrapFocus = ({ rootElement, focusFirst, shouldTrap = true }: UseTrapFoc
     }, [firstFocusableEl, shouldTrap]);
 
     useEffect(() => {
-        if (!shouldTrap) return;
+        if (!shouldTrap || !rootElement) return;
 
         const focusableEl: NodeListOf<HTMLElement> = rootElement.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENTS);
 

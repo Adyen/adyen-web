@@ -46,7 +46,18 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
     const { completed, expired, loading, percentage } = timerState;
     const { onTick, onTimeUp } = timerActions;
 
-    const { showAmount, url, brandLogo, brandName, countdownTime, type, onActionHandled } = props;
+    const {
+        showAmount,
+        url,
+        brandLogo,
+        brandName,
+        countdownTime = DEFAULT_PAYMENT_STATUS_TIMER_COUNTDOWN_TIME_MIN,
+        type,
+        onActionHandled,
+        classNameModifiers = [],
+        buttonLabel = 'openApp',
+        timeToPay = 'wechatpay.timetopay'
+    } = props;
     const { amount } = useAmount();
     const brandLogos = (Array.isArray(brandLogo) ? brandLogo : [{ src: brandLogo, alt: brandName }]).filter(logo => logo.src);
 
@@ -58,7 +69,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
             type: InfoEventType.download,
             target: UiTarget.qrDownloadButton
         });
-        props.onSubmitAnalytics(event);
+        props.onSubmitAnalytics?.(event);
     };
 
     const onQrCodeLoad = () => {
@@ -103,7 +114,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
         return <QRLoaderPendingState brandLogos={brandLogos} />;
     }
 
-    const classnames = props.classNameModifiers.map(m => `adyen-checkout__qr-loader--${m}`);
+    const classnames = classNameModifiers.map(m => `adyen-checkout__qr-loader--${m}`);
 
     return (
         <div className={`adyen-checkout__qr-loader adyen-checkout__qr-loader--${type} ${classnames.join(' ')}`} data-testid={`${type}-qr-loader`}>
@@ -116,7 +127,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
             {url && (
                 <div className="adyen-checkout__qr-loader__app-link">
                     {props.redirectIntroduction && <p className="adyen-checkout__qr-loader__subtitle">{i18n.get(props.redirectIntroduction)}</p>}
-                    <Button classNameModifiers={['qr-loader']} onClick={() => redirectToApp(url)} label={i18n.get(props.buttonLabel)} />
+                    <Button classNameModifiers={['qr-loader']} onClick={() => redirectToApp(url)} label={i18n.get(buttonLabel)} />
                     <ContentSeparator />
                 </div>
             )}
@@ -131,7 +142,7 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
                 qrCodeImage={qrCodeImage}
                 qrCodeData={props.qrCodeData}
                 percentage={percentage}
-                timeToPay={props.timeToPay}
+                timeToPay={timeToPay}
                 copyBtn={props.copyBtn}
                 instructions={props.instructions}
                 countdownTime={countdownTime}
@@ -147,15 +158,11 @@ export function QRLoader(props: Readonly<QRLoaderProps>) {
 }
 
 QRLoader.defaultProps = {
-    countdownTime: DEFAULT_PAYMENT_STATUS_TIMER_COUNTDOWN_TIME_MIN,
     delay: DEFAULT_PAYMENT_STATUS_TIMER_DELAY_MS,
     throttleTime: DEFAULT_PAYMENT_STATUS_TIMER_THROTTLE_TIME_MS,
     throttledInterval: DEFAULT_PAYMENT_STATUS_TIMER_THROTTLE_INTERVAL_MS,
     onError: () => {},
     onComplete: () => {},
-    classNameModifiers: [],
     introduction: 'wechatpay.scanqrcode',
-    timeToPay: 'wechatpay.timetopay',
-    buttonLabel: 'openApp',
     showAmount: true
 };

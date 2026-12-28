@@ -18,17 +18,17 @@ describe('IssuerListContainer: Multiple instances focus behavior', () => {
         const issuerListContainer1 = new IssuerListContainer(core, {
             issuers: items,
             showPayButton: true,
-            i18n: global.i18n,
+            i18n: core.modules.i18n,
             loadingContext: 'test',
-            modules: { resources: global.resources }
+            modules: { resources: core.modules.resources }
         });
 
         const issuerListContainer2 = new IssuerListContainer(core, {
             issuers: items,
             showPayButton: true,
-            i18n: global.i18n,
+            i18n: core.modules.i18n,
             loadingContext: 'test',
-            modules: { resources: global.resources }
+            modules: { resources: core.modules.resources }
         });
 
         render(
@@ -54,5 +54,33 @@ describe('IssuerListContainer: Multiple instances focus behavior', () => {
             expect(secondIssuerListInput).toHaveFocus();
         });
         expect(firstIssuerListInput).not.toHaveFocus();
+    });
+});
+
+describe('IssuerListContainer: redirect button without issuers', () => {
+    const renderWithoutIssuers = (props: Record<string, unknown>) => {
+        const core = setupCoreMock();
+        const element = new IssuerListContainer(core, {
+            issuers: [],
+            showPayButton: true,
+            i18n: core.modules.i18n,
+            loadingContext: 'test',
+            modules: { resources: core.modules.resources },
+            ...props
+        });
+        render(element.render());
+    };
+
+    test('should show the configured name on the redirect button', () => {
+        renderWithoutIssuers({ type: 'onlineBanking_PL', name: 'Online Banking PL' });
+
+        expect(screen.getByRole('button', { name: 'Continue to Online Banking PL' })).toBeInTheDocument();
+    });
+
+    test('should fall back to the payment method type when no name is configured', () => {
+        renderWithoutIssuers({ type: 'onlineBanking_PL' });
+
+        expect(screen.getByRole('button', { name: 'Continue to onlineBanking_PL' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /undefined/ })).not.toBeInTheDocument();
     });
 });

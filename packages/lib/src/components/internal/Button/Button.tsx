@@ -30,13 +30,13 @@ class Button extends Component<ButtonProps, ButtonState> {
         }, delay);
     };
 
-    private readonly buttonStatusSRLabel = (status: string): string => {
+    private readonly buttonStatusSRLabel = (status: string | undefined): string => {
         const srLabels: Record<string, string> = {
             loading: 'loading',
             redirect: 'payButton.redirecting'
         };
 
-        return srLabels[status] || '';
+        return (status && srLabels[status]) || '';
     };
 
     render() {
@@ -109,7 +109,7 @@ class Button extends Component<ButtonProps, ButtonState> {
             )
         };
 
-        const buttonText = buttonStates[status] || buttonStates.default;
+        const buttonText = (status && buttonStates[status]) || buttonStates.default;
 
         if (href) {
             return (

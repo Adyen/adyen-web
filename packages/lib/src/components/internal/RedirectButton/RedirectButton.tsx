@@ -13,15 +13,7 @@ export interface RedirectButtonProps {
     setComponentRef: (ref: ComponentMethodsRef) => void;
 }
 
-function RedirectButton({
-    label = null,
-    icon = null,
-    payButton,
-    onSubmit,
-    name,
-    setComponentRef,
-    ...props
-}: Readonly<RedirectButtonProps>) {
+function RedirectButton({ label, icon, payButton, onSubmit, name, setComponentRef, ...props }: Readonly<RedirectButtonProps>) {
     const { i18n } = useCoreContext();
     const [status, setStatus] = useState('ready');
     const { amount } = useAmount();

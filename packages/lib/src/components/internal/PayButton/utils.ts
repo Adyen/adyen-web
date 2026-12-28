@@ -47,8 +47,8 @@ function createButtonLabel(
         secondaryAmount,
         showReview
     }: {
-        customLabel: string;
-        amount: PaymentAmount;
+        customLabel?: string;
+        amount?: PaymentAmount;
         isZeroAuth: boolean;
         customAmount?: PaymentAmount;
         secondaryAmount?: PaymentAmount;
@@ -81,10 +81,10 @@ function createButtonLabel(
  */
 function createSecondaryLabel(
     i18n: Language,
-    secondaryAmount: PaymentAmount,
+    secondaryAmount: PaymentAmount | undefined,
     isAmountValid: boolean,
     isZeroAuth: boolean,
-    customLabel: string
+    customLabel: string | undefined
 ): string | null {
     if (isZeroAuth || customLabel || !isAmountValid || !secondaryAmount) {
         return null;

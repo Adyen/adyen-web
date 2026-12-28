@@ -18,7 +18,7 @@ export const extractCommonPropsForVoucher = ({
 
     return {
         // occur in all vouchers
-        paymentMethodType,
+        paymentMethodType: paymentMethodType ?? '',
         introduction: i18n.get(introKey),
         imageUrl: getImage(paymentMethodType),
         onActionHandled,

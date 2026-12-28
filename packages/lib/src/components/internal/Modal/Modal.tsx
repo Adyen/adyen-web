@@ -42,7 +42,7 @@ const Modal = ({
     focusAfterClose,
     ...props
 }: Readonly<ModalProps>) => {
-    const modalContainerRef = useRef<HTMLDivElement>();
+    const modalContainerRef = useRef<HTMLDivElement>(null);
     const { closeModal, handleClickOutside } = useModal({
         modalElement: modalContainerRef.current,
         isOpen,
@@ -57,15 +57,16 @@ const Modal = ({
      * (e.g. ENTER key press might trigger the payment flow for Card)
      */
     useEffect(() => {
-        if (!modalContainerRef.current) return;
+        const modalContainer = modalContainerRef.current;
+        if (!modalContainer) return;
 
         const suppressKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Enter' || event.code === 'Enter') event.stopPropagation();
         };
 
-        modalContainerRef.current.addEventListener('keydown', suppressKeyDown, { capture: true });
+        modalContainer.addEventListener('keydown', suppressKeyDown, { capture: true });
         return () => {
-            modalContainerRef.current.removeEventListener('keydown', suppressKeyDown);
+            modalContainer.removeEventListener('keydown', suppressKeyDown);
         };
     }, [modalContainerRef.current]);
 

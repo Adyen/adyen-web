@@ -43,12 +43,13 @@ export function Await(props: Readonly<AwaitComponentProps>) {
     const { completed, expired, loading, percentage } = timerState;
     const { onTick, onTimeUp } = timerActions;
     const { amount } = useAmount();
+    const { url, classNameModifiers = [] } = props;
 
     useEffect(() => {
-        if (props.shouldRedirectAutomatically && props.url) {
-            redirectToApp(props.url);
+        if (props.shouldRedirectAutomatically && url) {
+            redirectToApp(url);
         }
-    }, [props.shouldRedirectAutomatically, props.url]);
+    }, [props.shouldRedirectAutomatically, url]);
 
     if (expired || completed) {
         const message = expired ? i18n.get('error.subtitle.payment') : i18n.get('creditCard.success');
@@ -84,7 +85,7 @@ export function Await(props: Readonly<AwaitComponentProps>) {
             className={classnames(
                 'adyen-checkout__await',
                 `adyen-checkout__await--${props.type}`,
-                props.classNameModifiers.map(m => `adyen-checkout__await--${m}`)
+                classNameModifiers.map(m => `adyen-checkout__await--${m}`)
             )}
         >
             {props.brandLogo && <img src={props.brandLogo} alt={props.brandName ?? props.type} className="adyen-checkout__await__brand-logo" />}
@@ -118,10 +119,10 @@ export function Await(props: Readonly<AwaitComponentProps>) {
                 </div>
             )}
 
-            {props.url && !props.shouldRedirectAutomatically && (
+            {url && !props.shouldRedirectAutomatically && (
                 <div className="adyen-checkout__await__app-link">
                     <ContentSeparator />
-                    <Button classNameModifiers={['await']} onClick={() => redirectToApp(props.url)} label={i18n.get('openApp')} />
+                    <Button classNameModifiers={['await']} onClick={() => redirectToApp(url)} label={i18n.get('openApp')} />
                 </div>
             )}
 

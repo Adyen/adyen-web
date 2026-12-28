@@ -59,7 +59,7 @@ class Iframe extends Component<Readonly<IframeProps>> {
         }
     }
 
-    render({ name, src, width, height, minWidth, minHeight, allow, title, sandbox, classNameModifiers }: IframeProps) {
+    render({ name, src, width, height, minWidth, minHeight, allow, title, sandbox, classNameModifiers = [] }: IframeProps) {
         const validClassNameModifiers = classNameModifiers.filter(m => !!m);
 
         return (

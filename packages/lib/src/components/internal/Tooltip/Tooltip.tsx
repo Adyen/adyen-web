@@ -18,8 +18,10 @@ export function Tooltip(props: Readonly<TooltipProps>) {
         if (!props?.visible || !props?.anchorRef?.current || !tooltipRef.current) return;
 
         const updatePosition = () => {
-            const anchorEl = props.anchorRef.current;
+            const anchorEl = props.anchorRef?.current;
             const tooltipEl = tooltipRef.current;
+            if (!anchorEl || !tooltipEl) return;
+
             const anchorRect = anchorEl.getBoundingClientRect();
 
             const offsetTop = anchorRect.top + window.scrollY;

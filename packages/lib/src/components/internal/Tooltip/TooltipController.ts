@@ -7,7 +7,7 @@ export class TooltipController {
     public static readonly tooltipId = getUniqueId('adyen-checkout-tooltip');
     private static readonly DEFAULT_TIMEOUT = 100;
     private static readonly PRIMARY_TOOLTIP_RESET_EVENT = 'primary-tooltip-reset';
-    private static timeoutId: ReturnType<typeof setTimeout> | null = null;
+    private static timeoutId: ReturnType<typeof setTimeout> | undefined;
     private static registered = false;
     private static updateGlobalTooltip: setTooltipState = () => {};
     private static readonly eventTarget = new EventTarget();

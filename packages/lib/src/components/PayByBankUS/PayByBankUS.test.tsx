@@ -108,6 +108,21 @@ describe('PayByBank US', () => {
         expect(pbb.displayName).toBe('Label mock');
     });
 
+    test('should fall back to the payment method type on the redirect button when no name is configured', async () => {
+        const core = setupCoreMock();
+
+        const pbb = new PayByBankUS(core, {
+            i18n: core.modules.i18n,
+            loadingContext: 'test',
+            modules: { resources: core.modules.resources }
+        });
+
+        render(pbb.render());
+        const button = await screen.findByRole('button');
+        expect(button).toHaveTextContent(`Continue to ${pbb.type}`);
+        expect(button).not.toHaveTextContent('undefined');
+    });
+
     test('should build the brand logo urls from the paybybank image folder', () => {
         const core = setupCoreMock();
 

@@ -41,7 +41,7 @@ class BlikElement extends UIElement<AwaitConfiguration> {
         if (this.props.storedPaymentMethodId && this.props.label) {
             return this.props.label;
         }
-        return this.props.name;
+        return super.displayName;
     }
 
     get additionalInfo() {

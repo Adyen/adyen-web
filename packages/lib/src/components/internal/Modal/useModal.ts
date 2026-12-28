@@ -2,7 +2,7 @@ import { useTrapFocus } from './useTrapFocus';
 import { useCallback, useEffect } from 'preact/hooks';
 
 type UseModalProps = {
-    modalElement?: HTMLElement;
+    modalElement?: HTMLElement | null;
     isOpen: boolean;
     isDismissible: boolean;
     focusFirst: HTMLElement | undefined;
@@ -30,7 +30,7 @@ const useModal = ({ modalElement, isOpen, isDismissible, focusFirst, focusAfterC
 
     const handleClickOutside = useCallback(
         (event: MouseEvent) => {
-            if (isDismissible && event.target instanceof HTMLElement && !modalElement.contains(event.target)) {
+            if (isDismissible && modalElement && event.target instanceof HTMLElement && !modalElement.contains(event.target)) {
                 closeModal();
             }
         },

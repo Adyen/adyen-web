@@ -5,13 +5,13 @@ import { CountdownTime } from '../Countdown/types';
 
 interface QRLoaderDetailsProviderProps {
     type: string;
-    qrCodeImage: string;
-    qrCodeData: string;
+    qrCodeImage?: string;
+    qrCodeData?: string;
     countdownTime: number;
     percentage: number;
     timeToPay: string;
     instructions?: string | (() => h.JSX.Element);
-    copyBtn: boolean;
+    copyBtn?: boolean;
     onTick: (time: CountdownTime) => void;
     onQRCodeLoad: () => void;
     onTimeUp: () => void;

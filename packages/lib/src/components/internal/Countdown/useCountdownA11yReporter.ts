@@ -7,7 +7,7 @@ import { CountdownTime } from './types';
 export const useCountdownA11yReporter = (time: CountdownTime): void => {
     const { i18n } = useCoreContext();
     const { srPanel } = useSRPanelContext();
-    const reporter = useRef<CountdownA11yReporter>(null);
+    const reporter = useRef<CountdownA11yReporter | null>(null);
 
     useEffect(() => {
         if (!srPanel) return;
@@ -22,7 +22,7 @@ export const useCountdownA11yReporter = (time: CountdownTime): void => {
             if (!reporter.current) return;
             reporter.current.update(time);
         } catch (e) {
-            reporter.current.tearDown();
+            reporter.current?.tearDown();
             reporter.current = null;
             throw e;
         }
