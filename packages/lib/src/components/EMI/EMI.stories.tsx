@@ -21,7 +21,7 @@ export const CardEmi: EMIStory = {
         componentConfiguration: {
             showPayButton: true,
             supportedPaymentMethods: [{ type: 'scheme' }],
-            fundingSourceConfiguration: {
+            supportedPaymentMethodsConfiguration: {
                 card: {
                     hasHolderName: false,
                     onBinLookup(data) {
@@ -54,7 +54,7 @@ export const CardEmiWithCustomButton: EMIStory = {
         componentConfiguration: {
             showPayButton: false,
             supportedPaymentMethods: [{ type: 'scheme' }],
-            fundingSourceConfiguration: {
+            supportedPaymentMethodsConfiguration: {
                 card: {
                     hasHolderName: false,
                     onBinLookup(data) {

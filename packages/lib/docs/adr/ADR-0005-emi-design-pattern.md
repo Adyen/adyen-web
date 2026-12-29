@@ -50,8 +50,10 @@ Component Structure:
 ┌─────────────────────────────────────────────┐
 │                    EMI                       │
 ├─────────────────────────────────────────────┤
-│  - fundingSourceUIElements: Record<...>      │
-│  - activeFundingSource: EMIFundingSource     │
+│  - supportedPaymentMethodElements:           │
+│      Partial<...>                            │
+│  - activeSupportedPaymentMethod:             │
+│      EMISupportedPaymentMethod               │
 ├─────────────────────────────────────────────┤
 │  + get card(): CardElement                   │
 │  + get upi(): UPIElement                     │

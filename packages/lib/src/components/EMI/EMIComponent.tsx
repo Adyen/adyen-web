@@ -6,14 +6,14 @@ import type { PayButtonProps } from '../internal/PayButton/PayButton';
 import styles from './EMI.module.scss';
 
 interface EMIComponentProps {
-    activeFundingSourceElement: UIElement | null;
+    activeSupportedPaymentMethodElement: UIElement | null;
     showPayButton?: boolean;
     payButton(props: PayButtonProps): h.JSX.Element;
     setComponentRef: (ref: ComponentMethodsRef) => void;
 }
 
 export function EMIComponent({
-    activeFundingSourceElement,
+    activeSupportedPaymentMethodElement,
     showPayButton,
     payButton,
     setComponentRef
@@ -29,13 +29,13 @@ export function EMIComponent({
         setComponentRef(emiRef.current);
     }, [setComponentRef]);
 
-    if (!activeFundingSourceElement) {
+    if (!activeSupportedPaymentMethodElement) {
         return null;
     }
 
     return (
         <div className={styles.emiWrapper}>
-            <div className={styles.emiFundingSourceForm}>{activeFundingSourceElement.render()}</div>
+            <div className={styles.emiSupportedPaymentMethodForm}>{activeSupportedPaymentMethodElement.render()}</div>
             {showPayButton && payButton({ status })}
         </div>
     );

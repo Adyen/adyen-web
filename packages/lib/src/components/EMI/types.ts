@@ -3,18 +3,22 @@ import type CardElement from '../Card';
 import type { CardConfiguration, CardElementData } from '../Card/types';
 import { TxVariants } from '../tx-variants';
 
-export enum EMIFundingSource {
+export enum EMISupportedPaymentMethod {
     CARD = TxVariants.card
 }
 
 /**
  * Payment elements EMI can delegate to. Each one must expose a public 'formatData()'
  */
-export type EMIFundingSourceElement = CardElement;
+export interface EMISupportedPaymentMethodElements {
+    [EMISupportedPaymentMethod.CARD]: CardElement;
+}
 
-export type EMIFundingSourceData = CardElementData;
+export type EMISupportedPaymentMethodElement = EMISupportedPaymentMethodElements[EMISupportedPaymentMethod];
 
-export interface EMISupportedPaymentMethod {
+export type EMIPaymentData = CardElementData;
+
+export interface SupportedPaymentMethod {
     type: string;
     name?: string;
     brands?: string[];
@@ -23,8 +27,8 @@ export interface EMISupportedPaymentMethod {
 type EMICardOverrides = 'showPayButton' | '_disableClickToPay';
 
 export interface EMIConfiguration extends UIElementProps {
-    supportedPaymentMethods?: EMISupportedPaymentMethod[];
-    fundingSourceConfiguration?: {
+    supportedPaymentMethods?: SupportedPaymentMethod[];
+    supportedPaymentMethodsConfiguration?: {
         card?: Partial<Omit<CardConfiguration, EMICardOverrides>>;
     };
 }
