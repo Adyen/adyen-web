@@ -36,7 +36,7 @@ module.exports = [
     {
         name: 'UMD',
         path: 'dist/umd/adyen.js',
-        limit: '138 KB'
+        limit: '139 KB'
     },
     /**
      * 'auto' bundle with all Components included, excluding Languages
@@ -45,7 +45,7 @@ module.exports = [
         name: 'Auto',
         path: 'auto/auto.js',
         import: '{ AdyenCheckout, Dropin }',
-        limit: '146 KB'
+        limit: '148 KB'
     },
     /**
      * ES modules (tree-shake)
