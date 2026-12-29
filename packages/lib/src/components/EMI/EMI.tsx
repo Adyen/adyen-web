@@ -89,7 +89,6 @@ class EMI extends UIElement<EMIConfiguration> {
             onEnterKeyPressed: (activeElement: Element) => this.onEnterKeyPressed(activeElement, this),
             onChange: ({ errors, valid }) => {
                 this.setState({ errors, valid });
-                this.onChange();
                 this.cardValidation.onCardChange();
             },
             onBinValue: event => {

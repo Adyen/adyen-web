@@ -1476,6 +1476,15 @@ describe('EMI', () => {
             expect(state.valid).toEqual(valid);
             expect(component).toBe(emi);
         });
+
+        test('should call onChange once for each change of the card', () => {
+            const onChange = jest.fn();
+            const { emi } = createEmi({ onChange });
+
+            cardOf(emi).setState({ valid: { encryptedCardNumber: false } });
+
+            expect(onChange).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('onError of the nested card', () => {
