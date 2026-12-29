@@ -23,6 +23,8 @@ async function createAdvancedFlowCheckout(
         amount,
         shopperReference: shopperReferenceOverride,
         allowedPaymentTypes = [],
+        blockedPaymentMethods = [],
+        allowedPaymentMethods = [],
         paymentMethodsOverride,
         paymentsOptions,
         srConfig = { showPanel: false, moveFocus: true },
@@ -42,12 +44,16 @@ async function createAdvancedFlowCheckout(
     };
 
     const shopperReference = shopperReferenceOverride || SHOPPER_REFERENCE;
+    const blockedTypes = typeof blockedPaymentMethods === 'string' ? [blockedPaymentMethods] : blockedPaymentMethods;
+    const allowedTypes = typeof allowedPaymentMethods === 'string' ? [allowedPaymentMethods] : allowedPaymentMethods;
 
     const _paymentMethodsResponse: PaymentMethodsResponse = await getPaymentMethods({
         amount: paymentAmount,
         shopperLocale,
         countryCode,
-        shopperReference
+        shopperReference,
+        ...(blockedTypes.length > 0 && { blockedPaymentMethods: blockedTypes }),
+        ...(allowedTypes.length > 0 && { allowedPaymentMethods: allowedTypes })
     });
 
     const paymentMethodsResponse = !paymentMethodsOverride

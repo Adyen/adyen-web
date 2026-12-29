@@ -90,6 +90,28 @@ describe('CheckoutSession', () => {
         });
     });
 
+    describe('emiPlans', () => {
+        test('should call the emi plans endpoint with the session data and the timeout', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.fetchEmiPlans(10000);
+            expect(httpPostMock).toHaveBeenCalledWith(
+                {
+                    loadingContext: 'test',
+                    path: `v1/sessions/${rawSessionMock.id}/emi/plans?clientKey=${clientKeyMock}`,
+                    timeout: 10000,
+                    errorLevel: 'fatal'
+                },
+                { sessionData: rawSessionMock.sessionData }
+            );
+        });
+
+        test('should update the session data if the response contains new session data', async () => {
+            const session = new CheckoutSession(rawSessionMock, clientKeyMock, 'test');
+            await session.fetchEmiPlans();
+            expect(session.data).toBe(successResponseMock.sessionData);
+        });
+    });
+
     describe('donations', () => {
         const donationsRequestData = {
             donationCampaignId: 'campaign123',
