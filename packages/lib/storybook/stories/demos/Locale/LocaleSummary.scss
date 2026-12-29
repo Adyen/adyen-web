@@ -1,0 +1,26 @@
+.locale-summary {
+    width: 100%;
+    margin-bottom: 24px;
+    border-collapse: collapse;
+    font-family: sans-serif;
+    font-size: 14px;
+
+    caption {
+        margin-bottom: 8px;
+        font-weight: bold;
+        text-align: start;
+    }
+
+    th,
+    td {
+        padding: 8px;
+        border: 1px solid #dbdee2;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    th {
+        width: 40%;
+        font-weight: normal;
+    }
+}
