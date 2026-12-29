@@ -24,7 +24,7 @@ export interface SupportedPaymentMethod {
     brands?: string[];
 }
 
-type EMICardOverrides = 'showPayButton' | '_disableClickToPay';
+type EMICardOverrides = 'showPayButton' | '_disableClickToPay' | 'disclaimerMessage';
 
 export interface EMIConfiguration extends UIElementProps {
     supportedPaymentMethods?: SupportedPaymentMethod[];

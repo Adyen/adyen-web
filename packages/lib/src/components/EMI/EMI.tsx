@@ -40,15 +40,23 @@ class EMI extends UIElement<EMIConfiguration> {
 
         this.activeSupportedPaymentMethod = SUPPORTED_PAYMENT_METHODS[firstMethod.type];
 
-        this.supportedPaymentMethodElements[EMISupportedPaymentMethod.CARD] = new CardElement(this.core, {
+        const card = new CardElement(this.core, {
+            onError: this.props.onError,
             ...this.props.supportedPaymentMethodsConfiguration?.card,
             modules: this.props.modules,
             i18n: this.props.i18n,
             _disableClickToPay: true,
             showPayButton: false,
+            // EMI owns the card's lifecycle, so the core must not store or remount it
+            isDropin: true,
             elementRef: this.elementRef,
-            onChange: () => this.onChange()
+            // The secured fields call the card's key handler, so Enter must go back through EMI
+            onEnterKeyPressed: (activeElement: Element) => this.onEnterKeyPressed(activeElement, this),
+            onChange: ({ errors, valid }) => this.setState({ errors, valid })
         });
+        // The card falls back to the disclaimer of its own payment methods entry; only the EMI pay button may show one
+        card.props = { ...card.props, disclaimerMessage: undefined };
+        this.supportedPaymentMethodElements[EMISupportedPaymentMethod.CARD] = card;
     }
 
     public get card(): CardElement | undefined {
@@ -94,7 +102,6 @@ class EMI extends UIElement<EMIConfiguration> {
         return (
             <EMIComponent
                 activeSupportedPaymentMethodElement={this.activeSupportedPaymentMethodElement ?? null}
-                showPayButton={this.props.showPayButton}
                 payButton={this.payButton}
                 setComponentRef={this.setComponentRef}
             />
