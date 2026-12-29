@@ -1,9 +1,14 @@
+[build]
+  command = "yarn build:storybook && yarn build:basic-auth-headers"
+  publish = "packages/lib/storybook-static"
+
+
 [functions]
   external_node_modules = ["express"]
   node_bundler = "esbuild"
   # Include translation files in the function bundle
   included_files = ["packages/server/translations/**/*"]
-  
+
 [[redirects]]
   force = true
   from = "/api/*"

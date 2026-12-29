@@ -38,7 +38,8 @@
         "version": "changeset version && yarn install",
         "validate:fix": "yarn workspaces foreach --all run validate:fix",
         "validate:strict": "yarn workspace @adyen/adyen-web validate:strict",
-        "validate:locales": "node scripts/validate-locales.js"
+        "validate:locales": "node scripts/validate-locales.js",
+        "build:basic-auth-headers": "node scripts/build-basic-auth-headers.js"
     },
     "devDependencies": {
         "@adyen/adyen-web-server": "1.0.0",
