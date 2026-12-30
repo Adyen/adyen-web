@@ -19,12 +19,14 @@ import type { CoreConfiguration, ICore } from '../../core/types';
 import type { Order, OrderStatus, PaymentActionsType, PaymentAmount } from '../../types/global-types';
 import type UIElement from '../internal/UIElement/UIElement';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
+import { mockSecuredFieldsConfigured } from '../../../config/testMocks/secured-fields-mock';
 import { InfoEventType } from '../../core/Analytics/events/AnalyticsInfoEvent';
 import PaymentMethods from '../../core/ProcessResponse/PaymentMethods';
 import getOrderStatus from '../../core/Services/order-status';
 import type CheckoutSession from '../../core/CheckoutSession';
 
 jest.mock('../../core/Services/order-status');
+jest.mock('../internal/SecuredFields/lib/CSF');
 
 async function createAdyenCheckout(configuration) {
     return await AdyenCheckout(configuration);
@@ -917,6 +919,10 @@ describe('Dropin', () => {
         type BalanceCheckResponse = { balance?: { value: number; currency: string } };
 
         const getDropinStatus = (dropin: Dropin) => dropin.dropinRef?.state.status.type;
+
+        beforeEach(() => {
+            mockSecuredFieldsConfigured();
+        });
 
         const mountDropinWithGiftcard = async (onBalanceCheck: jest.Mock) => {
             const config = getAdyenCheckoutConfiguration({

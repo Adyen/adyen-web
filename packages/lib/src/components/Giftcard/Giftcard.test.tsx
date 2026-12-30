@@ -2,14 +2,22 @@ import Giftcard from './Giftcard';
 import { render, screen } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import AdyenCheckoutError from '../../core/Errors/AdyenCheckoutError';
+import initCSF from '../internal/SecuredFields/lib/CSF';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
+import { mockSecuredFieldsConfigured } from '../../../config/testMocks/secured-fields-mock';
 import { ErrorEventType } from '../../core/Analytics/events/AnalyticsErrorEvent';
+
+jest.mock('../internal/SecuredFields/lib/CSF');
 
 const flushPromises = () => new Promise(process.nextTick);
 const core = setupCoreMock();
 
 describe('Giftcard', () => {
     const user = userEvent.setup();
+
+    beforeEach(() => {
+        mockSecuredFieldsConfigured();
+    });
 
     const baseProps = {
         modules: { analytics: core.modules.analytics, resources: core.modules.resources },
@@ -221,6 +229,27 @@ describe('Giftcard', () => {
 
             expect(onBalanceCheck).toHaveBeenCalled();
             expect(onError).toHaveBeenCalled();
+        });
+    });
+
+    describe('secured fields loading state', () => {
+        test('should announce loading and hide the pay button while the secured fields are loading', () => {
+            (initCSF as jest.Mock).mockImplementation(() => {});
+            const loadingCore = setupCoreMock();
+            const setMessagesSpy = jest.spyOn(loadingCore.modules.srPanel, 'setMessages');
+
+            const giftcard = new Giftcard(loadingCore, { ...baseProps });
+            render(giftcard.render());
+
+            expect(setMessagesSpy).toHaveBeenCalledWith('Loading…');
+            expect(screen.queryByRole('button', { name: 'Redeem' })).not.toBeInTheDocument();
+        });
+
+        test('should show the pay button once the secured fields are configured', async () => {
+            const giftcard = new Giftcard(core, { ...baseProps });
+            render(giftcard.render());
+
+            expect(await screen.findByRole('button', { name: 'Redeem' })).toBeInTheDocument();
         });
     });
 
