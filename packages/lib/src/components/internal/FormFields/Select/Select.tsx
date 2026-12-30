@@ -97,6 +97,9 @@ function Select({
     };
 
     const openList = () => {
+        if (!preserveInput) {
+            setInputText(null);
+        }
         setShowList(true);
     };
 
@@ -160,6 +163,8 @@ function Select({
      * @param e - KeyboardEvent
      */
     const handleButtonKeyDown = (e: KeyboardEvent) => {
+        if (e.isComposing) return;
+
         stopPropagationForActionKeys(e);
         if (e.key === keys.enter && filterable && showList && textFilter) {
             handleSelect(e);
@@ -207,16 +212,19 @@ function Select({
 
     /**
      * Updates the state with the current text filter value and opens the dropdown
-     * @param e - KeyboardEvent
+     * @param e - Input event
      */
-    const handleTextFilter = (e: KeyboardEvent) => {
-        const value: string = (e.target as HTMLInputElement).value;
+    const handleTextFilter = (e: Event) => {
+        const input = e.target as HTMLInputElement;
+        const { inputType, isComposing } = e as InputEvent;
+        const isDeletingCollapsedLabel = !showList && !preserveInput && !isComposing && inputType?.startsWith('delete');
+        const value = isDeletingCollapsedLabel ? '' : input.value;
         setInputText(value);
         setTextFilter(value);
 
         // Open the dropdown when user starts typing
         if (!showList) {
-            openList();
+            setShowList(true);
         }
 
         if (onInput) {
@@ -231,9 +239,6 @@ function Select({
     const toggleList = (e: Event) => {
         e.preventDefault();
         if (!showList) {
-            if (!preserveInput) {
-                setInputText(null);
-            }
             openList();
         } else {
             if (!preserveInput) {
@@ -242,14 +247,6 @@ function Select({
             closeList();
         }
     };
-
-    useEffect(() => {
-        if (preserveInput) return;
-        if (showList) {
-            // clean the value in the input when opening the list so can start typing fresh
-            setInputText(null);
-        }
-    }, [showList, preserveInput]);
 
     useEffect(() => {
         if (!showList) {
