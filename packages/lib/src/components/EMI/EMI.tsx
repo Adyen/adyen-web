@@ -47,7 +47,7 @@ class EMI extends UIElement<EMIConfiguration> {
             i18n: this.props.i18n,
             _disableClickToPay: true,
             showPayButton: false,
-            // EMI owns the card's lifecycle, so the core must not store or remount it
+            // Required for every EMI supported payment method: EMI renders it, so the core must not keep a ref and remount it on update().
             isDropin: true,
             elementRef: this.elementRef,
             // The secured fields call the card's key handler, so Enter must go back through EMI
