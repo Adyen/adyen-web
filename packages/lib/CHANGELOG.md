@@ -1,5 +1,21 @@
 # @adyen/adyen-web
 
+## 6.52.0
+
+### Minor Changes
+
+- New: Card adds an opt-in Click to Pay sign-up flow for eligible Mastercard shoppers to save their contact details for faster checkout. ([#4293](https://github.com/Adyen/adyen-web/pull/4293))
+
+- New: India payment method Equated Monthly Installment (EMI) ([#3952](https://github.com/Adyen/adyen-web/pull/3952))
+
+### Patch Changes
+
+- Improved: Updated translations for saving a card for future payments along with other minor corrections. ([#4353](https://github.com/Adyen/adyen-web/pull/4353))
+
+- Improved: GiftcardComponent now shows a loading spinner and hides the Redeem button until the secured fields have loaded. ([#4401](https://github.com/Adyen/adyen-web/pull/4401))
+
+- Improved: SecuredField doesn't rewrite value of input unless it has actually changed. Removed legacy IE11 code ([#4377](https://github.com/Adyen/adyen-web/pull/4377))
+
 ## 6.51.0
 
 ### Minor Changes
