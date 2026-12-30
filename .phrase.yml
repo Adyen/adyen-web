@@ -1,0 +1,12 @@
+phrase:
+  project_id: 8c4aa12465c461cb148e128dfa56ac01
+  file_format: simple_json
+  push:
+    sources:
+      - file: ./packages/server/translations/en-US.json
+        params:
+          locale_id: en-US
+          update_translations: false
+  pull:
+    targets:
+      - file: ./packages/server/translations/<locale_name>.json
