@@ -14,6 +14,19 @@ export const PLAN_TAGS: { type: EmiPlanTypeKey; translationKey: string; variant:
 
 export const EMI_PLANS_TIMEOUT_MS = 10000;
 
+export const EMI_VALIDATE_TIMEOUT_MS = 10000;
+
+/** Eligibility of the card, and of each offer, in the /emi/validate response */
+export const EMI_VALIDATION_STATUS = {
+    ELIGIBLE: 'ELIGIBLE',
+    INELIGIBLE: 'INELIGIBLE'
+} as const;
+
+export const EMI_VALIDATE_DEBOUNCE_MS = 300;
+
+/** 'This card type is not supported'. Not the bin lookup error (cc.num.903), so EMI only ever clears the error it set */
+export const EMI_INELIGIBLE_CARD_ERROR = 'cc.num.904';
+
 export const EMI_NO_INSTALLMENT_PLANS = '949';
 
 export const EMI_PLANS_ERROR_PREFIX = 'EMI: /emi/plans';

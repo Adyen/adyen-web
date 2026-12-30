@@ -4,6 +4,10 @@ import { TagVariant } from '../internal/Tag/types';
 import { setupCoreMock } from '../../../config/testMocks/setup-core-mock';
 import {
     buildEmiPlanPayload,
+    buildEmiSessionsPlanPayload,
+    buildEmiValidatePaymentMethod,
+    isEmiValidateResponse,
+    isEmiValidationIneligible,
     formatInterestRate,
     getEmiPlansError,
     getPlanLabel,
@@ -12,7 +16,7 @@ import {
     isValidIssuer,
     areValidIssuers
 } from './utils';
-import { EMI_PLANS_ERROR_PREFIX } from './constants';
+import { EMI_PLANS_ERROR_PREFIX, EMI_VALIDATION_STATUS } from './constants';
 import { emiPlansResponseMock } from './stories/mocks';
 import type { EmiIssuer, EmiPlan, EmiPlanPayload } from './types';
 
@@ -312,5 +316,117 @@ describe('getSelectionAnnouncement', () => {
         expect(getSelectionAnnouncement(hdfcNoCost, i18n)).toBe(
             '₹46,499.70 x 3 months. Amount reserved on card: ₹135,416.45. Total amount to be paid over time: ₹139,499.10'
         );
+    });
+});
+
+describe('buildEmiSessionsPlanPayload', () => {
+    const [hdfc] = emiPlansResponseMock.issuers;
+    const [hdfcNoCost] = hdfc.plans;
+
+    test('should build only the plans token and the plan id, the selection the payment and the validation share', () => {
+        const payload = buildEmiSessionsPlanPayload(hdfcNoCost, 'test-emi-token');
+
+        expect(payload).toEqual({ token: 'test-emi-token', planId: hdfcNoCost.planId });
+        expect(Object.keys(payload ?? {})).toEqual(['token', 'planId']);
+    });
+
+    test('should build nothing without a token', () => {
+        expect(buildEmiSessionsPlanPayload(hdfcNoCost, undefined)).toBeNull();
+        expect(buildEmiSessionsPlanPayload(hdfcNoCost, '')).toBeNull();
+    });
+
+    test('should build nothing without a plan id', () => {
+        expect(buildEmiSessionsPlanPayload({ ...hdfcNoCost, planId: undefined }, 'test-emi-token')).toBeNull();
+    });
+});
+
+describe('buildEmiValidatePaymentMethod', () => {
+    const cardData = {
+        encryptedCardNumber: 'test-encrypted-number',
+        encryptedExpiryMonth: 'test-encrypted-month',
+        encryptedExpiryYear: 'test-encrypted-year'
+    };
+
+    test('should build exactly the documented fields from the encrypted card', () => {
+        const paymentMethod = buildEmiValidatePaymentMethod(cardData);
+
+        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData });
+        expect(Object.keys(paymentMethod ?? {})).toEqual(['type', 'encryptedCardNumber', 'encryptedExpiryMonth', 'encryptedExpiryYear']);
+    });
+
+    test('should pick only the documented fields from the card data, never the holder name', () => {
+        const paymentMethod = buildEmiValidatePaymentMethod({
+            ...cardData,
+            holderName: 'J. Smith',
+            encryptedSecurityCode: 'test-encrypted-cvc',
+            brand: 'visa'
+        } as Parameters<typeof buildEmiValidatePaymentMethod>[0]);
+
+        expect(paymentMethod).toEqual({ type: 'scheme', ...cardData });
+    });
+
+    test.each(['encryptedCardNumber', 'encryptedExpiryMonth', 'encryptedExpiryYear'])('should build nothing without %s', field => {
+        expect(buildEmiValidatePaymentMethod({ ...cardData, [field]: undefined })).toBeNull();
+    });
+
+    test('should build nothing without card data', () => {
+        expect(buildEmiValidatePaymentMethod(undefined)).toBeNull();
+    });
+});
+
+describe('isEmiValidationIneligible', () => {
+    test('should be false when the card and every offer are eligible', () => {
+        expect(
+            isEmiValidationIneligible({
+                status: EMI_VALIDATION_STATUS.ELIGIBLE,
+                offers: [{ offerId: 'offer-1', status: EMI_VALIDATION_STATUS.ELIGIBLE }]
+            })
+        ).toBe(false);
+    });
+
+    test('should be false when the card is eligible and the plan has no offers', () => {
+        expect(isEmiValidationIneligible({ status: EMI_VALIDATION_STATUS.ELIGIBLE })).toBe(false);
+    });
+
+    test('should be true when the card is ineligible', () => {
+        expect(isEmiValidationIneligible({ status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] })).toBe(true);
+    });
+
+    test('should be true when the card is eligible but an offer is not', () => {
+        expect(
+            isEmiValidationIneligible({
+                status: EMI_VALIDATION_STATUS.ELIGIBLE,
+                offers: [
+                    { offerId: 'offer-1', status: EMI_VALIDATION_STATUS.ELIGIBLE },
+                    { offerId: 'offer-2', status: EMI_VALIDATION_STATUS.INELIGIBLE }
+                ]
+            })
+        ).toBe(true);
+    });
+});
+
+describe('isEmiValidateResponse', () => {
+    test.each([
+        { status: EMI_VALIDATION_STATUS.ELIGIBLE },
+        { status: EMI_VALIDATION_STATUS.INELIGIBLE, offers: [] },
+        {
+            status: EMI_VALIDATION_STATUS.ELIGIBLE,
+            offers: [{ offerId: 'offer-1', status: EMI_VALIDATION_STATUS.INELIGIBLE }],
+            sessionData: 'test-session-data'
+        }
+    ])('should accept %p', response => {
+        expect(isEmiValidateResponse(response)).toBe(true);
+    });
+
+    test.each([
+        undefined,
+        null,
+        EMI_VALIDATION_STATUS.ELIGIBLE,
+        {},
+        { status: 'ERROR' },
+        { status: 'eligible' },
+        { status: EMI_VALIDATION_STATUS.ELIGIBLE, offers: {} }
+    ])('should reject %p', response => {
+        expect(isEmiValidateResponse(response)).toBe(false);
     });
 });

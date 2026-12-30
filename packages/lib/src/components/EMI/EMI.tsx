@@ -3,6 +3,7 @@ import UIElement from '../internal/UIElement';
 import CardElement from '../Card';
 import { EMIComponent } from './EMIComponent';
 import { TxVariants } from '../tx-variants';
+import { EmiCardValidation } from './EmiCardValidation';
 import { areValidIssuers, buildEmiPlanPayload, getEmiPlansError } from './utils';
 import AdyenCheckoutError, { NETWORK_ERROR, ERROR, IMPLEMENTATION_ERROR } from '../../core/Errors/AdyenCheckoutError';
 import { AnalyticsInfoEvent, InfoEventType, UiTarget } from '../../core/Analytics/events/AnalyticsInfoEvent';
@@ -39,6 +40,13 @@ class EMI extends UIElement<EMIConfiguration> {
     private issuers: EmiIssuer[] = [];
     private issuersPromise?: Promise<EmiIssuer[]>;
     private emiToken?: string;
+
+    private readonly cardValidation = new EmiCardValidation({
+        getSession: () => this.core.session,
+        getCard: () => this.card,
+        getSelection: () => this.state.emiSelection,
+        getEmiToken: () => this.emiToken
+    });
 
     constructor(checkout: ICore, props?: EMIConfiguration) {
         super(checkout, props);
@@ -79,7 +87,14 @@ class EMI extends UIElement<EMIConfiguration> {
             elementRef: this.elementRef,
             // The secured fields call the card's key handler, so Enter must go back through EMI
             onEnterKeyPressed: (activeElement: Element) => this.onEnterKeyPressed(activeElement, this),
-            onChange: ({ errors, valid }) => this.setState({ errors, valid })
+            onChange: ({ errors, valid }) => {
+                this.setState({ errors, valid });
+                this.cardValidation.onCardChange();
+            },
+            onBinValue: event => {
+                this.props.supportedPaymentMethodsConfiguration?.card?.onBinValue?.(event);
+                this.cardValidation.onBinValue(event);
+            }
         });
         // The card falls back to the disclaimer of its own payment methods entry; only the EMI pay button may show one
         card.props = { ...card.props, disclaimerMessage: undefined };
@@ -180,6 +195,17 @@ class EMI extends UIElement<EMIConfiguration> {
         };
     }
 
+    public override submit(): void {
+        // A response that arrives once the payment has started must not flag the card being paid with
+        if (this.isValid) this.cardValidation.cancel();
+        super.submit();
+    }
+
+    public override unmount(): this {
+        this.cardValidation.cancel();
+        return super.unmount();
+    }
+
     public override showValidation(): this {
         super.showValidation();
         this.activeSupportedPaymentMethodElement?.showValidation();
@@ -232,6 +258,8 @@ class EMI extends UIElement<EMIConfiguration> {
         this.submitAnalytics(event);
 
         if (target === UiTarget.emiProvider) this.trackPlansDisplayed(emiSelection);
+
+        this.cardValidation.onPlanChange();
     };
 
     private trackPlansDisplayed({ issuer, plan }: EmiSelection): void {
