@@ -42,8 +42,6 @@ test.describe('Dropin - Sessions - EMI', () => {
         dropinWithSession,
         page
     }) => {
-        test.fixme(true, 'validate endpoint not live on test yet');
-
         await dropinWithSession.goto(URL_MAP.dropinSessionsIndiaEmi);
         const { paymentMethodDetailsLocator } = await dropinWithSession.selectNonStoredPaymentMethod('emi');
 
