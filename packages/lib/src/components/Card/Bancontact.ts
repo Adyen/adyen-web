@@ -29,14 +29,21 @@ class BancontactElement extends CardElement {
      * as well as show the BCMC logo in the number field and ignore any of the internal, regEx driven, brand detection.
      */
     formatProps(props: CardConfiguration) {
+        const formattedProps = super.formatProps(props);
+
         return {
-            ...super.formatProps(props),
+            ...formattedProps,
             /**
              * Force type (only for the Dropin is type automatically set to 'bcmc')
              * - this will bypass the regEx brand detection that SF normally tries to carry out when the first few digits are entered in the PAN
              */
             type: TxVariants.bcmc,
             brand: TxVariants.bcmc,
+            /**
+             * update() formats the already formatted props again, so 'brand' is then the 'bcmc' value set above and no longer tells us that this is a stored card.
+             * Only a stored card can lose its CVC field because of its brand.
+             */
+            hasCVC: formattedProps.storedPaymentMethodId ? formattedProps.hasCVC : !props.hideCVC,
             cvcPolicy: CVC_POLICY_HIDDEN
         };
     }
