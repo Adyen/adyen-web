@@ -263,6 +263,24 @@ describe('Dropin', () => {
     });
 
     describe('Payment status', () => {
+        test('should show a spinner until the payment methods availability is resolved', async () => {
+            let resolveIsAvailable: () => void = () => {};
+            const isAvailable = new Promise<void>(resolve => {
+                resolveIsAvailable = resolve;
+            });
+            const dropin = new Dropin(checkout);
+            const isAvailableSpy = jest.spyOn(Object.getPrototypeOf(Dropin.prototype), 'isAvailable').mockReturnValue(isAvailable);
+
+            render(dropin.render());
+            isAvailableSpy.mockRestore();
+            expect(screen.getByTestId('spinner')).toBeInTheDocument();
+            expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+
+            resolveIsAvailable();
+            expect(await screen.findAllByRole('radio')).toHaveLength(3);
+            expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
+        });
+
         test('should show success status', async () => {
             const dropin = new Dropin(checkout);
             render(dropin.render());

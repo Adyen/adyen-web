@@ -7,6 +7,7 @@ import { sanitizeOrder } from '../../internal/UIElement/utils';
 import type { PaymentAmount } from '../../../types/global-types';
 import AdyenCheckoutError from '../../../core/Errors/AdyenCheckoutError';
 import Button from '../../internal/Button';
+import Spinner from '../../internal/Spinner';
 import type {
     DropinComponentProps,
     DropinComponentState,
@@ -233,6 +234,7 @@ export class DropinComponent extends Component<DropinComponentProps, DropinCompo
         const isLoading = status.type === 'loading';
         const isRedirecting = status.type === 'redirect';
         const hasPaymentMethodsToBeDisplayed = !!(elements?.length || instantPaymentElements?.length || storedPaymentElements?.length);
+        const isPreparingPaymentMethods = isLoading && !status.props?.component && !hasPaymentMethodsToBeDisplayed && !fastlanePaymentElement?.length;
 
         switch (status.type) {
             case 'success':
@@ -249,6 +251,7 @@ export class DropinComponent extends Component<DropinComponentProps, DropinCompo
                     <div className={`adyen-checkout__dropin adyen-checkout__dropin--${status.type}`}>
                         {isRedirecting && status.props?.component?.render()}
                         {isLoading && status.props?.component?.render()}
+                        {isPreparingPaymentMethods && <Spinner />}
 
                         {!showDefaultPaymentMethodList && (
                             <Fragment>
