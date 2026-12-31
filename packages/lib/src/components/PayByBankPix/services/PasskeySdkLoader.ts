@@ -15,9 +15,9 @@ class PasskeySdkLoader implements IPasskeySdkLoader {
     private AdyenPasskey: IAdyenPasskey;
 
     private readonly analytics: IAnalytics;
-    private readonly environment: string;
+    private readonly environment?: string;
 
-    constructor({ analytics, environment }: { analytics: IAnalytics; environment: string }) {
+    constructor({ analytics, environment }: { analytics: IAnalytics; environment?: string }) {
         this.analytics = analytics;
         this.environment = environment;
     }

@@ -63,7 +63,7 @@ class PayByBankPixElement extends UIElement<PayByBankPixConfiguration> {
      */
     get additionalInfo() {
         return this.props.storedPaymentMethodId
-            ? this.props.i18n.get('paybybankpix.storedPayment.additionalLabel', { values: { receiver: this.props?.payByBankPixDetails?.receiver } })
+            ? this.i18n.get('paybybankpix.storedPayment.additionalLabel', { values: { receiver: this.props?.payByBankPixDetails?.receiver } })
             : '';
     }
 
@@ -229,7 +229,7 @@ class PayByBankPixElement extends UIElement<PayByBankPixConfiguration> {
             return (
                 <RedirectButton
                     name={this.displayName}
-                    label={this.props.i18n.get('paybybankpix.redirectBtn.label')}
+                    label={this.i18n.get('paybybankpix.redirectBtn.label')}
                     payButton={this.payButton}
                     onSubmit={this.submit}
                     setComponentRef={this.setComponentRef}

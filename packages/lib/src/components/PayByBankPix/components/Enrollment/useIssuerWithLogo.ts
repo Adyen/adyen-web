@@ -5,7 +5,7 @@ import useImage from '../../../../core/Context/useImage';
 
 interface UseIssuerWithLogoProps {
     txVariant: string;
-    issuers: IssuerItem[];
+    issuers?: IssuerItem[];
 }
 export const useIssuerWithLogo = ({ issuers = [], txVariant }: UseIssuerWithLogoProps): IssuerItem[] => {
     const getImage = useImage();

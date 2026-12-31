@@ -117,7 +117,7 @@ export class PasskeyService implements IPasskeyService {
 
     private decodeJsonBase64(encoded: string, errorMessage: string) {
         const decoded: DecodeObject = base64.decode(encoded);
-        if (!decoded.success) {
+        if (!decoded.success || decoded.data === undefined) {
             throw new AdyenCheckoutError(SDK_ERROR, errorMessage);
         }
         return JSON.parse(decoded.data);

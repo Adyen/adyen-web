@@ -23,7 +23,7 @@ function StoredPayment({
     const { i18n, loadingContext } = useCoreContext();
     const getImage = useImage();
     const [status, setStatus] = useState('ready');
-    const [authorizationOptions, setAuthorizationOptions] = useState<string>(null);
+    const [authorizationOptions, setAuthorizationOptions] = useState<string | null>(null);
     const buttonModifiers = ['standalone'];
     const logos = [
         {
@@ -49,7 +49,7 @@ function StoredPayment({
     }, [authorizationOptions, enrollmentId, initiationId, clientKey, loadingContext]);
 
     useEffect(() => {
-        setComponentRef(self.current);
+        setComponentRef?.(self.current);
     }, [setComponentRef]);
 
     useEffect(() => {
