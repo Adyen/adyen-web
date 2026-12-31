@@ -24,8 +24,8 @@ describe('Boleto', () => {
         const onSubmitMock = jest.fn();
 
         const boleto = new Boleto(core, {
-            modules: { resources: global.resources },
-            i18n: global.i18n,
+            modules: { resources: core.modules.resources },
+            i18n: core.modules.i18n,
             onChange: onChangeMock,
             onSubmit: onSubmitMock,
             loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/'
@@ -102,8 +102,8 @@ describe('Boleto', () => {
         const onSubmitMock = jest.fn();
 
         const boleto = new Boleto(core, {
-            modules: { resources: global.resources },
-            i18n: global.i18n,
+            modules: { resources: core.modules.resources },
+            i18n: core.modules.i18n,
             onSubmit: onSubmitMock,
             loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/'
         });
@@ -133,8 +133,8 @@ describe('Boleto', () => {
         const onSubmitMock = jest.fn();
 
         const boleto = new Boleto(core, {
-            modules: { resources: global.resources },
-            i18n: global.i18n,
+            modules: { resources: core.modules.resources },
+            i18n: core.modules.i18n,
             onChange: onChangeMock,
             onSubmit: onSubmitMock,
             loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/'
@@ -213,8 +213,8 @@ describe('Boleto', () => {
         const core = setupCoreMock();
 
         const boleto = new Boleto(core, {
-            modules: { resources: global.resources },
-            i18n: global.i18n,
+            modules: { resources: core.modules.resources },
+            i18n: core.modules.i18n,
             loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/',
             reference: 'test-reference'
         });
@@ -222,5 +222,38 @@ describe('Boleto', () => {
         render(boleto.render());
 
         expect(screen.getByText('test-reference')).toBeInTheDocument();
+    });
+});
+
+describe('Boleto validity before validation', () => {
+    const setupBoleto = () => {
+        const core = setupCoreMock();
+        const boleto = new Boleto(core, { loadingContext: 'https://checkoutshopper-live.adyen.com/checkoutshopper/', billingAddressRequired: false });
+        const { unmount } = render(boleto.render());
+        return { boleto, unmount };
+    };
+
+    test('should not be valid before the form fields are validated', async () => {
+        const user = userEvent.setup();
+
+        const untouched = setupBoleto();
+        await screen.findByLabelText('First name');
+        expect(untouched.boleto.isValid).toBe(false);
+        untouched.unmount();
+
+        // first schema field invalid, later ones unvalidated
+        const firstInvalid = setupBoleto();
+        await user.click(await screen.findByLabelText('First name'));
+        await user.tab();
+        expect(await screen.findByText('Enter your first name')).toBeInTheDocument();
+        expect(firstInvalid.boleto.isValid).toBe(false);
+        firstInvalid.unmount();
+
+        // first schema field unvalidated, a later one invalid
+        const laterInvalid = setupBoleto();
+        await user.click(await screen.findByLabelText('Last name'));
+        await user.tab();
+        expect(await screen.findByText('Enter your last name')).toBeInTheDocument();
+        expect(laterInvalid.boleto.isValid).toBe(false);
     });
 });

@@ -63,7 +63,7 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     // Ticket 4 but handle in a different ticket after ticket 2 gets merged
     'src/components/internal/IbanInput/validate.ts',
 
-    // ── No ticket yet (284 errors) ──
+    // ── No ticket yet (274 errors) ──
     // src/components/Ach (19 errors)
     'src/components/Ach/Ach.tsx',
     'src/components/Ach/components/AchComponent.tsx',
@@ -76,8 +76,6 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/BankTransfer/components/BankTransferResult/BankTransferResult.tsx',
     // src/components/Blik (9 errors)
     'src/components/Blik/Blik.tsx',
-    // src/components/Boleto (3 errors)
-    'src/components/Boleto/components/BoletoInput/BoletoInput.tsx',
     // src/components/Doku (4 errors)
     'src/components/Doku/components/DokuInput/DokuInput.tsx',
     'src/components/Doku/components/DokuVoucherResult/DokuVoucherResult.tsx',
@@ -125,8 +123,6 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/internal/QRLoader/QRLoader.tsx',
     // src/components/internal/RedirectButton (2 errors)
     'src/components/internal/RedirectButton/RedirectButton.tsx',
-    // src/components/internal/SocialSecurityNumberBrazil (4 errors)
-    'src/components/internal/SocialSecurityNumberBrazil/SocialSecurityNumberBrazil.tsx',
     // src/components/internal/Toggle (3 errors)
     'src/components/internal/Toggle/Toggle.tsx',
     // src/components/internal/Tooltip (6 errors)
@@ -160,8 +156,6 @@ const STRICT_NULL_CHECKS_BACKLOG = [
     'src/components/PayTo/components/PayIDInput.tsx',
     'src/components/PayTo/components/validate.ts',
     'src/components/PayTo/PayTo.tsx',
-    // src/components/Pix (3 errors)
-    'src/components/Pix/Pix.tsx',
     // src/components/PreAuthorizedDebitCanada (11 errors)
     'src/components/PreAuthorizedDebitCanada/components/PreAuthorizedDebitCanadaComponent.tsx',
     'src/components/PreAuthorizedDebitCanada/PreAuthorizedDebitCanada.tsx',

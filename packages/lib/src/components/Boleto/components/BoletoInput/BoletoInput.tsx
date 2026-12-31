@@ -11,26 +11,21 @@ import { BrazilPersonalDetail } from '../../../internal/SocialSecurityNumberBraz
 import FormInstruction from '../../../internal/FormInstruction';
 import type { ComponentMethodsRef } from '../../../internal/UIElement/types';
 import type { PayButtonProps } from '../../../internal/PayButton/PayButton';
-import type { ValidationRuleResult } from '../../../../utils/Validator/ValidationRuleResult';
+import type { FormStateErrors } from '../../../../utils/useForm/types';
 
 export interface BoletoInputProps {
     setComponentRef: (ref: ComponentMethodsRef) => void;
     payButton: (props: PayButtonProps) => h.JSX.Element;
-    onChange: (props: {
-        data: BoletoInputDataState;
-        errors: { [p: string]: ValidationRuleResult };
-        valid: { [p: string]: boolean };
-        isValid: boolean;
-    }) => void;
+    onChange: (props: { data: BoletoInputDataState; errors: FormStateErrors; valid: { [p: string]: boolean }; isValid: boolean | undefined }) => void;
     personalDetailsRequired?: boolean;
     billingAddressRequired?: boolean;
     showEmailAddress?: boolean;
-    data?: BoletoInputDataState;
+    data: BoletoInputDataState;
 }
 
 function BoletoInput(props: Readonly<BoletoInputProps>) {
     const { i18n } = useCoreContext();
-    const addressRef = useRef(null);
+    const addressRef = useRef<ComponentMethodsRef | null>(null);
     const setAddressRef = ref => {
         addressRef.current = ref;
     };
@@ -74,7 +69,7 @@ function BoletoInput(props: Readonly<BoletoInputProps>) {
     boletoRef.current.showValidation = () => {
         triggerValidation();
         if (props.billingAddressRequired) {
-            addressRef.current.showValidation();
+            addressRef.current?.showValidation?.();
         }
     };
 

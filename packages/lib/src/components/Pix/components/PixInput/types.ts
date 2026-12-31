@@ -15,7 +15,7 @@ export interface PixInputProps {
         lastName: string;
         socialSecurityNumber: string;
     };
-    personalDetailsRequired: boolean;
+    personalDetailsRequired?: boolean;
     onChange({ data, valid, errors, isValid }): void;
     payButton(props: PayButtonProps): h.JSX.Element;
     setComponentRef: (ref: ComponentMethodsRef) => void;
