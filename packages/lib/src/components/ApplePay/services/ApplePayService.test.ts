@@ -266,6 +266,52 @@ describe('ApplePaySession', () => {
 
             expect(service['session'].completePaymentMethodSelection).toHaveBeenCalledWith(paymentMethodSelectResponse);
         });
+
+        test('should not re-call completePaymentMethodSelection with the thrown exception when resolved completion throws', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const paymentMethodSelectResponse = mock<ApplePayJS.ApplePayPaymentMethodUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onPaymentMethodSelected: jest.fn().mockImplementation(resolve => {
+                    resolve(paymentMethodSelectResponse);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayPaymentMethodSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completePaymentMethodSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onpaymentmethodselected(event, options.onPaymentMethodSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completePaymentMethodSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completePaymentMethodSelection).toHaveBeenCalledWith(paymentMethodSelectResponse);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should not throw when rejected payment method selection cannot be completed', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const paymentMethodSelectResponse = mock<ApplePayJS.ApplePayPaymentMethodUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onPaymentMethodSelected: jest.fn().mockImplementation((resolve, reject) => {
+                    reject(paymentMethodSelectResponse);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayPaymentMethodSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completePaymentMethodSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onpaymentmethodselected(event, options.onPaymentMethodSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completePaymentMethodSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completePaymentMethodSelection).toHaveBeenCalledWith(paymentMethodSelectResponse);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('onshippingcontactselected()', () => {
@@ -303,6 +349,52 @@ describe('ApplePaySession', () => {
             await new Promise(process.nextTick);
 
             expect(service['session'].completeShippingContactSelection).toHaveBeenCalledWith(shippingContactUpdateMock);
+        });
+
+        test('should not re-call completeShippingContactSelection with the thrown exception when resolved completion throws', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const shippingContactUpdateMock = mock<ApplePayJS.ApplePayShippingContactUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onShippingContactSelected: jest.fn().mockImplementation(resolve => {
+                    resolve(shippingContactUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayShippingContactSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeShippingContactSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onshippingcontactselected(event, options.onShippingContactSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completeShippingContactSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeShippingContactSelection).toHaveBeenCalledWith(shippingContactUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should not throw when rejected shipping contact selection cannot be completed', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const shippingContactUpdateMock = mock<ApplePayJS.ApplePayShippingContactUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onShippingContactSelected: jest.fn().mockImplementation((resolve, reject) => {
+                    reject(shippingContactUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayShippingContactSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeShippingContactSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onshippingcontactselected(event, options.onShippingContactSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completeShippingContactSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeShippingContactSelection).toHaveBeenCalledWith(shippingContactUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -342,6 +434,52 @@ describe('ApplePaySession', () => {
 
             expect(service['session'].completeShippingMethodSelection).toHaveBeenCalledWith(shippingMethodUpdateMock);
         });
+
+        test('should not re-call completeShippingMethodSelection with the thrown exception when resolved completion throws', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const shippingMethodUpdateMock = mock<ApplePayJS.ApplePayShippingMethodUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onShippingMethodSelected: jest.fn().mockImplementation(resolve => {
+                    resolve(shippingMethodUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayShippingMethodSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeShippingMethodSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onshippingmethodselected(event, options.onShippingMethodSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completeShippingMethodSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeShippingMethodSelection).toHaveBeenCalledWith(shippingMethodUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should not throw when rejected shipping method selection cannot be completed', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const shippingMethodUpdateMock = mock<ApplePayJS.ApplePayShippingMethodUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onShippingMethodSelected: jest.fn().mockImplementation((resolve, reject) => {
+                    reject(shippingMethodUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayShippingMethodSelectedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeShippingMethodSelection).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.onshippingmethodselected(event, options.onShippingMethodSelected)).resolves.toBeUndefined();
+
+            expect(service['session'].completeShippingMethodSelection).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeShippingMethodSelection).toHaveBeenCalledWith(shippingMethodUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('oncouponcodechanged()', () => {
@@ -379,6 +517,52 @@ describe('ApplePaySession', () => {
             await new Promise(process.nextTick);
 
             expect(service['session'].completeCouponCodeChange).toHaveBeenCalledWith(couponCodeUpdateMock);
+        });
+
+        test('should not re-call completeCouponCodeChange with the thrown exception when resolved completion throws', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const couponCodeUpdateMock = mock<ApplePayJS.ApplePayCouponCodeUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onCouponCodeChanged: jest.fn().mockImplementation(resolve => {
+                    resolve(couponCodeUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayCouponCodeChangedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeCouponCodeChange).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.oncouponcodechanged(event, options.onCouponCodeChanged)).resolves.toBeUndefined();
+
+            expect(service['session'].completeCouponCodeChange).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeCouponCodeChange).toHaveBeenCalledWith(couponCodeUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test('should not throw when rejected coupon code change cannot be completed', async () => {
+            const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const paymentRequest = mock<ApplePayJS.ApplePayPaymentRequest>();
+            const couponCodeUpdateMock = mock<ApplePayJS.ApplePayCouponCodeUpdate>();
+            const options = mock<ApplePayServiceOptions>({
+                onCouponCodeChanged: jest.fn().mockImplementation((resolve, reject) => {
+                    reject(couponCodeUpdateMock);
+                })
+            });
+            const event = mock<ApplePayJS.ApplePayCouponCodeChangedEvent>();
+
+            const service = new ApplePayService(paymentRequest, options);
+            jest.mocked(service['session'].completeCouponCodeChange).mockImplementation(() => {
+                throw new DOMException('The object does not support the operation or argument.', 'InvalidAccessError');
+            });
+
+            await expect(service.oncouponcodechanged(event, options.onCouponCodeChanged)).resolves.toBeUndefined();
+
+            expect(service['session'].completeCouponCodeChange).toHaveBeenCalledTimes(1);
+            expect(service['session'].completeCouponCodeChange).toHaveBeenCalledWith(couponCodeUpdateMock);
+            expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
         });
     });
 });

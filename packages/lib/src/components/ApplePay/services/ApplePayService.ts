@@ -152,6 +152,19 @@ class ApplePayService {
     }
 
     /**
+     * Completes an Apple Pay selection callback, catching exceptions thrown when the session can no longer be
+     * completed (for example, after sheet dismissal or timeout) so they are logged instead of escaping or
+     * triggering a second completion attempt with the thrown error.
+     */
+    private completeSelection(handlerName: string, methodName: string, complete: () => void): void {
+        try {
+            complete();
+        } catch (error) {
+            console.warn(`ApplePayService: ${handlerName} session.${methodName}() failed`, error);
+        }
+    }
+
+    /**
      * An event handler that is called when a new payment method is selected.
      * The onpaymentmethodselected function must resolve before the 30 second timeout
      *
@@ -162,14 +175,16 @@ class ApplePayService {
     onpaymentmethodselected(
         event: ApplePayJS.ApplePayPaymentMethodSelectedEvent,
         onPaymentMethodSelected: NonNullable<ApplePayServiceOptions['onPaymentMethodSelected']>
-    ) {
-        return new Promise((resolve, reject) => onPaymentMethodSelected(resolve, reject, event))
-            .then((paymentMethodUpdate: ApplePayJS.ApplePayPaymentMethodUpdate) => {
-                this.session.completePaymentMethodSelection(paymentMethodUpdate);
-            })
-            .catch((paymentMethodUpdate: ApplePayJS.ApplePayPaymentMethodUpdate) => {
+    ): Promise<void> {
+        const complete = (paymentMethodUpdate: ApplePayJS.ApplePayPaymentMethodUpdate) => {
+            this.completeSelection('onpaymentmethodselected', 'completePaymentMethodSelection', () => {
                 this.session.completePaymentMethodSelection(paymentMethodUpdate);
             });
+        };
+
+        return new Promise<ApplePayJS.ApplePayPaymentMethodUpdate>((resolve, reject) =>
+            onPaymentMethodSelected(resolve, reject, event)
+        ).then(complete, complete);
     }
 
     /**
@@ -182,14 +197,16 @@ class ApplePayService {
     onshippingcontactselected(
         event: ApplePayJS.ApplePayShippingContactSelectedEvent,
         onShippingContactSelected: NonNullable<ApplePayServiceOptions['onShippingContactSelected']>
-    ) {
-        return new Promise((resolve, reject) => onShippingContactSelected(resolve, reject, event))
-            .then((shippingContactUpdate: ApplePayJS.ApplePayShippingContactUpdate) => {
-                this.session.completeShippingContactSelection(shippingContactUpdate);
-            })
-            .catch((shippingContactUpdate: ApplePayJS.ApplePayShippingContactUpdate) => {
+    ): Promise<void> {
+        const complete = (shippingContactUpdate: ApplePayJS.ApplePayShippingContactUpdate) => {
+            this.completeSelection('onshippingcontactselected', 'completeShippingContactSelection', () => {
                 this.session.completeShippingContactSelection(shippingContactUpdate);
             });
+        };
+
+        return new Promise<ApplePayJS.ApplePayShippingContactUpdate>((resolve, reject) =>
+            onShippingContactSelected(resolve, reject, event)
+        ).then(complete, complete);
     }
 
     /**
@@ -202,14 +219,16 @@ class ApplePayService {
     onshippingmethodselected(
         event: ApplePayJS.ApplePayShippingMethodSelectedEvent,
         onShippingMethodSelected: NonNullable<ApplePayServiceOptions['onShippingMethodSelected']>
-    ) {
-        return new Promise((resolve, reject) => onShippingMethodSelected(resolve, reject, event))
-            .then((shippingMethodUpdate: ApplePayJS.ApplePayShippingMethodUpdate) => {
-                this.session.completeShippingMethodSelection(shippingMethodUpdate);
-            })
-            .catch((shippingMethodUpdate: ApplePayJS.ApplePayShippingMethodUpdate) => {
+    ): Promise<void> {
+        const complete = (shippingMethodUpdate: ApplePayJS.ApplePayShippingMethodUpdate) => {
+            this.completeSelection('onshippingmethodselected', 'completeShippingMethodSelection', () => {
                 this.session.completeShippingMethodSelection(shippingMethodUpdate);
             });
+        };
+
+        return new Promise<ApplePayJS.ApplePayShippingMethodUpdate>((resolve, reject) =>
+            onShippingMethodSelected(resolve, reject, event)
+        ).then(complete, complete);
     }
 
     /**
@@ -222,14 +241,16 @@ class ApplePayService {
     oncouponcodechanged(
         event: ApplePayJS.ApplePayCouponCodeChangedEvent,
         onCouponCodeChanged: NonNullable<ApplePayServiceOptions['onCouponCodeChanged']>
-    ) {
-        return new Promise((resolve, reject) => onCouponCodeChanged(resolve, reject, event))
-            .then((couponCodeUpdate: ApplePayJS.ApplePayCouponCodeUpdate) => {
-                this.session.completeCouponCodeChange(couponCodeUpdate);
-            })
-            .catch((couponCodeUpdate: ApplePayJS.ApplePayCouponCodeUpdate) => {
+    ): Promise<void> {
+        const complete = (couponCodeUpdate: ApplePayJS.ApplePayCouponCodeUpdate) => {
+            this.completeSelection('oncouponcodechanged', 'completeCouponCodeChange', () => {
                 this.session.completeCouponCodeChange(couponCodeUpdate);
             });
+        };
+
+        return new Promise<ApplePayJS.ApplePayCouponCodeUpdate>((resolve, reject) =>
+            onCouponCodeChanged(resolve, reject, event)
+        ).then(complete, complete);
     }
 
     /**
